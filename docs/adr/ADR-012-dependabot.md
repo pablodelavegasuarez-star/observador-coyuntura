@@ -140,5 +140,5 @@ Que `cooldown` y `groups` se puedan combinar no está dicho expresamente en esas
 
 ## Pendiente
 
-- **Compatibilidad del `uv.lock` de Dependabot.** La tabla de ecosistemas de GitHub indica uv «v0.11», y el proyecto usa uv 0.13.9. Si el uv de Dependabot genera un `uv.lock` incompatible, la CI lo detecta porque `uv sync --locked` falla. Se comprobará en el primer PR de Dependabot del backend.
+- **Compatibilidad del `uv.lock` de Dependabot: resuelto el 2026-12-14.** La tabla de ecosistemas de GitHub indica uv «v0.11», y el proyecto usa uv 0.13.9. El `uv.lock` que generó Dependabot en el #25 pasó el paso `uv sync --locked` de `backend-checks` en la CI (ejecución 49362244035, commit `dbb29c4`), así que el lock es compatible con la versión de uv del proyecto.
 - **Configuración del proyecto al regenerar los locks.** No se ha verificado en la documentación de GitHub si Dependabot respeta `exclude-newer` (`backend/pyproject.toml`), `min-release-age` ni `ignore-scripts` (`frontend/.npmrc`). El `cooldown` cubre la espera en las actualizaciones de versión con independencia de ello. Se comprobará en el primer PR de cada ecosistema.
