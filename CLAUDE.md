@@ -54,6 +54,9 @@ Se ejecutan desde la carpeta `backend/`. `uv run` usa siempre el entorno y las v
 | Comprobar que los modelos y las migraciones coinciden | `uv run --env-file .env alembic check` |
 | Auditoría de vulnerabilidades | `uv run pip-audit` |
 | Arrancar la API en local | `uv run uvicorn observatorio.api.main:app --reload` |
+| Ejecutar la ingesta a mano contra la base local (`DATABASE_URL`) | `uv run --env-file .env python -m observatorio.ingestion` |
+
+La ingesta descarga las series de `src/observatorio/ingestion/catalogue.toml`, escribe en el registro lo que inserta, revisa y borra, y termina con código 1 si falla alguna serie ([ADR-014](docs/adr/ADR-014-ingesta-programada.md)).
 
 Con la API arrancada: <http://127.0.0.1:8000/health> y documentación interactiva en <http://127.0.0.1:8000/docs>.
 

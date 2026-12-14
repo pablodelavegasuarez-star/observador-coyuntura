@@ -61,6 +61,19 @@ Motivos:
 3. **Fallos serie a serie:** un error en una fuente no impide guardar las demás, y el rojo obliga a mirarlo.
 4. **Cron Job de Render, descartado:** es de pago (por minuto y con un mínimo de 1 $ al mes por cron job) y añade un servicio más fuera del repositorio.
 
+### Descarga (añadido el 2026-12-14, primera ingesta: tasa de paro de Eurostat)
+
+- **Cliente HTTP:** `urllib.request`, de la biblioteca estándar de Python, sin dependencias nuevas. **Decide: Pablo.**
+  - Alternativas:
+    - `httpx2`: ya está en el grupo de desarrollo, pero habría que pasarlo a producción;
+    - `requests`: necesita *stubs* de tipos aparte para mypy estricto.
+  - Criterios: no añadir dependencias de producción, tiempo de espera explícito, tipos comprobables con mypy estricto ([ADR-010](ADR-010-comprobacion-de-tipos-python.md)) y bajo volumen (una petición GET por serie).
+  - `urlopen` acepta un `timeout` en segundos ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)).
+- **Tiempo de espera:** 30 s por petición.
+- **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa.
+- **Una petición por serie**, sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
+- **Validación:** Eurostat responde HTTP 200 también cuando el filtro no encuentra la serie (comprobado el 2026-12-14 con `unit=XXX`: dimensión de tamaño 0 y sin valores). Por eso la validación estructural de cada respuesta es la que decide si una serie se acepta, no el código HTTP.
+
 ## Riesgos aceptados
 
 Según la página [Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), sección `schedule`:
@@ -83,3 +96,4 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 - **Alerta de ingesta fallida:** bloque 9.
 - **Alcance de la credencial:** qué rol de Neon y con qué permisos usa la cadena del secreto, con el mínimo privilegio que requiera la ingesta.
 - **Nombre del secreto:** se fijará al escribir el workflow.
+- **Series que salen del catálogo:** si se quita una serie del catálogo (`backend/src/observatorio/ingestion/catalogue.toml`), la ingesta deja de descargarla, pero su fila de `series` y sus observaciones siguen en la base. Qué hacer con ellas está pendiente (2026-12-14, conforme Pablo).
