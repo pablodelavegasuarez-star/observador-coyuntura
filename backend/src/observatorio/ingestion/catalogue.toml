@@ -1,0 +1,43 @@
+# Series catalogue: what the ingestion downloads and stores in the `series` table.
+#
+# One [[series]] entry per series, exactly as its source publishes it.
+# - source: "eurostat" (the only source supported by the ingestion for now).
+# - dataset: Eurostat dataset code.
+# - frequency: "M" (monthly) or "Q" (quarterly); stored in series.frequency.
+# - dimensions: one value per dimension of the dataset, in the dataset's own
+#   order. They are the filters of the download, and the response must contain
+#   exactly these values (structural validation). Never add a time dimension or
+#   a time filter here: see ingestion/eurostat.py.
+#
+# The code stored in series.source_code is the dataset followed by the
+# dimension values: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES.
+#
+# Specification: docs/datos/especificacion-cuadro.md, section 4 (unemployment).
+
+# Unemployment rate, total (headline series).
+[[series]]
+source = "eurostat"
+dataset = "une_rt_m"
+frequency = "M"
+dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "T", geo = "ES" }
+
+# Unemployment rate, men.
+[[series]]
+source = "eurostat"
+dataset = "une_rt_m"
+frequency = "M"
+dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "M", geo = "ES" }
+
+# Unemployment rate, women.
+[[series]]
+source = "eurostat"
+dataset = "une_rt_m"
+frequency = "M"
+dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "F", geo = "ES" }
+
+# Youth unemployment rate (under 25).
+[[series]]
+source = "eurostat"
+dataset = "une_rt_m"
+frequency = "M"
+dimensions = { freq = "M", s_adj = "SA", age = "Y_LT25", unit = "PC_ACT", sex = "T", geo = "ES" }

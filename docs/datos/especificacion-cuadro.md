@@ -13,7 +13,7 @@ Leyenda de ajuste: **NSA** sin ajustar · **SA** desestacionalizada · **CA** co
 ## Índice
 
 1. [Indicadores y bloques](#1-indicadores-y-bloques)
-2. [Reglas generales R1-R8](#2-reglas-generales-r1-r8)
+2. [Reglas generales R1-R10](#2-reglas-generales-r1-r10)
 3. [Fichas por indicador](#3-fichas-por-indicador)
 4. [Especificación de la tasa de paro](#4-especificación-de-la-tasa-de-paro)
 5. [IPCA](#5-ipca)
@@ -49,7 +49,7 @@ Quince indicadores en seis bloques. El papel (adelantado, coincidente o retrasad
 
 La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y la financiación que publica el Banco de España (#20).
 
-## 2. Reglas generales R1-R8
+## 2. Reglas generales R1-R10
 
 | Regla | Contenido |
 |---|---|
@@ -61,6 +61,8 @@ La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y 
 | **R6. Frecuencias mezcladas** | Cada serie en su frecuencia nativa, sin agregar ni interpolar; cada dato muestra su periodo. El percentil histórico de cada serie se calcula sobre sus propios periodos, **sobre el nivel y sobre cada variación que tenga la serie** (Q6). |
 | **R7. Revisiones** | Se sobrescribe; se guardan la fecha de captura y la fecha de revisión. Si la fuente marca un dato como estimación o provisional, se guarda y se muestra esa bandera; si no lo marca, no se inventa. |
 | **R8. Variación publicada o calculada** | Si la fuente publica la variación ya calculada, se toma la publicada. Si no, se calcula y se marca como dato calculado (asterisco + metodología). Vale para todas las series; sustituye a la regla que solo valía para el IPCA (Q5). |
+| **R9. Lo que se guarda de cada respuesta** | Se guarda toda la historia que devuelve la fuente. **Valores ausentes:** un `null` en `value`, o un periodo con bandera en `status` pero sin valor (el «:» de Eurostat), se guarda como fila con el valor vacío y su bandera, si la trae; un periodo sin valor y sin bandera no genera fila (por ejemplo, los meses anteriores al inicio de la serie). **Periodos que desaparecen:** si un periodo guardado ya no está en la respuesta, se borra, pero solo si la respuesta de esa serie ha pasado entera la validación estructural; cada periodo borrado se escribe en el registro de la ejecución. Por eso la ingesta **nunca usa filtros de tiempo** (`sinceTimePeriod`, `untilTimePeriod`, `lastTimePeriod` ni similares): una respuesta recortada borraría el resto de la historia. Cómo marca Eurostat el «:» en JSON-stat no está documentado ni aparece en las respuestas de `une_rt_m` del 2026-12-14; la regla cubre las dos formas que permite el formato ([JSON-stat 2.0](https://json-stat.org/full/)). 2026-12-14. **Decide: Pablo.** |
+| **R10. Sin control de valores plausibles** | La ingesta no comprueba rangos ni valores «razonables»: se fía de la fuente. Solo valida la estructura de la respuesta (serie pedida, dimensiones del catálogo, periodos sin ambigüedad ni repetidos, valores numéricos o vacíos). 2026-12-14. **Decide: Pablo.** |
 
 **Prioridad entre R2 y R8 (N3):** manda R2. Si la fuente publica una variación que R2 excluye, no se usa. El caso que hay hoy es el IPCA: Eurostat publica su tasa mensual (`RCH_M`), y no se usa. Se explica en la página de metodología (§9).
 
