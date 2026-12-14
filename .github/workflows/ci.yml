@@ -18,6 +18,29 @@ jobs:
     name: backend-checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # Throwaway PostgreSQL for the database tests (ADR-009), as a service
+    # container of this job so the required check name does not change.
+    # https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/creating-postgresql-service-containers
+    services:
+      postgres:
+        # Pinned by digest, like the actions (ADR-004). Dependabot does not
+        # update images in workflow services (ADR-012): update it by hand.
+        image: postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 # 18.7
+        # These credentials are NOT secrets: the container is created empty for
+        # this job only, is reachable only from this runner, holds fictitious
+        # test data and is destroyed when the job ends.
+        env:
+          POSTGRES_USER: observatorio
+          POSTGRES_PASSWORD: ci-throwaway-password
+          POSTGRES_DB: observatorio_test
+        ports:
+          - 5432:5432
+        # Wait until PostgreSQL accepts connections before running the steps.
+        options: >-
+          --health-cmd "pg_isready -U observatorio -d observatorio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -59,9 +82,13 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: uv run --no-sync mypy
 
-      - name: Tests (pytest)
+      # The database tests run against the service container above, including
+      # the migration upgrade/downgrade and the alembic check.
+      - name: Tests (pytest, with PostgreSQL 18)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: uv run --no-sync pytest
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://observatorio:ci-throwaway-password@localhost:5432/observatorio_test
+        run: uv run --no-sync pytest -v
 
       - name: Vulnerability audit (pip-audit)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}

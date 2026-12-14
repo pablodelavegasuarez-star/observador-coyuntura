@@ -48,11 +48,30 @@ Se ejecutan desde la carpeta `backend/`. `uv run` usa siempre el entorno y las v
 | Comprobar el formato | `uv run ruff format --check .` |
 | Aplicar el formato | `uv run ruff format .` |
 | Comprobación de tipos | `uv run mypy` |
-| Pruebas | `uv run pytest` |
+| Pruebas (necesitan `TEST_DATABASE_URL` en `.env`) | `uv run --env-file .env pytest` |
+| Aplicar las migraciones a la base local (`DATABASE_URL`) | `uv run --env-file .env alembic upgrade head` |
+| Ver en qué migración está la base local | `uv run --env-file .env alembic current` |
+| Comprobar que los modelos y las migraciones coinciden | `uv run --env-file .env alembic check` |
 | Auditoría de vulnerabilidades | `uv run pip-audit` |
 | Arrancar la API en local | `uv run uvicorn observatorio.api.main:app --reload` |
 
 Con la API arrancada: <http://127.0.0.1:8000/health> y documentación interactiva en <http://127.0.0.1:8000/docs>.
+
+`.env` (nunca versionado) tiene dos cadenas de conexión: `DATABASE_URL` (base de desarrollo, `observatorio_dev`) y `TEST_DATABASE_URL` (base de pruebas, `observatorio_test`). Las pruebas solo usan `TEST_DATABASE_URL`: fallan si falta y se niegan a ejecutarse si el host no es local o el nombre de la base no termina en `_test` ([ADR-009](docs/adr/ADR-009-base-de-datos.md)).
+
+Preparar la base de pruebas (una sola vez, como usuario `postgres`):
+
+```
+psql -U postgres -h localhost -c "CREATE DATABASE observatorio_test OWNER observatorio;"
+```
+
+y añadir a `backend/.env` la línea `TEST_DATABASE_URL=`, con la misma cadena que `DATABASE_URL` pero terminada en `/observatorio_test`.
+
+Ver las tablas con psql (pide la contraseña del rol `observatorio`):
+
+```
+psql -U observatorio -h localhost -d observatorio_dev -c "\dt" -c "\d series" -c "\d observations"
+```
 
 ### Frontend
 
