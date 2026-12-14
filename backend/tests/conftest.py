@@ -12,9 +12,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, inspect
 from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
 
 from observatorio.storage.database import create_database_engine
 
@@ -69,3 +71,40 @@ def empty_database(test_engine: Engine) -> Engine:
     tables = inspect(test_engine).get_table_names()
     assert tables == [], f"The test database is not empty: {tables}"
     return test_engine
+
+
+@pytest.fixture(scope="module")
+def migrated_engine(test_engine: Engine, alembic_config: Config) -> Iterator[Engine]:
+    """Test database with the schema at head; restored to empty afterwards."""
+    config = alembic_config
+    with test_engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
+    yield test_engine
+    with test_engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "base")
+        connection.exec_driver_sql("DROP TABLE alembic_version")
+
+
+@pytest.fixture
+def session(migrated_engine: Engine) -> Iterator[Session]:
+    """Session inside a transaction that is rolled back after each test."""
+    with migrated_engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(bind=connection, join_transaction_mode="create_savepoint") as s:
+            yield s
+        transaction.rollback()
+
+
+@pytest.fixture
+def clean_engine(migrated_engine: Engine) -> Iterator[Engine]:
+    """Migrated test database for code that commits its own transactions.
+
+    The tables are emptied after each test, so committed rows never leak into
+    the next one.
+    """
+    yield migrated_engine
+    with migrated_engine.begin() as connection:
+        connection.exec_driver_sql("DELETE FROM observations")
+        connection.exec_driver_sql("DELETE FROM series")
