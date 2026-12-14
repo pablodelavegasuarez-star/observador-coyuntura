@@ -79,7 +79,8 @@ Así, el procedimiento es el mismo venga el parche de Dependabot o de una revisi
   - Es un coste asumido de fijar por hash (ADR-004).
 - **Lo que Dependabot no actualiza:**
   - la versión de uv fijada en el workflow (0.13.9, ADR-004);
-  - la línea de Node de `frontend/.node-version` (ADR-011).
+  - la línea de Node de `frontend/.node-version` (ADR-011);
+  - la imagen de PostgreSQL del contenedor de servicio de `backend-checks`, fijada por digest (ADR-009). El ecosistema `github-actions` solo cubre las acciones y los workflows reutilizables: «references to actions in a repository's workflow.yml file and reusable workflows used inside workflows» ([Keeping your actions up to date with Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)). El ecosistema `docker` documenta Dockerfiles, manifiestos de Kubernetes y charts de Helm, no los `services:` de los workflows ([Supported ecosystems and repositories](https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories), «Docker»). Consultado el 2026-12-14: como no está documentado, se trata como no cubierto.
 
   Siguen siendo cambios manuales y deliberados.
 - **Los PR de Dependabot no compilan copia de prueba en Render:** las copias están en modo Manual ([ADR-008](ADR-008-frontend.md), «Seguimiento»).
