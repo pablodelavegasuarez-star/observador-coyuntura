@@ -1,0 +1,152 @@
+"""Whole ingestion runs over the real catalogue, with fixtures instead of network."""
+
+import logging
+from collections.abc import Callable
+from datetime import UTC, date, datetime
+from typing import Any
+
+import pytest
+from eurostat_fixtures import dump, load_fixture, read_fixture, recent_fixture_name
+from sqlalchemy import Engine, func, select
+from sqlalchemy.orm import Session
+
+from observatorio.ingestion.__main__ import exit_code
+from observatorio.ingestion.catalogue import CatalogueEntry, load_catalogue
+from observatorio.ingestion.eurostat import DownloadError, build_url
+from observatorio.ingestion.runner import run_ingestion
+from observatorio.storage.models import Observation, Series
+
+CATALOGUE = load_catalogue()
+HEADLINE, MEN, WOMEN, YOUTH = CATALOGUE
+FIRST_RUN = datetime(2026, 12, 14, 9, 0, tzinfo=UTC)
+SECOND_RUN = datetime(2026, 12, 15, 9, 0, tzinfo=UTC)
+
+
+def _fixtures(**overrides: bytes | Exception) -> Callable[[str], bytes]:
+    """Fake download: the cut fixture of each series, unless overridden.
+
+    Overrides are keyed by "headline", "men", "women" or "youth".
+    """
+    names = {"headline": HEADLINE, "men": MEN, "women": WOMEN, "youth": YOUTH}
+    responses: dict[str, bytes | Exception] = {
+        build_url(entry): read_fixture(recent_fixture_name(entry))
+        for entry in CATALOGUE
+    }
+    for name, response in overrides.items():
+        responses[build_url(names[name])] = response
+
+    def fetch(url: str) -> bytes:
+        response = responses[url]
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    return fetch
+
+
+def _clock(moment: datetime) -> Callable[[], datetime]:
+    return lambda: moment
+
+
+def _rows(engine: Engine, entry: CatalogueEntry) -> int:
+    with Session(engine) as session:
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(Observation)
+                .join(Series)
+                .where(Series.source_code == entry.source_code)
+            )
+            or 0
+        )
+
+
+def test_first_run_stores_the_four_series(clean_engine: Engine) -> None:
+    outcomes = run_ingestion(clean_engine, CATALOGUE, _fixtures(), _clock(FIRST_RUN))
+
+    assert exit_code(outcomes) == 0
+    assert [o.result.inserted for o in outcomes if o.result] == [22, 22, 22, 22]
+    with Session(clean_engine) as session:
+        headline = session.scalars(
+            select(Series).where(Series.source_code == HEADLINE.source_code)
+        ).one()
+        assert headline.source_updated_at == datetime(2026, 12, 2, 10, 0, tzinfo=UTC)
+        assert headline.last_fetched_at == FIRST_RUN
+
+
+def test_second_run_changes_nothing(clean_engine: Engine) -> None:
+    run_ingestion(clean_engine, CATALOGUE, _fixtures(), _clock(FIRST_RUN))
+    outcomes = run_ingestion(clean_engine, CATALOGUE, _fixtures(), _clock(SECOND_RUN))
+
+    for outcome in outcomes:
+        assert outcome.result is not None
+        assert (outcome.result.inserted, outcome.result.revised) == (0, 0)
+        assert outcome.result.deleted_periods == []
+
+
+def test_failed_series_stores_nothing_and_others_go_on(
+    clean_engine: Engine, caplog: pytest.LogCaptureFixture
+) -> None:
+    broken = load_fixture(recent_fixture_name(WOMEN))
+    broken["dimension"]["time"]["category"]["index"]["2025M01"] = broken["dimension"][
+        "time"
+    ]["category"]["index"].pop("2025-01")
+    fetch = _fixtures(men=DownloadError("timed out"), women=dump(broken))
+
+    with caplog.at_level(logging.ERROR):
+        outcomes = run_ingestion(clean_engine, CATALOGUE, fetch, _clock(FIRST_RUN))
+
+    assert exit_code(outcomes) == 1
+    assert [o.error is None for o in outcomes] == [True, False, False, True]
+    assert (_rows(clean_engine, HEADLINE), _rows(clean_engine, YOUTH)) == (22, 22)
+    assert (_rows(clean_engine, MEN), _rows(clean_engine, WOMEN)) == (0, 0)
+    assert "timed out" in caplog.text
+    assert "2025M01" in caplog.text
+
+
+def test_disappeared_period_is_deleted_and_logged(
+    clean_engine: Engine, caplog: pytest.LogCaptureFixture
+) -> None:
+    run_ingestion(clean_engine, CATALOGUE, _fixtures(), _clock(FIRST_RUN))
+    shorter = load_fixture(recent_fixture_name(HEADLINE))
+    del shorter["value"]["0"]  # 2025-01 no longer published
+
+    with caplog.at_level(logging.WARNING):
+        outcomes = run_ingestion(
+            clean_engine,
+            CATALOGUE,
+            _fixtures(headline=dump(shorter)),
+            _clock(SECOND_RUN),
+        )
+
+    assert outcomes[0].result is not None
+    assert outcomes[0].result.deleted_periods == [date(2025, 1, 1)]
+    assert _rows(clean_engine, HEADLINE) == 21
+    assert "period 2025-01-01 deleted" in caplog.text
+
+
+def test_invalid_response_never_deletes_stored_history(clean_engine: Engine) -> None:
+    run_ingestion(clean_engine, CATALOGUE, _fixtures(), _clock(FIRST_RUN))
+    # The real "no data" answer of Eurostat: nothing in it, so nothing to keep.
+    empty = read_fixture("une_rt_m_unknown_unit.json")
+
+    outcomes = run_ingestion(
+        clean_engine, CATALOGUE, _fixtures(headline=empty), _clock(SECOND_RUN)
+    )
+
+    assert outcomes[0].error is not None
+    assert _rows(clean_engine, HEADLINE) == 22
+
+
+def test_full_history_is_stored(clean_engine: Engine) -> None:
+    full = read_fixture("une_rt_m_TOTAL_T_full.json")
+    run_ingestion(clean_engine, [HEADLINE], _fixtures(headline=full), _clock(FIRST_RUN))
+
+    with Session(clean_engine) as session:
+        flagged: Any = session.execute(
+            select(Observation.period, Observation.source_flag).where(
+                Observation.source_flag.is_not(None)
+            )
+        ).all()
+    assert _rows(clean_engine, HEADLINE) == 487
+    assert [tuple(row) for row in flagged] == [(date(1995, 12, 1), "d")]
