@@ -54,7 +54,7 @@ Motivos:
 ## Consecuencias
 
 - **La versión principal de PostgreSQL** en local y en la CI debe coincidir con la de Neon.
-  - **Pendiente de verificar:** la versión del proyecto de Neon de este observador. Neon indica dos formas de consultarla: «run the following query […]: `SELECT version();`» y «Your Postgres major version is also displayed in the Postgres panel on your project's Overview page» ([Neon · Postgres version policy](https://neon.com/docs/postgresql/postgres-version-policy)). No se ha consultado porque exige las credenciales del proyecto. La versión por defecto hoy (18) no prueba cuál se eligió al crearlo.
+  - **Resuelto (2026-12-14):** el proyecto de Neon `observador-coyuntura` se creó el 2026-12-14 con **PostgreSQL 18**, comprobado por Pablo en la consola de Neon. Coincide con la versión principal de local (18.7) y de la CI (18.7, contenedor de servicio de `backend-checks` en `.github/workflows/ci.yml`). Neon indica que la versión principal «is also displayed in the Postgres panel on your project's Overview page» ([Neon · Postgres version policy](https://neon.com/docs/postgresql/postgres-version-policy)).
   - Neon advierte que cambiar de versión principal no se hace en el mismo proyecto: «Upgrading to a newer major version requires creating a new Neon project […] and migrating your data» (misma página).
 - **Pendiente para el bloque 3, sin decidir:**
   - la herramienta de acceso a datos;
