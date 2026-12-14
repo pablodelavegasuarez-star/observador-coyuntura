@@ -1,0 +1,73 @@
+# ADR-013 · Acceso a datos y migraciones
+
+- **Estado:** aceptada
+- **Fecha:** 2026-12-14
+- **Decide:** Pablo (bloque 3: ingesta programada y almacén de series)
+- **Revisar:** al crear el primer modelo (comprobación con mypy estricto, ver «Pendiente»), si SQLAlchemy publica una nueva serie principal o si Neon cambia su recomendación sobre las conexiones para migraciones.
+
+## Contexto
+
+El [ADR-009](ADR-009-base-de-datos.md) fija PostgreSQL en todos los entornos (local, integración continua y Neon en producción) y deja pendientes para el bloque 3 la herramienta de acceso a datos y la de migraciones de esquema. Condicionan la decisión:
+
+- **Capas** ([ADR-006](ADR-006-estructura-del-sistema.md)): el acceso a la base de datos vive en `storage/`; `ingestion` y `api` dependen de él, y `analytics` no lo importa.
+- **Tipos** ([ADR-010](ADR-010-comprobacion-de-tipos-python.md)): mypy en modo estricto forma parte de la CI, así que el acceso a datos tiene que poder comprobarse sin relajar esa configuración.
+- **Un solo motor** en los tres entornos: las migraciones (*schema migrations*, migraciones de esquema) se tienen que aplicar igual en local, en la CI y en Neon.
+
+Datos verificados (consultados el 2026-12-14):
+
+- **Serie actual de SQLAlchemy.** sqlalchemy.org presenta la 2.1 como «Current Release Series (2.1)» (2.1.10, del 2026-12-04) y la 2.0 como «Maintenance Release» ([SQLAlchemy](https://www.sqlalchemy.org/)).
+- **Modelos tipados con `Mapped[...]`.** Las anotaciones `Mapped` sirven «to indicate to typing tools such as Mypy and Pylance an accurate representation of how the attribute will behave at runtime» ([SQLAlchemy 2.1 · Table Configuration with Declarative](https://docs.sqlalchemy.org/en/21/orm/declarative_tables.html)).
+- **El plugin de mypy está obsoleto.** La documentación de la 2.0 avisa: «The SQLAlchemy Mypy Plugin is DEPRECATED, and will be removed in the SQLAlchemy 2.1 release». Y sobre el estilo declarativo nuevo: «will enjoy full compliance with pep-484 as well as working correctly within IDEs and other typing tools, without the need for plugins» ([SQLAlchemy 2.0 · Mypy / Pep-484 Support for ORM Mappings](https://docs.sqlalchemy.org/en/20/orm/extensions/mypy.html)). El índice de extensiones de la 2.1 ya no lo incluye ([SQLAlchemy 2.1 · ORM Extensions](https://docs.sqlalchemy.org/en/21/orm/extensions/index.html)).
+- **psycopg 3 es el driver por defecto en la 2.1.** «Changed in version 2.1: `psycopg` is now the default dialect for the `postgresql://` dialect series, replacing `psycopg2`». La forma explícita de la cadena es `postgresql+psycopg://user:password@host:port/dbname[?key=value&key=value...]` ([SQLAlchemy 2.1 · PostgreSQL](https://docs.sqlalchemy.org/en/21/dialects/postgresql.html)).
+- **Alembic.** «Alembic is a lightweight database migration tool for usage with the SQLAlchemy Database Toolkit for Python» ([Alembic](https://alembic.sqlalchemy.org/en/latest/)). Las migraciones son scripts versionados en la carpeta `versions/`: «This directory holds the individual version scripts» ([Alembic · Tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html)).
+- **Neon con SQLAlchemy y Alembic.** Neon tiene una guía oficial: «This guide demonstrates how to use SQLAlchemy/Alembic to manage schema migrations for a Lakebase Postgres database». Para las migraciones recomienda la conexión directa: «we recommend using a direct (non-pooled) connection when performing migrations» ([Neon · Schema migration with SQLAlchemy](https://neon.com/docs/guides/sqlalchemy-migrations), página actualizada el 2026-11-18).
+
+## Opciones consideradas
+
+| Opción | Acceso a datos | Migraciones |
+| --- | --- | --- |
+| A | **SQLAlchemy 2.1** (ORM con modelos tipados) y psycopg 3 | **Alembic** |
+| B | SQL escrito a mano con psycopg 3 | Scripts SQL propios o una herramienta aparte |
+| C | Un ORM más ligero | La herramienta que ofrezca ese ORM, si la tiene |
+
+## Criterios
+
+| Criterio | A · SQLAlchemy + Alembic | B · SQL a mano | C · ORM ligero |
+| --- | --- | --- | --- |
+| Estándar en Python | Sí: la referencia del ecosistema | Habitual, sin capa común | Menos extendido |
+| Tipos con mypy estricto | Modelos `Mapped[...]` sin plugin | Los resultados de las consultas llegan sin tipos de dominio; hay que tiparlos a mano | Depende del ORM |
+| Migraciones versionadas | Alembic, del mismo autor, con scripts en el repositorio | Hay que construir o elegir otra herramienta | Depende del ORM |
+| Un solo motor en los tres entornos | Sí, con guía oficial de Neon | Sí | Depende del ORM |
+
+## Decisión
+
+**Opción A:**
+
+- **Acceso a datos:** SQLAlchemy de la serie **2.1**, la actual, con modelos tipados `Mapped[...]` y **sin el plugin de mypy**, que está obsoleto.
+- **Driver:** psycopg 3.
+- **Migraciones:** Alembic.
+- **Versiones concretas:** las fija uv en `uv.lock`, respetando la cuarentena de 7 días del [ADR-003](ADR-003-cuarentena-dependencias.md).
+
+Las migraciones viven en el repositorio y se aplican igual en local, en la CI y en Neon. Contra Neon usan la conexión directa, sin *pooling*, siguiendo la recomendación de Neon citada arriba. El secreto que la contiene se define en el [ADR-014](ADR-014-ingesta-programada.md).
+
+Motivos:
+
+1. Es el estándar en Python, y Alembic es su herramienta de migraciones, del mismo proyecto.
+2. Los modelos `Mapped[...]` encajan con mypy estricto ([ADR-010](ADR-010-comprobacion-de-tipos-python.md)) sin plugins.
+3. Las migraciones quedan versionadas en el repositorio y pasan por pull request como el resto del código.
+4. Un solo motor y las mismas migraciones en los tres entornos mantienen la paridad entre entornos (*dev/prod parity*) del [ADR-009](ADR-009-base-de-datos.md).
+5. **SQL a mano, descartado:** obliga a tipar a mano los resultados y a construir o elegir aparte el mecanismo de migraciones.
+6. **ORM ligero, descartado:** menos extendido, y sus tipos y migraciones dependen de cada herramienta.
+
+## Consecuencias
+
+- **Nuevas dependencias del backend:** SQLAlchemy, Alembic y psycopg 3. Se añadirán con uv en el paso que las use, no en este ADR, y pasarán por la cuarentena y por Dependabot ([ADR-012](ADR-012-dependabot.md)).
+- **Capas:** los modelos y las sesiones viven en `storage/`. `analytics` sigue sin importar nada de la base de datos ([ADR-006](ADR-006-estructura-del-sistema.md)).
+- **Integración continua:** las migraciones se aplicarán contra el PostgreSQL temporal de la CI previsto en el [ADR-009](ADR-009-base-de-datos.md). El cambio de `ci.yml` se hará cuando existan.
+- **La cadena de conexión** sigue fuera del repositorio, en variables de entorno.
+
+## Pendiente
+
+- **Modelo de datos:** tablas y columnas. Lo decidirá Pablo en otro paso.
+- **mypy estricto:** la documentación no habla en concreto del modo estricto de mypy. Se comprobará con el primer modelo, sin relajar la configuración del [ADR-010](ADR-010-comprobacion-de-tipos-python.md).
+- **Conexión de la API:** directa o con *pooling*. Se decide en el bloque 4.
