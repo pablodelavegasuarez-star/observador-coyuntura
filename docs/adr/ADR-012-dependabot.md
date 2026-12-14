@@ -86,6 +86,58 @@ Así, el procedimiento es el mismo venga el parche de Dependabot o de una revisi
 - **Revisión del lockfile:** los locks que genere Dependabot se revisan en el PR, como cualquier otro cambio del lock (ADR-011).
 - **Alertas y actualizaciones de seguridad:** se activan en los ajustes del repositorio, no en este fichero. Las activa Pablo.
 
+## Seguimiento
+
+### Ajustes del repositorio
+
+Las alertas de malware están activadas y la regla preset de auto-triaje está desactivada. Lo comprobó Pablo en la configuración del repositorio el 2026-12-02.
+
+### Primera tanda de PR de versión
+
+- El 2026-11-24 Dependabot abrió el #16 (npm: `typescript` de 6.0.3 a 7.0.2) y el #17 (uv: 3 actualizaciones). El 2026-12-01 los cerró y los sustituyó por el #20 (npm: 4 actualizaciones) y el #19 (uv: 4 actualizaciones). El cooldown de 7 días se respetó.
+- **La versión mayor de TypeScript es incompatible.** `typescript-eslint` 8.74.0 exige `typescript ">=4.8.4 <6.1.0"`, así que `npm ci` falla con `ERESOLVE` y el grupo entero queda bloqueado (#20, ejecución 46753129090). El #20 se cerró. Su sustituto, el #26 (9 actualizaciones, de nuevo con TypeScript 7.0.2), falló igual (ejecución 49362345442) y se cerró con un comentario que explica la incompatibilidad. Se retomará cuando `typescript-eslint` admita TypeScript 7.
+
+### Caso cross-spawn
+
+- El parche salió el 2026-11-28: cross-spawn 7.1.0 y 7.1.1. La versión 7.1.2, que corrige un error, salió el 2026-11-29.
+- `npm audit` lo detectó en la CI desde el 2026-12-01 (ejecución 46752954127, GHSA-ghv9-86vm-4v8m, crítico). Más tarde se añadieron GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f.
+- Dependabot abrió el PR de seguridad #23 (a 7.1.2) el 2026-12-11.
+- Se esperó a que la versión superase la cuarentena de 7 días, sin aplicar el procedimiento de excepción del ADR-003.
+
+### Bloqueo cruzado de los PR de seguridad
+
+- Los PR #21 (filelock 4.3.0), #22 (minimatch 11.0.10) y #23 (cross-spawn 7.1.2) arreglaban un paquete cada uno. Pero `pip-audit` y `npm audit` revisan el lockfile entero, así que cada PR suspendía por los avisos que arreglaban los otros. Por ejemplo, el #23 falló en `pip-audit` por filelock 4.2.10 y en `npm audit` por minimatch 11.0.9 (ejecución 48726395515).
+- Se resolvió con el PR combinado #24, fusionado el 2026-12-14, que sube los tres paquetes a las mismas versiones, sin excepciones a la cuarentena:
+  - backend: `uv lock --upgrade-package "filelock==4.3.0"`;
+  - frontend: `npm update cross-spawn minimatch --before=2026-12-01`. `--before` endurece la cuarentena solo en esa orden y fija minimatch 11.0.10 en vez de 11.0.11.
+- **Decisión de Pablo:** se mantienen desactivadas las actualizaciones de seguridad agrupadas. Se reconsiderará si el bloqueo se repite.
+
+### Dependabot cierra y sustituye sus PR por su cuenta
+
+Al fusionarse el #24, Dependabot cerró él solo:
+
+- el #21, el #22 y el #23, con el motivo «Looks like … is up-to-date now, so this is no longer needed»;
+- el #19 y el #20, con el motivo «Looks like these dependencies are updatable in another way».
+
+Después los sustituyó por el #25 (uv, 5 actualizaciones) y el #26 (npm, 9 actualizaciones). Este comportamiento no aparece en las páginas de la documentación de GitHub consultadas ([Managing pull requests for dependency updates](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates), [Dependabot pull request comment commands](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-pull-request-comment-commands)). Se deja como comportamiento observado.
+
+### Cambio de grupos: las versiones mayores, aparte
+
+Para que una versión mayor incompatible no bloquee las menores y de parche, cada ecosistema de `.github/dependabot.yml` tiene ahora dos grupos:
+
+- uno con `update-types: ["minor", "patch"]`, que conserva el nombre anterior (`uv-dependencies`, `npm-dependencies`, `github-actions`);
+- otro con `update-types: ["major"]` (`uv-major`, `npm-major`, `github-actions-major`).
+
+Respaldo en la documentación:
+
+- `update-types`: «Limit the group to one or more semantic versioning levels. Supported values: `minor`, `patch`, and `major`» ([Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference), `groups`).
+- El ejemplo «Individual pull requests for major updates and grouped for minor/patch updates» de [Optimizing the creation of pull requests for Dependabot version updates](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/optimizing-pr-creation-version-updates) usa el mismo patrón. La diferencia es que allí las mayores van en PR individuales; aquí se agrupan en su propio PR.
+- Si una dependencia encaja en varios grupos, «it's included in the first group that it matches» (options reference). Con `update-types` disjuntos no hay solapamiento.
+
+Esto modifica la decisión «un solo PR por ecosistema»: ahora son **hasta dos PR al mes por ecosistema**, como máximo seis.
+
+Que `cooldown` y `groups` se puedan combinar no está dicho expresamente en esas páginas. Se usan juntos desde el 2026-11-24 y el cooldown se ha respetado.
+
 ## Pendiente
 
 - **Compatibilidad del `uv.lock` de Dependabot.** La tabla de ecosistemas de GitHub indica uv «v0.11», y el proyecto usa uv 0.13.9. Si el uv de Dependabot genera un `uv.lock` incompatible, la CI lo detecta porque `uv sync --locked` falla. Se comprobará en el primer PR de Dependabot del backend.
