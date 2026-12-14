@@ -1,6 +1,9 @@
 # Dependabot version updates (ADR-012).
-# Monthly, one grouped PR per ecosystem, 7-day cooldown to match the
-# dependency quarantine (ADR-003 exclude-newer, ADR-011 min-release-age).
+# Monthly, 7-day cooldown to match the dependency quarantine
+# (ADR-003 exclude-newer, ADR-011 min-release-age).
+# Per ecosystem, two groups: minor and patch updates in one PR, major updates
+# in another, so an incompatible major does not block the rest (ADR-012,
+# "Seguimiento").
 # Cooldown does not apply to security updates: those follow the ADR-003
 # exception procedure (see ADR-012).
 version: 2
@@ -15,6 +18,14 @@ updates:
       uv-dependencies:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      uv-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -26,6 +37,14 @@ updates:
       npm-dependencies:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -37,3 +56,11 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      github-actions-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
