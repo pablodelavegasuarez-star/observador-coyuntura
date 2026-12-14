@@ -14,7 +14,7 @@ Este repositorio es un proyecto de aprendizaje: un observador de coyuntura para 
 6. **Pruebas siempre.** Toda funcionalidad nueva lleva pruebas. Si cambias un cálculo, primero escribe o actualiza la prueba que lo cubre.
 7. **Tipos siempre.** Todo el código lleva anotaciones de tipo, y la comprobación de tipos forma parte de la integración continua.
 8. **Nunca debilites la cadena de calidad** para que algo pase: no desactives pruebas, comprobaciones de tipos, reglas del linter, pasos de la integración continua ni avisos de seguridad sin explicármelo y sin mi aprobación.
-9. **Cuando algo falle, no lo arregles directamente.** Dame primero una pista para que lo diagnostique yo. Si te pido la solución, entonces sí.
+9. **Cuando algo falle, no lo arregles directamente.** Dame primero una pista para que lo diagnostique yo; si te pido la solución, entonces sí. Excepción: fallos de mantenimiento técnico (dependencias, avisos de seguridad, Dependabot, CI rutinaria): explícame en dos líneas qué pasa y qué concepto hay detrás, propón la solución y espera mi aprobación.
 10. **Secretos fuera del código.** Contraseñas, claves y cadenas de conexión van en variables de entorno (fichero `.env`, nunca versionado), nunca en el repositorio ni en el chat.
 11. **Indicadores con metodología oficial.** Cada indicador y cada regla del semáforo siguen la metodología oficial de su fuente (Eurostat, INE, Banco de España), citada. Si no estás seguro, dilo y no lo inventes.
 12. **Datos ficticios.** Nunca uses datos personales reales en pruebas ni ejemplos.
