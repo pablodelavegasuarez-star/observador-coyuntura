@@ -10,6 +10,7 @@ from observatorio.analytics.series import (
     Frequency,
     Observation,
     Series,
+    every_period_since_2000,
     shift_months,
 )
 
@@ -62,3 +63,26 @@ def test_missing_and_empty_periods_have_no_value() -> None:
 )
 def test_shift_months_crosses_years(months: int, expected: date) -> None:
     assert shift_months(date(2026, 1, 1), months) == expected
+
+
+def test_missing_months_are_added_empty_from_2000() -> None:
+    series = monthly({"1999-12": "9", "2000-02": "10", "2000-04": None})
+
+    assert every_period_since_2000(series) == monthly(
+        {"2000-01": None, "2000-02": "10", "2000-03": None, "2000-04": None}
+    )
+
+
+def test_missing_quarters_are_added_by_quarter() -> None:
+    series = _series(Frequency.QUARTERLY, date(2000, 1, 1), date(2000, 7, 1))
+
+    assert [o.period for o in every_period_since_2000(series).observations] == [
+        date(2000, 1, 1),
+        date(2000, 4, 1),
+        date(2000, 7, 1),
+    ]
+
+
+@pytest.mark.parametrize("values", [{}, {"1999-12": "9"}])
+def test_nothing_since_2000_gives_an_empty_series(values: dict[str, str]) -> None:
+    assert every_period_since_2000(monthly({**values})).observations == ()
