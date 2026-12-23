@@ -79,5 +79,11 @@ Motivos:
 
 - **Sustituye** a la estructura provisional del [ADR-002](ADR-002-framework-api.md).
 - **Integración continua:** con el monorepo, la CI debe ejecutar solo las comprobaciones de la parte que cambia. Se resuelve al montar la CI del frontend.
-- **Pendiente de decisión de Pablo:** cómo comprobar automáticamente la regla de dependencias en la CI. Este ADR no elige herramienta.
+- **Comprobación automática de la regla de dependencias: resuelto el 2026-12-23. Decide: Pablo.** El job `backend-checks` ejecuta [import-linter](https://import-linter.readthedocs.io/en/stable/) (`lint-imports`), que falla si un módulo importa lo que no debe. Los contratos están en `backend/pyproject.toml`:
+  - `analytics` no importa `ingestion`, `storage`, `api`, `sqlalchemy`, `psycopg` ni `fastapi`.
+  - `storage` no importa `ingestion`, `analytics` ni `api`.
+  - `ingestion` no importa `analytics` ni `api`.
+  - `api` no importa `ingestion`.
+
+  También cuentan los imports indirectos, a través de otro módulo ([contratos «forbidden»](https://import-linter.readthedocs.io/en/stable/contract_types/forbidden/)). Solo se revisa el paquete `observatorio`, no las pruebas ni las migraciones.
 - **Estado actual del repositorio:** hoy solo existen `backend/` y el módulo `api/`. Las carpetas `frontend/`, `ingestion/`, `storage/` y `analytics/` se crearán cuando se construya cada parte; este ADR no las crea.

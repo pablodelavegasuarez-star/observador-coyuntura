@@ -14,14 +14,11 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "import-linter>=2.17",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
-]
-experiments = [
-    "pandas>=3.1.2",
-    "pandas-stubs>=3.1.2.261202",
 ]
 
 [build-system]
@@ -49,3 +46,44 @@ files = ["src", "tests", "migrations"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.importlinter]
+# Dependency rule between layers (ADR-006). Indirect imports also count.
+root_package = "observatorio"
+# Needed to forbid third-party packages, not only our own modules.
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "analytics is pure: no other layer, database or web framework"
+type = "forbidden"
+source_modules = ["observatorio.analytics"]
+forbidden_modules = [
+    "observatorio.ingestion",
+    "observatorio.storage",
+    "observatorio.api",
+    "sqlalchemy",
+    "psycopg",
+    "fastapi",
+]
+
+[[tool.importlinter.contracts]]
+name = "storage does not import any other layer"
+type = "forbidden"
+source_modules = ["observatorio.storage"]
+forbidden_modules = [
+    "observatorio.ingestion",
+    "observatorio.analytics",
+    "observatorio.api",
+]
+
+[[tool.importlinter.contracts]]
+name = "ingestion does not import analytics or api"
+type = "forbidden"
+source_modules = ["observatorio.ingestion"]
+forbidden_modules = ["observatorio.analytics", "observatorio.api"]
+
+[[tool.importlinter.contracts]]
+name = "api does not import ingestion"
+type = "forbidden"
+source_modules = ["observatorio.api"]
+forbidden_modules = ["observatorio.ingestion"]

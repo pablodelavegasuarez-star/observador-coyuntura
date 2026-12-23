@@ -1,8 +1,10 @@
 # Experimento · Python puro o pandas para los cálculos de `analytics`
 
-Mide cuánto tarda y qué resultado da el mismo cálculo escrito de varias formas. Aporta datos para el ADR de `analytics`. No es código de producto y **no recomienda ninguna opción**.
+Mide cuánto tarda y qué resultado da el mismo cálculo escrito de varias formas. Aportó los datos para el [ADR-015](../adr/ADR-015-calculos-python-puro.md), que recoge la decisión; este documento solo recoge las mediciones.
 
-**Cálculo:** variación interanual de la tasa de paro en puntos porcentuales ([especificación, §4](../../docs/datos/especificacion-cuadro.md#4-especificación-de-la-tasa-de-paro)): el valor de cada mes menos el de 12 meses antes. Los 12 primeros meses no tienen variación.
+> **El código se retiró del repositorio** el 2026-12-23, junto con el grupo de dependencias `experiments` (pandas y pandas-stubs), porque se eligió Python puro. Está en el historial, en el commit [`75c4bd2`](https://github.com/pablodelavegasuarez-star/observador-coyuntura/tree/75c4bd276d9d53fe9311cda0b23934bcd4ed1cfe/backend/experiments) ([PR #40](https://github.com/pablodelavegasuarez-star/observador-coyuntura/pull/40)).
+
+**Cálculo:** variación interanual de la tasa de paro en puntos porcentuales ([especificación, §4](../datos/especificacion-cuadro.md#4-especificación-de-la-tasa-de-paro)): el valor de cada mes menos el de 12 meses antes. Los 12 primeros meses no tienen variación.
 
 ## Resultados (2026-12-23)
 
@@ -45,15 +47,17 @@ La diferencia desaparece al redondear a un decimal, la precisión de la fuente. 
 
 ## Cómo repetirlo
 
-Desde `backend/`, sin red ni base de datos una vez descargadas las dependencias (algo menos de 2 minutos):
+Hay que recuperar el commit en una carpeta aparte (*worktree*, copia de trabajo), sin tocar la rama actual. Desde la raíz del repositorio:
 
 ```
+git worktree add ../experimento-analytics 75c4bd2
+cd ../experimento-analytics/backend
 uv run --isolated --locked --group experiments python experiments/benchmark.py
 ```
 
-`--isolated` usa un entorno temporal, así que pandas no se queda en `.venv`. Conviene no usar el equipo mientras mide.
+Tarda algo menos de 2 minutos y no necesita red ni base de datos una vez descargadas las dependencias. `--isolated` usa un entorno temporal, así que pandas no se queda instalado. Al terminar, desde la raíz del repositorio, `git worktree remove ../experimento-analytics` borra la copia. Conviene no usar el equipo mientras mide.
 
-- **Serie real:** `tests/fixtures/eurostat/une_rt_m_TOTAL_T_full.json`, respuesta completa de Eurostat del 2026-12-14 (1986-04 a 2026-10, sin huecos), leída con el parser del producto.
+- **Serie real:** `backend/tests/fixtures/eurostat/une_rt_m_TOTAL_T_full.json`, respuesta completa de Eurostat del 2026-12-14 (1986-04 a 2026-10, sin huecos), leída con el parser del producto.
 - **Serie sintética:** valores ficticios de 5,0 a 30,0 con un decimal y semilla fija (20261223).
 
 ## Límites
@@ -63,16 +67,6 @@ uv run --isolated --locked --group experiments python experiments/benchmark.py
 - Los meses son números enteros consecutivos, no fechas: un millón de meses son 83.333 años y las fechas de Python terminan en el 9999.
 - Todas las versiones restan por posición, 12 filas atrás. Antes se comprueba que no falta ningún mes; con un hueco, el resultado sería erróneo.
 
-## Qué no cubre la CI
+## Qué no cubrió la CI
 
-La CI solo pasa a esta carpeta el linter y el formato (ruff). **No ejecuta** la comprobación de tipos ni las pruebas del experimento, ni audita las vulnerabilidades del grupo `experiments` (pandas, numpy y sus dependencias). Se pasan en local, desde `backend/`:
-
-```
-uv run --isolated --locked --group experiments mypy src experiments
-uv run --isolated --locked --group experiments pytest experiments
-uv run --isolated --locked --group experiments pip-audit
-```
-
-## Qué pasa después con el grupo `experiments`
-
-El grupo de dependencias `experiments` (`pandas` y `pandas-stubs`) no se instala con `uv sync` ni en producción. **Se revisará al cerrar el ADR de `analytics`: si no se elige pandas, se retira del proyecto.**
+La CI solo pasó al código del experimento el linter y el formato (ruff). La comprobación de tipos, las pruebas y la auditoría de vulnerabilidades del grupo `experiments` se pasaban en local.

@@ -82,6 +82,11 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: uv run --no-sync mypy
 
+      # Dependency rule between layers (ADR-006), contracts in pyproject.toml.
+      - name: Dependency rule (import-linter)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: uv run --no-sync lint-imports
+
       # The database tests run against the service container above, including
       # the migration upgrade/downgrade and the alembic check.
       - name: Tests (pytest, with PostgreSQL 18)
