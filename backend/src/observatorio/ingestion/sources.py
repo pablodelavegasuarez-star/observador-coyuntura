@@ -1,17 +1,20 @@
 """What every source reader shares: result types, errors, JSON reading and download.
 
-This module imports no source module (eurostat, ine), so they can all import it
+This module imports no source module (eurostat, ine, bde), so they can all import it
 without a circular import. The choice of reader per catalogue entry lives in
 readers.py.
 """
 
+import gzip
 import json
 import urllib.error
 import urllib.request
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
+from email.message import Message
 from urllib.parse import urlsplit
 
 # Explicit timeout per request (ADR-014). No retries: the daily run repeats on
@@ -42,9 +45,12 @@ class SourceObservation:
 
 @dataclass(frozen=True)
 class SourceSeries:
-    """A validated response for one series."""
+    """A validated response for one series.
 
-    updated: datetime
+    updated is the last update date given by the source; None if it gives none.
+    """
+
+    updated: datetime | None
     observations: tuple[SourceObservation, ...]
 
 
@@ -55,12 +61,31 @@ def download(url: str) -> bytes:
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             body: bytes = response.read()
-            return body
+            return _decompress(body, response.headers)
     except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", errors="replace")[:500]
+        try:
+            detail_body = _decompress(error.read(), error.headers)
+        except DownloadError:
+            detail_body = b"(unreadable gzip body)"
+        detail = detail_body.decode("utf-8", errors="replace")[:500]
         raise DownloadError(f"HTTP {error.code} from {host}: {detail}") from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise DownloadError(f"Download failed: {error}") from error
+
+
+def _decompress(body: bytes, headers: Message) -> bytes:
+    """The body without its gzip compression, if the response declares it.
+
+    The Banco de España always answers in gzip, even when it is not requested
+    (checked on 2026-12-23), and urllib does not decompress. A damaged body is
+    a failed download.
+    """
+    if headers.get("Content-Encoding", "").strip().lower() != "gzip":
+        return body
+    try:
+        return gzip.decompress(body)
+    except (OSError, EOFError, zlib.error) as error:
+        raise DownloadError(f"Damaged gzip body: {error}") from error
 
 
 def load_json(payload: bytes) -> object:

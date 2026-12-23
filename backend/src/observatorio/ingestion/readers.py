@@ -11,8 +11,13 @@ the type checker knows each reader receives its own kind of entry.
 
 from typing import assert_never
 
-from observatorio.ingestion import eurostat, ine
-from observatorio.ingestion.catalogue import CatalogueEntry, EurostatEntry, IneEntry
+from observatorio.ingestion import bde, eurostat, ine
+from observatorio.ingestion.catalogue import (
+    BdeEntry,
+    CatalogueEntry,
+    EurostatEntry,
+    IneEntry,
+)
 from observatorio.ingestion.sources import Fetch, SourceSeries
 
 
@@ -22,4 +27,6 @@ def read_series(entry: CatalogueEntry, fetch: Fetch) -> SourceSeries:
         return eurostat.read_series(entry, fetch)
     if isinstance(entry, IneEntry):
         return ine.read_series(entry, fetch)
+    if isinstance(entry, BdeEntry):
+        return bde.read_series(entry, fetch)
     assert_never(entry)

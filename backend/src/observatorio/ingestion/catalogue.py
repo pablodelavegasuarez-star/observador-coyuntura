@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from importlib import resources
 from typing import Literal
 
-SUPPORTED_SOURCES = frozenset({"eurostat", "ine"})
+SUPPORTED_SOURCES = frozenset({"eurostat", "ine", "bde"})
 FREQUENCIES = frozenset({"M", "Q"})
 # A time dimension or filter would let a response cover only part of the
 # history; with rule R9 the missing periods would then be deleted.
@@ -19,6 +19,10 @@ FORBIDDEN_DIMENSIONS = frozenset({"time", "time_period"})
 # INE codes as they appear in Tempus3 URLs: letters and digits only, so that
 # nothing in the catalogue can add a query parameter or a path to the URL.
 INE_CODE = re.compile(r"^[A-Z0-9]+$")
+# Banco de España codes: the same idea, plus dots and underscores. A comma
+# would ask for several series. Some codes have other characters ("#", "%",
+# "$"); none of ours does, so they are not accepted.
+BDE_CODE = re.compile(r"^[A-Z0-9._]+$")
 
 
 class CatalogueError(ValueError):
@@ -61,7 +65,21 @@ class IneEntry:
         return self.code
 
 
-CatalogueEntry = EurostatEntry | IneEntry
+@dataclass(frozen=True)
+class BdeEntry:
+    """One Banco de España series, identified by its API code."""
+
+    code: str
+    frequency: str
+    source: Literal["bde"] = "bde"
+
+    @property
+    def source_code(self) -> str:
+        """Code stored in series.source_code: the API code, e.g. D_G2B1I0ZP."""
+        return self.code
+
+
+CatalogueEntry = EurostatEntry | IneEntry | BdeEntry
 
 
 def load_catalogue() -> list[CatalogueEntry]:
@@ -99,6 +117,8 @@ def _parse_entry(position: int, raw: object) -> CatalogueEntry:
         raise CatalogueError(f"{where} is not a table.")
     if raw.get("source") == "ine":
         return _parse_ine_entry(where, raw)
+    if raw.get("source") == "bde":
+        return _parse_bde_entry(where, raw)
     # Anything else is read as Eurostat, which checks the keys first and then
     # rejects an unsupported source.
     return _parse_eurostat_entry(where, raw)
@@ -167,6 +187,26 @@ def _parse_ine_entry(where: str, raw: dict[str, object]) -> IneEntry:
         # periods of the INE have not been checked in real responses.
         raise CatalogueError(f"{where}: only monthly INE series are supported.")
     return IneEntry(code, operation, table, frequency)
+
+
+def _parse_bde_entry(where: str, raw: dict[str, object]) -> BdeEntry:
+    # No other key is accepted: in particular nothing can change the range of
+    # the request, which bde.py fixes (rule R9).
+    _check_keys(where, raw, {"source", "code", "frequency"})
+    code = _text(raw["code"], f"{where}: code")
+    if not BDE_CODE.match(code):
+        raise CatalogueError(
+            f"{where}: code must contain only capital letters, digits, "
+            "dots and underscores."
+        )
+    frequency = _frequency(raw, where)
+    if frequency != "M":
+        # Only monthly series are read for now: quarterly dates have not been
+        # checked in real responses.
+        raise CatalogueError(
+            f"{where}: only monthly Banco de España series are supported."
+        )
+    return BdeEntry(code, frequency)
 
 
 def _text(value: object, where: str) -> str:

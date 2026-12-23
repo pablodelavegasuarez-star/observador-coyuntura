@@ -2,7 +2,7 @@
 
 Most runs use the four unemployment series of the catalogue, which have a cut
 fixture each; the quarterly run uses the GDP level series, and the last runs
-mix Eurostat and the INE (home sales, ETDP1826).
+mix Eurostat, the INE (home sales, ETDP1826) and the Banco de España (bond).
 """
 
 import logging
@@ -11,6 +11,7 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
+import bde_fixtures
 import ine_fixtures
 import pytest
 from eurostat_fixtures import (
@@ -24,7 +25,7 @@ from eurostat_fixtures import (
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from observatorio.ingestion import ine
+from observatorio.ingestion import bde, ine
 from observatorio.ingestion.__main__ import exit_code
 from observatorio.ingestion.catalogue import CatalogueEntry
 from observatorio.ingestion.eurostat import build_url
@@ -266,3 +267,58 @@ def test_failed_ine_table_request_stores_nothing_of_that_series(
     assert exit_code(outcomes) == 1
     assert [o.error is None for o in outcomes] == [True, False]
     assert (_rows(clean_engine, HEADLINE), _rows(clean_engine, HOME_SALES)) == (22, 0)
+
+
+BOND = bde_fixtures.bde_entry(bde_fixtures.BOND_CODE)
+
+
+def _three_sources(bond: bytes) -> Callable[[str], bytes]:
+    """The two sources above plus the bond (Banco de España, one request)."""
+    others = _two_sources(INE_TABLES)
+    return lambda url: bond if url == bde.build_url(BOND) else others(url)
+
+
+def test_three_sources_are_stored_and_a_second_run_changes_nothing(
+    clean_engine: Engine,
+) -> None:
+    catalogue: list[CatalogueEntry] = [HEADLINE, HOME_SALES, BOND]
+    fetch = _three_sources(
+        bde_fixtures.read_fixture(bde_fixtures.FULL[bde_fixtures.BOND_CODE])
+    )
+    first = run_ingestion(clean_engine, catalogue, fetch, _clock(FIRST_RUN))
+    second = run_ingestion(clean_engine, catalogue, fetch, _clock(SECOND_RUN))
+
+    assert exit_code(first) == exit_code(second) == 0
+    assert [o.result.inserted for o in first if o.result] == [22, 238, 421]
+    for outcome in second:
+        assert outcome.result is not None
+        assert (outcome.result.inserted, outcome.result.revised) == (0, 0)
+        assert outcome.result.deleted_periods == []
+    with Session(clean_engine) as session:
+        series = session.scalars(
+            select(Series).where(Series.source_code == BOND.source_code)
+        ).one()
+        last = session.execute(
+            select(Observation.period, Observation.value, Observation.source_flag)
+            .where(Observation.series_id == series.id)
+            .order_by(Observation.period.desc())
+            .limit(1)
+        ).one()
+    assert (series.source, series.frequency) == ("bde", "M")
+    # The API gives no last update date: it stays empty (V4), never replaced
+    # by another date. The download date is stored as always.
+    assert series.source_updated_at is None
+    assert series.last_fetched_at == SECOND_RUN
+    assert tuple(last) == (date(2026, 11, 1), Decimal("3.888"), None)
+
+
+def test_cut_response_never_deletes_stored_history(clean_engine: Engine) -> None:
+    full = bde_fixtures.read_fixture(bde_fixtures.FULL[bde_fixtures.BOND_CODE])
+    cut = bde_fixtures.read_fixture(bde_fixtures.CUT)
+    run_ingestion(clean_engine, [BOND], _three_sources(full), _clock(FIRST_RUN))
+    outcomes = run_ingestion(
+        clean_engine, [BOND], _three_sources(cut), _clock(SECOND_RUN)
+    )
+
+    assert exit_code(outcomes) == 1
+    assert _rows(clean_engine, BOND) == 421

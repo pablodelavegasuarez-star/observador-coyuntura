@@ -1,0 +1,242 @@
+[
+  {
+    "serie": "D_G2B1I0ZP",
+    "descripcion": "MERCADOS DE ACTIVOS FINANCIEROS  DEUDA PUBLICA REPRESENTADA EN ANOTACIONES EN CUENTA  OPERACIONES A VENCIMIENTO. MERCADO TELEFONICO  TOTAL DE ENTIDADES EXCEPTO BANCO DE ESPAÑA A 10 AÑOS (ENTRE 9,5 Y 10,5 AÑOS)  TIPO DE RENDIMIENTO MEDIO (MEDIA SIMPLE)",
+    "descripcionCorta": "Tipos de interés. Mercado secundario de valores. Bonos y obligaciones del Estado. A 10 años (criterio de convergencia). Operaciones simples al contado",
+    "codFrecuencia": "M",
+    "decimales": 3,
+    "simbolo": "%",
+    "informacion": [
+      {
+        "titulo": "Nombre",
+        "descripcion": "Tipos de interés. Mercado secundario de valores. Bonos y obligaciones del Estado. A 10 años (criterio de convergencia). Operaciones simples al contado"
+      },
+      {
+        "titulo": "Descripción",
+        "descripcion": "MERCADOS DE ACTIVOS FINANCIEROS  DEUDA PUBLICA REPRESENTADA EN ANOTACIONES EN CUENTA  OPERACIONES A VENCIMIENTO. MERCADO TELEFONICO  TOTAL DE ENTIDADES EXCEPTO BANCO DE ESPAÑA A 10 AÑOS (ENTRE 9,5 Y 10,5 AÑOS)  TIPO DE RENDIMIENTO MEDIO (MEDIA SIMPLE)"
+      },
+      {
+        "titulo": "Unidades",
+        "descripcion": "Porcentaje"
+      },
+      {
+        "titulo": "Decimales",
+        "descripcion": "3"
+      },
+      {
+        "titulo": "Número de observaciones",
+        "descripcion": "421"
+      },
+      {
+        "titulo": "Primer valor",
+        "descripcion": "[Nov 1991] 11,457 %"
+      },
+      {
+        "titulo": "Último valor",
+        "descripcion": "[Nov 2026] 3,888 %"
+      },
+      {
+        "titulo": "Valor mínimo",
+        "descripcion": "[Dic 2020] 0,039 %"
+      },
+      {
+        "titulo": "Valor máximo",
+        "descripcion": "[Oct 1992] 12,999 %"
+      }
+    ],
+    "fechaInicio": "1991-11-01T09:15:00Z",
+    "fechaFin": "2026-11-01T09:15:00Z",
+    "fechas": [
+      "2026-11-01T09:15:00Z",
+      "2026-10-01T08:15:00Z",
+      "2026-09-01T08:15:00Z",
+      "2026-08-01T08:15:00Z",
+      "2026-07-01T08:15:00Z",
+      "2026-06-01T08:15:00Z",
+      "2026-05-01T08:15:00Z",
+      "2026-04-01T08:15:00Z",
+      "2026-03-01T09:15:00Z",
+      "2026-02-01T09:15:00Z",
+      "2026-01-01T09:15:00Z",
+      "2025-12-01T09:15:00Z",
+      "2025-11-01T09:15:00Z",
+      "2025-10-01T08:15:00Z",
+      "2025-09-01T08:15:00Z",
+      "2025-08-01T08:15:00Z",
+      "2025-07-01T08:15:00Z",
+      "2025-06-01T08:15:00Z",
+      "2025-05-01T08:15:00Z",
+      "2025-04-01T08:15:00Z",
+      "2025-03-01T09:15:00Z",
+      "2025-02-01T09:15:00Z",
+      "2025-01-01T09:15:00Z",
+      "2024-12-01T09:15:00Z",
+      "2024-11-01T09:15:00Z",
+      "2024-10-01T08:15:00Z",
+      "2024-09-01T08:15:00Z",
+      "2024-08-01T08:15:00Z",
+      "2024-07-01T08:15:00Z",
+      "2024-06-01T08:15:00Z",
+      "2024-05-01T08:15:00Z"
+    ],
+    "valores": [
+      3.888,
+      4.066,
+      3.935,
+      3.635,
+      3.534,
+      3.413,
+      3.488,
+      3.448,
+      3.385,
+      3.174,
+      3.268,
+      3.271,
+      3.173,
+      3.147,
+      3.262,
+      3.256,
+      3.241,
+      3.164,
+      3.204,
+      3.229,
+      3.391,
+      3.1,
+      3.173,
+      2.886,
+      3.053,
+      2.963,
+      2.986,
+      3.069,
+      3.275,
+      3.349,
+      3.299
+    ]
+  },
+  {
+    "serie": "D_BEEA2020",
+    "descripcion": "Total créditos dudosos al sector privado residente. Proporción sobre el total",
+    "descripcionCorta": "Ratio de créditos dudosos",
+    "codFrecuencia": "M",
+    "decimales": 2,
+    "simbolo": "%",
+    "informacion": [
+      {
+        "titulo": "Nombre",
+        "descripcion": "Ratio de créditos dudosos"
+      },
+      {
+        "titulo": "Descripción",
+        "descripcion": "Instituciones financieras. Monetarias. Total créditos dudosos al sector privado residente. Proporción sobre el total."
+      },
+      {
+        "titulo": "Unidades",
+        "descripcion": "Porcentaje"
+      },
+      {
+        "titulo": "Decimales",
+        "descripcion": "2"
+      },
+      {
+        "titulo": "Número de observaciones",
+        "descripcion": "550"
+      },
+      {
+        "titulo": "Primer valor",
+        "descripcion": "[Dic 1980] 3,16 %"
+      },
+      {
+        "titulo": "Último valor",
+        "descripcion": "[Sep 2026] 2,50 %"
+      },
+      {
+        "titulo": "Valor mínimo",
+        "descripcion": "[Dic 2006] 0,72 %"
+      },
+      {
+        "titulo": "Valor máximo",
+        "descripcion": "[Dic 2013] 13,62 %"
+      },
+      {
+        "titulo": "Fuente",
+        "descripcion": "Banco de España"
+      },
+      {
+        "titulo": "Series relacionadas (cuadro pdf)",
+        "descripcion": "<a href='https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a0403.pdf'>Descarga el cuadro en formato pdf con series relacionadas</a>"
+      },
+      {
+        "titulo": "Series relacionadas (archivo Excel)",
+        "descripcion": "<a href='https://www.bde.es/webbe/es/estadisticas/compartido/datos/xlsx/be0403.xlsx'>Descarga el archivo Excel con series relacionadas</a>"
+      }
+    ],
+    "fechaInicio": "1980-12-01T09:15:00Z",
+    "fechaFin": "2026-09-01T08:15:00Z",
+    "fechas": [
+      "2026-09-01T08:15:00Z",
+      "2026-08-01T08:15:00Z",
+      "2026-07-01T08:15:00Z",
+      "2026-06-01T08:15:00Z",
+      "2026-05-01T08:15:00Z",
+      "2026-04-01T08:15:00Z",
+      "2026-03-01T09:15:00Z",
+      "2026-02-01T09:15:00Z",
+      "2026-01-01T09:15:00Z",
+      "2025-12-01T09:15:00Z",
+      "2025-11-01T09:15:00Z",
+      "2025-10-01T08:15:00Z",
+      "2025-09-01T08:15:00Z",
+      "2025-08-01T08:15:00Z",
+      "2025-07-01T08:15:00Z",
+      "2025-06-01T08:15:00Z",
+      "2025-05-01T08:15:00Z",
+      "2025-04-01T08:15:00Z",
+      "2025-03-01T09:15:00Z",
+      "2025-02-01T09:15:00Z",
+      "2025-01-01T09:15:00Z",
+      "2024-12-01T09:15:00Z",
+      "2024-11-01T09:15:00Z",
+      "2024-10-01T08:15:00Z",
+      "2024-09-01T08:15:00Z",
+      "2024-08-01T08:15:00Z",
+      "2024-07-01T08:15:00Z",
+      "2024-06-01T08:15:00Z",
+      "2024-05-01T08:15:00Z",
+      "2024-04-01T08:15:00Z",
+      "2024-03-01T09:15:00Z"
+    ],
+    "valores": [
+      2.5,
+      2.53,
+      2.51,
+      2.54,
+      2.59,
+      2.63,
+      2.62,
+      2.69,
+      2.71,
+      2.71,
+      2.78,
+      2.84,
+      2.87,
+      2.93,
+      2.92,
+      2.97,
+      3.11,
+      3.18,
+      3.21,
+      3.3,
+      3.33,
+      3.32,
+      3.38,
+      3.41,
+      3.43,
+      3.44,
+      3.42,
+      3.43,
+      3.62,
+      3.6,
+      3.61
+    ]
+  }
+]

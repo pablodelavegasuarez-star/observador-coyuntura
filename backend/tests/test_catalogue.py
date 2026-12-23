@@ -3,6 +3,7 @@
 import pytest
 
 from observatorio.ingestion.catalogue import (
+    BdeEntry,
     CatalogueError,
     EurostatEntry,
     IneEntry,
@@ -31,6 +32,14 @@ source = "ine"
 code = "ETDP1826"
 operation = "ETDP"
 table = 6150
+frequency = "M"
+"""
+
+
+VALID_BDE_ENTRY = """
+[[series]]
+source = "bde"
+code = "D_G2B1I0ZP"
 frequency = "M"
 """
 
@@ -81,7 +90,7 @@ def test_dimensions_keep_the_file_order() -> None:
         ("", "at least one"),
         ("[[series]]\nsource = 1", "exactly the keys"),
         (VALID_ENTRY + VALID_ENTRY, "Duplicate series"),
-        (VALID_ENTRY.replace('source = "eurostat"', 'source = "bde"'), "not supported"),
+        (VALID_ENTRY.replace('source = "eurostat"', 'source = "ecb"'), "not supported"),
         (VALID_ENTRY.replace('frequency = "M"', 'frequency = "A"'), "frequency must"),
         (VALID_ENTRY.replace('frequency = "M"', 'frequency = "Q"'), "freq must match"),
         (VALID_ENTRY.replace('geo = "ES"', 'geo = "ES"\ntime = "2025-01"'), "time"),
@@ -99,7 +108,7 @@ def test_catalogue_has_the_ine_home_sales_series() -> None:
     ine = [entry for entry in load_catalogue() if isinstance(entry, IneEntry)]
     assert ine == [IneEntry("ETDP1826", "ETDP", 6150, "M")]
     assert ine[0].source_code == "ETDP1826"
-    assert len(load_catalogue()) == 21
+    assert len(load_catalogue()) == 24
 
 
 @pytest.mark.parametrize(
@@ -126,5 +135,34 @@ def test_catalogue_has_the_ine_home_sales_series() -> None:
     ],
 )
 def test_invalid_ine_entry_is_rejected(text: str, message: str) -> None:
+    with pytest.raises(CatalogueError, match=message):
+        parse_catalogue(text)
+
+
+def test_catalogue_has_the_three_banco_de_espana_series() -> None:
+    # Spec §3 #19, #20 and #22. The API code is stored, not the BE_ alias.
+    bde = [entry for entry in load_catalogue() if isinstance(entry, BdeEntry)]
+    assert bde == [
+        BdeEntry("D_G2B1I0ZP", "M"),
+        BdeEntry("DCF_M.N.ES.W0.S1M.S1.N.L.LE.FD.T._Z.XDC._T.M.V.TVA._T", "M"),
+        BdeEntry("D_BEEA2020", "M"),
+    ]
+    assert [entry.source_code for entry in bde] == [entry.code for entry in bde]
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        # No key can set the time range of the request (rule R9).
+        (VALID_BDE_ENTRY + 'rango = "30M"', "exactly the keys"),
+        (VALID_BDE_ENTRY.replace('frequency = "M"', ""), "exactly the keys"),
+        (VALID_BDE_ENTRY.replace("I0ZP", "I0ZP&rango=30M"), "code must contain"),
+        (VALID_BDE_ENTRY.replace("I0ZP", "I0ZP,D_BEEA2020"), "code must contain"),
+        (VALID_BDE_ENTRY.replace("D_G2B1I0ZP", "d_g2b1i0zp"), "code must contain"),
+        (VALID_BDE_ENTRY.replace('frequency = "M"', 'frequency = "Q"'), "only monthly"),
+        (VALID_BDE_ENTRY + VALID_BDE_ENTRY, "Duplicate series"),
+    ],
+)
+def test_invalid_bde_entry_is_rejected(text: str, message: str) -> None:
     with pytest.raises(CatalogueError, match=message):
         parse_catalogue(text)
