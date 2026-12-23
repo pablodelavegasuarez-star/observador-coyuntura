@@ -83,6 +83,7 @@ Motivos:
 - **Tiempo de espera:** 30 s por petición.
 - **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa.
 - **Una petición por serie**, sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
+- **Periodos trimestrales** (añadido el 2026-12-23, ampliación a las 20 series de Eurostat): Eurostat los devuelve como `AAAA-Qn` (por ejemplo, `2026-Q3`) y se guardan con el primer día del trimestre (`2026-07-01`). La guía de la [API Statistics](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/api-statistics) no documenta este formato: se comprobó en las respuestas reales de las 16 series nuevas, todas con el formato de su frecuencia. Una serie trimestral con periodos mensuales, o al revés, se rechaza.
 - **Validación:** Eurostat responde HTTP 200 también cuando el filtro no encuentra la serie (comprobado el 2026-12-14 con `unit=XXX`: dimensión de tamaño 0 y sin valores). Por eso la validación estructural de cada respuesta es la que decide si una serie se acepta, no el código HTTP.
 
 ## Riesgos aceptados

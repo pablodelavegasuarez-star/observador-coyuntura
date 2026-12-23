@@ -1,9 +1,21 @@
-"""Real Eurostat responses saved as fixtures (public data, downloaded 2026-12-14).
+"""Real Eurostat responses saved as fixtures.
 
+Source: Eurostat (https://ec.europa.eu/eurostat). Reuse is authorised citing
+the source (inventory, section 2.2). Each file names its dataset and its
+download date below.
+
+Dataset une_rt_m (unemployment, monthly), downloaded 2026-12-14:
 - une_rt_m_TOTAL_T_full.json: whole history of the headline series.
 - une_rt_m_*_since_2025-01.json: the four series cut with sinceTimePeriod.
   Only for tests: the ingestion never uses time filters (rule R9).
 - une_rt_m_unknown_unit.json: real answer to unit=XXX (HTTP 200, no data).
+
+Dataset namq_10_gdp (GDP, quarterly), downloaded 2026-12-23:
+- namq_10_gdp_CLV20_MEUR_full.json: whole history of the GDP level series
+  (Q.CLV20_MEUR.SCA.B1GQ.ES), as the ingestion downloads it.
+
+No business or consumer survey responses (ei_bs* datasets) are saved here:
+their licence is pending (P3 of the inventory) and the repository is public.
 
 Prepared cases are built by editing a copy of a real response in each test.
 """
@@ -40,6 +52,14 @@ def catalogue_entry(age: str, sex: str) -> CatalogueEntry:
         if values["age"] == age and values["sex"] == sex:
             return entry
     raise LookupError(f"No catalogue entry for age={age}, sex={sex}.")
+
+
+def catalogue_entry_by_code(source_code: str) -> CatalogueEntry:
+    """The real catalogue entry with this source code."""
+    for entry in load_catalogue():
+        if entry.source_code == source_code:
+            return entry
+    raise LookupError(f"No catalogue entry {source_code}.")
 
 
 def recent_fixture_name(entry: CatalogueEntry) -> str:

@@ -12,32 +12,146 @@
 # The code stored in series.source_code is the dataset followed by the
 # dimension values: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES.
 #
-# Specification: docs/datos/especificacion-cuadro.md, section 4 (unemployment).
+# Specification: docs/datos/especificacion-cuadro.md, section 3 (one sheet per
+# indicator, with the codes and dimensions), section 4 (unemployment) and
+# section 5 (HICP). The #n in each comment is the indicator number there.
 
-# Unemployment rate, total (headline series).
+# #1 Unemployment rate, total (headline series).
 [[series]]
 source = "eurostat"
 dataset = "une_rt_m"
 frequency = "M"
 dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "T", geo = "ES" }
 
-# Unemployment rate, men.
+# #1 Unemployment rate, men.
 [[series]]
 source = "eurostat"
 dataset = "une_rt_m"
 frequency = "M"
 dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "M", geo = "ES" }
 
-# Unemployment rate, women.
+# #1 Unemployment rate, women.
 [[series]]
 source = "eurostat"
 dataset = "une_rt_m"
 frequency = "M"
 dimensions = { freq = "M", s_adj = "SA", age = "TOTAL", unit = "PC_ACT", sex = "F", geo = "ES" }
 
-# Youth unemployment rate (under 25).
+# #1 Youth unemployment rate (under 25).
 [[series]]
 source = "eurostat"
 dataset = "une_rt_m"
 frequency = "M"
 dimensions = { freq = "M", s_adj = "SA", age = "Y_LT25", unit = "PC_ACT", sex = "T", geo = "ES" }
+
+# #4 GDP in volume, chain-linked million euro (2020).
+[[series]]
+source = "eurostat"
+dataset = "namq_10_gdp"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV20_MEUR", s_adj = "SCA", na_item = "B1GQ", geo = "ES" }
+
+# #4 GDP in volume, quarter-on-quarter change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "namq_10_gdp"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV_PCH_PRE", s_adj = "SCA", na_item = "B1GQ", geo = "ES" }
+
+# #4 GDP in volume, year-on-year change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "namq_10_gdp"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV_PCH_SM", s_adj = "SCA", na_item = "B1GQ", geo = "ES" }
+
+# #5 Industrial production index (B-D), 2021 = 100.
+[[series]]
+source = "eurostat"
+dataset = "sts_inpr_m"
+frequency = "M"
+dimensions = { freq = "M", indic_bt = "PRD", nace_r2 = "B-D", s_adj = "SCA", unit = "I21", geo = "ES" }
+
+# #5 Industrial production, month-on-month change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "sts_inpr_m"
+frequency = "M"
+dimensions = { freq = "M", indic_bt = "PRD", nace_r2 = "B-D", s_adj = "SCA", unit = "PCH_PRE", geo = "ES" }
+
+# #6 Production of capital goods (MIG_CAG), 2021 = 100.
+[[series]]
+source = "eurostat"
+dataset = "sts_inpr_m"
+frequency = "M"
+dimensions = { freq = "M", indic_bt = "PRD", nace_r2 = "MIG_CAG", s_adj = "SCA", unit = "I21", geo = "ES" }
+
+# #6 Production of capital goods, month-on-month change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "sts_inpr_m"
+frequency = "M"
+dimensions = { freq = "M", indic_bt = "PRD", nace_r2 = "MIG_CAG", s_adj = "SCA", unit = "PCH_PRE", geo = "ES" }
+
+# #25 Household final consumption, chain-linked million euro (2020).
+[[series]]
+source = "eurostat"
+dataset = "namq_10_fcs"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV20_MEUR", s_adj = "SCA", na_item = "P31_S14", geo = "ES" }
+
+# #25 Household final consumption, quarter-on-quarter change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "namq_10_fcs"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV_PCH_PRE", s_adj = "SCA", na_item = "P31_S14", geo = "ES" }
+
+# #25 Household final consumption, year-on-year change published by Eurostat.
+[[series]]
+source = "eurostat"
+dataset = "namq_10_fcs"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "CLV_PCH_SM", s_adj = "SCA", na_item = "P31_S14", geo = "ES" }
+
+# #11 Consumer confidence indicator (balance).
+[[series]]
+source = "eurostat"
+dataset = "ei_bssi_m_r2"
+frequency = "M"
+dimensions = { freq = "M", indic = "BS-CSMCI-BAL", s_adj = "SA", geo = "ES" }
+
+# #15 Capacity utilisation in manufacturing (%).
+[[series]]
+source = "eurostat"
+dataset = "ei_bsin_q_r2"
+frequency = "Q"
+dimensions = { freq = "Q", indic = "BS-ICU-PC", s_adj = "SA", geo = "ES" }
+
+# #16 Construction: employment expectations (balance).
+[[series]]
+source = "eurostat"
+dataset = "ei_bsbu_m_r2"
+frequency = "M"
+dimensions = { freq = "M", indic = "BS-CEME-BAL", s_adj = "SA", geo = "ES" }
+
+# #17 Household debt: loan liabilities of households and NPISH, % of GDP.
+[[series]]
+source = "eurostat"
+dataset = "nasq_10_f_bs"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "PC_GDP", sector = "S14_S15", finpos = "LIAB", na_item = "F4", geo = "ES" }
+
+# #26 Gross saving rate of households and NPISH (%).
+[[series]]
+source = "eurostat"
+dataset = "nasq_10_ki"
+frequency = "Q"
+dimensions = { freq = "Q", unit = "PC", s_adj = "SCA", na_item = "SRG_S14_S15", sector = "S14_S15", geo = "ES" }
+
+# #30 HICP, annual rate of change (ECOICOP version 2).
+[[series]]
+source = "eurostat"
+dataset = "prc_hicp_minr"
+frequency = "M"
+dimensions = { freq = "M", unit = "RCH_A", coicop18 = "TOTAL", geo = "ES" }

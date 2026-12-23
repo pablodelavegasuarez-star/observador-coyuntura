@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 from eurostat_fixtures import (
     catalogue_entry,
+    catalogue_entry_by_code,
     dump,
     load_fixture,
     read_fixture,
@@ -22,6 +23,8 @@ from observatorio.ingestion.eurostat import (
 
 HEADLINE = catalogue_entry("TOTAL", "T")
 RECENT = "une_rt_m_TOTAL_T_since_2025-01.json"
+GDP = catalogue_entry_by_code("namq_10_gdp.Q.CLV20_MEUR.SCA.B1GQ.ES")
+GDP_FULL = "namq_10_gdp_CLV20_MEUR_full.json"
 # Index of 2025-01 in the cut fixture (time is its only dimension of size > 1).
 FIRST = "0"
 
@@ -79,6 +82,38 @@ def test_full_real_response_keeps_all_history() -> None:
     flagged = [(o.period, o.flag) for o in observations if o.flag is not None]
     assert flagged == [(date(1995, 12, 1), "d")]
     assert all(isinstance(o.value, Decimal) for o in observations)
+
+
+def test_full_real_quarterly_response_keeps_all_history() -> None:
+    series = parse_response(read_fixture(GDP_FULL), GDP)
+    observations = series.observations
+    assert series.updated == datetime(2026, 12, 23, 10, 0, tzinfo=UTC)
+    # 1978-Q1 to 1994-Q4 come in the time dimension without value or flag.
+    assert len(observations) == 127
+    assert (observations[0].period, observations[0].value) == (
+        date(1995, 1, 1),
+        Decimal("189189.0"),
+    )
+    assert (observations[-1].period, observations[-1].value) == (
+        date(2026, 7, 1),
+        Decimal("359294.0"),
+    )
+    flagged = [o.period for o in observations if o.flag == "p"]
+    assert flagged == [
+        date(year, month, 1)
+        for year in (2024, 2025, 2026)
+        for month in (1, 4, 7, 10)
+        if date(year, month, 1) <= date(2026, 7, 1)
+    ]
+
+
+def test_quarters_are_stored_on_their_first_day() -> None:
+    periods = {
+        o.period for o in parse_response(read_fixture(GDP_FULL), GDP).observations
+    }
+    # 2025-Q1, Q2, Q3 and Q4.
+    assert {date(2025, month, 1) for month in (1, 4, 7, 10)} <= periods
+    assert {period.month for period in periods} == {1, 4, 7, 10}
 
 
 def test_updated_keeps_its_time_zone() -> None:
@@ -185,6 +220,35 @@ def test_malformed_period_is_rejected(period: str) -> None:
     document = _recent()
     index = document["dimension"]["time"]["category"]["index"]
     index[period] = index.pop("2025-01")
+    with pytest.raises(ResponseValidationError, match="is not a month"):
+        _parse(document)
+
+
+def _gdp_with_period(code: str) -> bytes:
+    """The real GDP response with its last quarter (2026-Q3) renamed."""
+    document = load_fixture(GDP_FULL)
+    index = document["dimension"]["time"]["category"]["index"]
+    index[code] = index.pop("2026-Q3")
+    return dump(document)
+
+
+@pytest.mark.parametrize(
+    "period", ["2026-Q0", "2026-Q5", "2026Q3", "2026-q3", "2026-T3", "2026-Q03"]
+)
+def test_malformed_quarter_is_rejected(period: str) -> None:
+    with pytest.raises(ResponseValidationError, match="is not a quarter"):
+        parse_response(_gdp_with_period(period), GDP)
+
+
+def test_month_in_a_quarterly_series_is_rejected() -> None:
+    with pytest.raises(ResponseValidationError, match="is not a quarter"):
+        parse_response(_gdp_with_period("2026-07"), GDP)
+
+
+def test_quarter_in_a_monthly_series_is_rejected() -> None:
+    document = _recent()
+    index = document["dimension"]["time"]["category"]["index"]
+    index["2025-Q1"] = index.pop("2025-01")
     with pytest.raises(ResponseValidationError, match="is not a month"):
         _parse(document)
 
