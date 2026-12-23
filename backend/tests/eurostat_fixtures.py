@@ -13,6 +13,9 @@ Dataset une_rt_m (unemployment, monthly), downloaded 2026-12-14:
 Dataset namq_10_gdp (GDP, quarterly), downloaded 2026-12-23:
 - namq_10_gdp_CLV20_MEUR_full.json: whole history of the GDP level series
   (Q.CLV20_MEUR.SCA.B1GQ.ES), as the ingestion downloads it.
+- namq_10_gdp_CLV_PCH_PRE_full.json and namq_10_gdp_CLV_PCH_SM_full.json:
+  whole history of the quarterly and yearly changes published by Eurostat,
+  from the same update of the dataset as the level (2026-12-23 11:00 CET).
 
 No business or consumer survey responses (ei_bs* datasets) are saved here:
 their licence is pending (P3 of the inventory) and the repository is public.
