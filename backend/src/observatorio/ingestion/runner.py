@@ -1,6 +1,8 @@
 """Run the ingestion of the whole catalogue, series by series (ADR-014).
 
-Each series is downloaded, validated and stored in its own transaction. If a
+Each series is downloaded, validated and stored in its own transaction. How a
+series is downloaded and validated is up to the reader of its source
+(readers.py); the runner only stores the result. If a
 series fails (download, validation or database), nothing of it is stored, the
 other series go on, and the run reports the failure.
 """
@@ -15,12 +17,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from observatorio.ingestion.catalogue import CatalogueEntry
-from observatorio.ingestion.eurostat import (
+from observatorio.ingestion.readers import read_series
+from observatorio.ingestion.sources import (
     DownloadError,
     Fetch,
     ResponseValidationError,
-    build_url,
-    parse_response,
 )
 from observatorio.storage.repository import (
     ObservationData,
@@ -71,7 +72,7 @@ def _ingest_series(
     code = entry.source_code
     fetched_at = clock()
     try:
-        response = parse_response(fetch(build_url(entry)), entry)
+        response = read_series(entry, fetch)
         with Session(engine) as session, session.begin():
             series = get_or_create_series(session, entry.source, code, entry.frequency)
             series.source_updated_at = response.updated

@@ -4,6 +4,8 @@ import pytest
 
 from observatorio.ingestion.catalogue import (
     CatalogueError,
+    EurostatEntry,
+    IneEntry,
     load_catalogue,
     parse_catalogue,
 )
@@ -23,10 +25,23 @@ sex = "T"
 geo = "ES"
 """
 
+VALID_INE_ENTRY = """
+[[series]]
+source = "ine"
+code = "ETDP1826"
+operation = "ETDP"
+table = 6150
+frequency = "M"
+"""
+
 
 def test_catalogue_has_the_twenty_eurostat_series() -> None:
     # Codes and dimensions: docs/datos/especificacion-cuadro.md, sections 3-5.
-    frequencies = {entry.source_code: entry.frequency for entry in load_catalogue()}
+    frequencies = {
+        entry.source_code: entry.frequency
+        for entry in load_catalogue()
+        if isinstance(entry, EurostatEntry)
+    }
     assert frequencies == {
         "une_rt_m.M.SA.TOTAL.PC_ACT.T.ES": "M",
         "une_rt_m.M.SA.TOTAL.PC_ACT.M.ES": "M",
@@ -49,11 +64,12 @@ def test_catalogue_has_the_twenty_eurostat_series() -> None:
         "nasq_10_ki.Q.PC.SCA.SRG_S14_S15.S14_S15.ES": "Q",
         "prc_hicp_minr.M.RCH_A.TOTAL.ES": "M",
     }
-    assert len(load_catalogue()) == 20
+    assert len(frequencies) == 20
 
 
 def test_dimensions_keep_the_file_order() -> None:
     entry = parse_catalogue(VALID_ENTRY)[0]
+    assert isinstance(entry, EurostatEntry)
     assert [name for name, _ in entry.dimensions] == [
         "freq", "s_adj", "age", "unit", "sex", "geo",
     ]  # fmt: skip
@@ -65,7 +81,7 @@ def test_dimensions_keep_the_file_order() -> None:
         ("", "at least one"),
         ("[[series]]\nsource = 1", "exactly the keys"),
         (VALID_ENTRY + VALID_ENTRY, "Duplicate series"),
-        (VALID_ENTRY.replace('source = "eurostat"', 'source = "ine"'), "not supported"),
+        (VALID_ENTRY.replace('source = "eurostat"', 'source = "bde"'), "not supported"),
         (VALID_ENTRY.replace('frequency = "M"', 'frequency = "A"'), "frequency must"),
         (VALID_ENTRY.replace('frequency = "M"', 'frequency = "Q"'), "freq must match"),
         (VALID_ENTRY.replace('geo = "ES"', 'geo = "ES"\ntime = "2025-01"'), "time"),
@@ -74,5 +90,41 @@ def test_dimensions_keep_the_file_order() -> None:
     ],
 )
 def test_invalid_catalogue_is_rejected(text: str, message: str) -> None:
+    with pytest.raises(CatalogueError, match=message):
+        parse_catalogue(text)
+
+
+def test_catalogue_has_the_ine_home_sales_series() -> None:
+    # Spec §3 #29: INE, ETDP, table 6150, series ETDP1826 (monthly).
+    ine = [entry for entry in load_catalogue() if isinstance(entry, IneEntry)]
+    assert ine == [IneEntry("ETDP1826", "ETDP", 6150, "M")]
+    assert ine[0].source_code == "ETDP1826"
+    assert len(load_catalogue()) == 21
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        # No key can set the time range of the request (rule R9).
+        (VALID_INE_ENTRY + 'date = "19000101:"', "exactly the keys"),
+        (VALID_INE_ENTRY + "nult = 600", "exactly the keys"),
+        (VALID_INE_ENTRY.replace("table = 6150\n", ""), "exactly the keys"),
+        (VALID_INE_ENTRY.replace('"ETDP1826"', '"ETDP1826?nult=5"'), "capital"),
+        (VALID_INE_ENTRY.replace('"ETDP1826"', '"etdp1826"'), "capital"),
+        (
+            VALID_INE_ENTRY.replace('operation = "ETDP"', 'operation = "ETDP/1"'),
+            "capital",
+        ),
+        (VALID_INE_ENTRY.replace("6150", '"6150"'), "positive integer"),
+        (VALID_INE_ENTRY.replace("6150", "0"), "positive integer"),
+        (VALID_INE_ENTRY.replace('frequency = "M"', 'frequency = "Q"'), "only monthly"),
+        (
+            VALID_INE_ENTRY.replace('frequency = "M"', 'frequency = "A"'),
+            "frequency must",
+        ),
+        (VALID_INE_ENTRY + VALID_INE_ENTRY, "Duplicate series"),
+    ],
+)
+def test_invalid_ine_entry_is_rejected(text: str, message: str) -> None:
     with pytest.raises(CatalogueError, match=message):
         parse_catalogue(text)

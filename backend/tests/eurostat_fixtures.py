@@ -24,9 +24,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from observatorio.ingestion.catalogue import CatalogueEntry, load_catalogue
+from observatorio.ingestion.catalogue import EurostatEntry, load_catalogue
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "eurostat"
+
+
+def eurostat_catalogue() -> list[EurostatEntry]:
+    """The Eurostat entries of the real catalogue, in file order."""
+    return [entry for entry in load_catalogue() if isinstance(entry, EurostatEntry)]
 
 
 def read_fixture(name: str) -> bytes:
@@ -45,24 +50,24 @@ def dump(document: dict[str, Any]) -> bytes:
     return json.dumps(document).encode("utf-8")
 
 
-def catalogue_entry(age: str, sex: str) -> CatalogueEntry:
+def catalogue_entry(age: str, sex: str) -> EurostatEntry:
     """The real catalogue entry for one unemployment series."""
-    for entry in load_catalogue():
+    for entry in eurostat_catalogue():
         values = dict(entry.dimensions)
         if values["age"] == age and values["sex"] == sex:
             return entry
     raise LookupError(f"No catalogue entry for age={age}, sex={sex}.")
 
 
-def catalogue_entry_by_code(source_code: str) -> CatalogueEntry:
+def catalogue_entry_by_code(source_code: str) -> EurostatEntry:
     """The real catalogue entry with this source code."""
-    for entry in load_catalogue():
+    for entry in eurostat_catalogue():
         if entry.source_code == source_code:
             return entry
     raise LookupError(f"No catalogue entry {source_code}.")
 
 
-def recent_fixture_name(entry: CatalogueEntry) -> str:
+def recent_fixture_name(entry: EurostatEntry) -> str:
     """Name of the cut fixture of a catalogue entry."""
     values = dict(entry.dimensions)
     return f"une_rt_m_{values['age']}_{values['sex']}_since_2025-01.json"

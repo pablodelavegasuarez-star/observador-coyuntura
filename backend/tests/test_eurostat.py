@@ -10,16 +10,14 @@ from eurostat_fixtures import (
     catalogue_entry,
     catalogue_entry_by_code,
     dump,
+    eurostat_catalogue,
     load_fixture,
     read_fixture,
 )
 
-from observatorio.ingestion.catalogue import CatalogueEntry, load_catalogue
-from observatorio.ingestion.eurostat import (
-    ResponseValidationError,
-    build_url,
-    parse_response,
-)
+from observatorio.ingestion.catalogue import EurostatEntry
+from observatorio.ingestion.eurostat import build_url, parse_response
+from observatorio.ingestion.sources import ResponseValidationError
 
 HEADLINE = catalogue_entry("TOTAL", "T")
 RECENT = "une_rt_m_TOTAL_T_since_2025-01.json"
@@ -41,8 +39,8 @@ def _parse(document: dict[str, Any]) -> list[tuple[date, Decimal | None, str | N
 # --- URL ---------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("entry", load_catalogue(), ids=lambda e: e.source_code)
-def test_url_never_has_a_time_filter(entry: CatalogueEntry) -> None:
+@pytest.mark.parametrize("entry", eurostat_catalogue(), ids=lambda e: e.source_code)
+def test_url_never_has_a_time_filter(entry: EurostatEntry) -> None:
     # Rule R9 deletes stored periods missing from the response: a response cut
     # by time would delete the rest of the history.
     parameters = [
