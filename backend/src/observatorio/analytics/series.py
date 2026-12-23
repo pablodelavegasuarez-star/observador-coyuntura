@@ -73,3 +73,21 @@ def shift_months(period: date, months: int) -> date:
     """The first day of the month that many months later (earlier if negative)."""
     total = period.year * 12 + period.month - 1 + months
     return date(total // 12, total % 12 + 1, 1)
+
+
+def every_period_since_2000(series: Series) -> Series:
+    """The series from 2000 (rule R5) to its last period, without gaps.
+
+    A missing period is added as an empty value: nothing is interpolated.
+    Empty if the series has no period since 2000.
+    """
+    if not series.observations or series.observations[-1].period < HISTORY_START:
+        return Series(series.frequency, ())
+    last = series.observations[-1].period
+    periods = [HISTORY_START]
+    while periods[-1] < last:
+        periods.append(shift_months(periods[-1], series.frequency.months))
+    return Series(
+        series.frequency,
+        tuple(Observation(period, series.value_at(period)) for period in periods),
+    )
