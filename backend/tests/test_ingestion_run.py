@@ -1,18 +1,22 @@
 """Whole ingestion runs over real catalogue entries, with fixtures instead of network.
 
 Most runs use the four unemployment series of the catalogue, which have a cut
-fixture each; the quarterly run uses the GDP level series.
+fixture each; the quarterly run uses the GDP level series, and the last runs
+mix Eurostat and the INE (home sales, ETDP1826).
 """
 
 import logging
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Any
 
+import ine_fixtures
 import pytest
 from eurostat_fixtures import (
     catalogue_entry_by_code,
     dump,
+    eurostat_catalogue,
     load_fixture,
     read_fixture,
     recent_fixture_name,
@@ -20,13 +24,15 @@ from eurostat_fixtures import (
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
+from observatorio.ingestion import ine
 from observatorio.ingestion.__main__ import exit_code
-from observatorio.ingestion.catalogue import CatalogueEntry, load_catalogue
-from observatorio.ingestion.eurostat import DownloadError, build_url
+from observatorio.ingestion.catalogue import CatalogueEntry
+from observatorio.ingestion.eurostat import build_url
 from observatorio.ingestion.runner import run_ingestion
+from observatorio.ingestion.sources import DownloadError
 from observatorio.storage.models import Observation, Series
 
-CATALOGUE = [entry for entry in load_catalogue() if entry.dataset == "une_rt_m"]
+CATALOGUE = [entry for entry in eurostat_catalogue() if entry.dataset == "une_rt_m"]
 HEADLINE, MEN, WOMEN, YOUTH = CATALOGUE
 GDP = catalogue_entry_by_code("namq_10_gdp.Q.CLV20_MEUR.SCA.B1GQ.ES")
 FIRST_RUN = datetime(2026, 12, 14, 9, 0, tzinfo=UTC)
@@ -187,3 +193,76 @@ def test_quarterly_series_is_stored_and_a_second_run_changes_nothing(
         ).all()
     assert series.frequency == "Q"
     assert (periods[0], periods[-1]) == (date(1995, 1, 1), date(2026, 7, 1))
+
+
+def _two_sources(tables: bytes | Exception) -> Callable[[str], bytes]:
+    """Fake download for HEADLINE (Eurostat) and ETDP1826 (INE, two requests)."""
+    responses: dict[str, bytes | Exception] = {
+        build_url(HEADLINE): read_fixture(recent_fixture_name(HEADLINE)),
+        ine.data_url(HOME_SALES): ine_fixtures.read_fixture(ine_fixtures.DATA),
+        ine.tables_url(HOME_SALES): tables,
+    }
+
+    def fetch(url: str) -> bytes:
+        response = responses[url]
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    return fetch
+
+
+HOME_SALES = ine_fixtures.home_sales_entry()
+INE_TABLES = ine_fixtures.read_fixture(ine_fixtures.TABLES)
+
+
+def test_eurostat_and_ine_series_are_stored_and_a_second_run_changes_nothing(
+    clean_engine: Engine,
+) -> None:
+    catalogue: list[CatalogueEntry] = [HEADLINE, HOME_SALES]
+    first = run_ingestion(
+        clean_engine, catalogue, _two_sources(INE_TABLES), _clock(FIRST_RUN)
+    )
+    second = run_ingestion(
+        clean_engine, catalogue, _two_sources(INE_TABLES), _clock(SECOND_RUN)
+    )
+
+    assert exit_code(first) == exit_code(second) == 0
+    assert [o.result.inserted for o in first if o.result] == [22, 238]
+    for outcome in second:
+        assert outcome.result is not None
+        assert (outcome.result.inserted, outcome.result.revised) == (0, 0)
+        assert outcome.result.deleted_periods == []
+    with Session(clean_engine) as session:
+        series = session.scalars(
+            select(Series).where(Series.source_code == "ETDP1826")
+        ).one()
+        flags = session.execute(
+            select(Observation.period, Observation.value, Observation.source_flag)
+            .where(Observation.series_id == series.id)
+            .order_by(Observation.period)
+        ).all()
+    assert (series.source, series.frequency) == ("ine", "M")
+    assert series.source_updated_at == datetime(
+        2026, 12, 16, 9, 0, tzinfo=timezone(timedelta(hours=1))
+    )
+    assert flags[0].period == date(2007, 1, 1)
+    assert [tuple(row) for row in flags[-1:]] == [
+        (date(2026, 10, 1), Decimal("52172"), "Provisional")
+    ]
+    assert sum(1 for row in flags if row.source_flag == "Provisional") == 10
+
+
+def test_failed_ine_table_request_stores_nothing_of_that_series(
+    clean_engine: Engine,
+) -> None:
+    outcomes = run_ingestion(
+        clean_engine,
+        [HEADLINE, HOME_SALES],
+        _two_sources(DownloadError("HTTP 500 from servicios.ine.es")),
+        _clock(FIRST_RUN),
+    )
+
+    assert exit_code(outcomes) == 1
+    assert [o.error is None for o in outcomes] == [True, False]
+    assert (_rows(clean_engine, HEADLINE), _rows(clean_engine, HOME_SALES)) == (22, 0)

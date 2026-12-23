@@ -1,16 +1,25 @@
 # Series catalogue: what the ingestion downloads and stores in the `series` table.
 #
-# One [[series]] entry per series, exactly as its source publishes it.
-# - source: "eurostat" (the only source supported by the ingestion for now).
+# One [[series]] entry per series, exactly as its source publishes it. Each
+# source has its own keys; no other key is accepted.
+#
+# Eurostat (source = "eurostat"):
 # - dataset: Eurostat dataset code.
 # - frequency: "M" (monthly) or "Q" (quarterly); stored in series.frequency.
 # - dimensions: one value per dimension of the dataset, in the dataset's own
 #   order. They are the filters of the download, and the response must contain
 #   exactly these values (structural validation). Never add a time dimension or
 #   a time filter here: see ingestion/eurostat.py.
+#   The code stored in series.source_code is the dataset followed by the
+#   dimension values: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES.
 #
-# The code stored in series.source_code is the dataset followed by the
-# dimension values: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES.
+# INE, API Tempus3 (source = "ine"):
+# - code: series code, stored as series.source_code (e.g. ETDP1826).
+# - operation and table: the INE operation and the table that publishes the
+#   series; its last update date is read from TABLAS_OPERACION/{operation}.
+# - frequency: "M" (only monthly INE series for now).
+#   The time range of the request is fixed in ingestion/ine.py (whole
+#   history, rule R9) and cannot be set here.
 #
 # Specification: docs/datos/especificacion-cuadro.md, section 3 (one sheet per
 # indicator, with the codes and dimensions), section 4 (unemployment) and
@@ -155,3 +164,12 @@ source = "eurostat"
 dataset = "prc_hicp_minr"
 frequency = "M"
 dimensions = { freq = "M", unit = "RCH_A", coicop18 = "TOTAL", geo = "ES" }
+
+# #29 Home sales (compraventa de viviendas), total national, number. INE,
+# ETDP, table 6150. Original series only (no seasonal adjustment exists).
+[[series]]
+source = "ine"
+code = "ETDP1826"
+operation = "ETDP"
+table = 6150
+frequency = "M"

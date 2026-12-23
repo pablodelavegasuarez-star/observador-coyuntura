@@ -9,8 +9,8 @@ import logging
 import sys
 
 from observatorio.ingestion.catalogue import load_catalogue
-from observatorio.ingestion.eurostat import download
 from observatorio.ingestion.runner import SeriesOutcome, run_ingestion
+from observatorio.ingestion.sources import download
 from observatorio.storage.database import create_database_engine, read_database_url
 
 

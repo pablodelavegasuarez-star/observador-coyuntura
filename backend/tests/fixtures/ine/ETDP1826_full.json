@@ -1,0 +1,718 @@
+{"COD":"ETDP1826", "Nombre":"Total Nacional. General. Compraventa. Número. ", "Unidad":{"Id":214, "Nombre":"Vivienda", "Codigo":null, "Abrev":null}
+, "Escala":{"Id":1, "Nombre":" ", "Factor":"1E0", "Codigo":null, "Abrev":null}
+, "Data":[{"Fecha":1167606000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2007, "NombrePeriodo":"2007M01", "CodigoPeriodo":"200701", "Valor":83713.0, "Secreto":false}
+,{"Fecha":1170284400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2007, "NombrePeriodo":"2007M02", "CodigoPeriodo":"200702", "Valor":72287.0, "Secreto":false}
+,{"Fecha":1172703600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2007, "NombrePeriodo":"2007M03", "CodigoPeriodo":"200703", "Valor":74023.0, "Secreto":false}
+,{"Fecha":1175378400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2007, "NombrePeriodo":"2007M04", "CodigoPeriodo":"200704", "Valor":60032.0, "Secreto":false}
+,{"Fecha":1177970400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2007, "NombrePeriodo":"2007M05", "CodigoPeriodo":"200705", "Valor":75883.0, "Secreto":false}
+,{"Fecha":1180648800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2007, "NombrePeriodo":"2007M06", "CodigoPeriodo":"200706", "Valor":66670.0, "Secreto":false}
+,{"Fecha":1183240800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2007, "NombrePeriodo":"2007M07", "CodigoPeriodo":"200707", "Valor":63731.0, "Secreto":false}
+,{"Fecha":1185919200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2007, "NombrePeriodo":"2007M08", "CodigoPeriodo":"200708", "Valor":58872.0, "Secreto":false}
+,{"Fecha":1188597600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2007, "NombrePeriodo":"2007M09", "CodigoPeriodo":"200709", "Valor":61723.0, "Secreto":false}
+,{"Fecha":1191189600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2007, "NombrePeriodo":"2007M10", "CodigoPeriodo":"200710", "Valor":58518.0, "Secreto":false}
+,{"Fecha":1193871600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2007, "NombrePeriodo":"2007M11", "CodigoPeriodo":"200711", "Valor":56188.0, "Secreto":false}
+,{"Fecha":1196463600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2007, "NombrePeriodo":"2007M12", "CodigoPeriodo":"200712", "Valor":43660.0, "Secreto":false}
+,{"Fecha":1199142000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2008, "NombrePeriodo":"2008M01", "CodigoPeriodo":"200801", "Valor":61825.0, "Secreto":false}
+,{"Fecha":1201820400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2008, "NombrePeriodo":"2008M02", "CodigoPeriodo":"200802", "Valor":54783.0, "Secreto":false}
+,{"Fecha":1204326000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2008, "NombrePeriodo":"2008M03", "CodigoPeriodo":"200803", "Valor":45659.0, "Secreto":false}
+,{"Fecha":1207000800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2008, "NombrePeriodo":"2008M04", "CodigoPeriodo":"200804", "Valor":54801.0, "Secreto":false}
+,{"Fecha":1209592800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2008, "NombrePeriodo":"2008M05", "CodigoPeriodo":"200805", "Valor":49647.0, "Secreto":false}
+,{"Fecha":1212271200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2008, "NombrePeriodo":"2008M06", "CodigoPeriodo":"200806", "Valor":46533.0, "Secreto":false}
+,{"Fecha":1214863200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2008, "NombrePeriodo":"2008M07", "CodigoPeriodo":"200807", "Valor":45500.0, "Secreto":false}
+,{"Fecha":1217541600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2008, "NombrePeriodo":"2008M08", "CodigoPeriodo":"200808", "Valor":37820.0, "Secreto":false}
+,{"Fecha":1220220000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2008, "NombrePeriodo":"2008M09", "CodigoPeriodo":"200809", "Valor":45453.0, "Secreto":false}
+,{"Fecha":1222812000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2008, "NombrePeriodo":"2008M10", "CodigoPeriodo":"200810", "Valor":42029.0, "Secreto":false}
+,{"Fecha":1225494000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2008, "NombrePeriodo":"2008M11", "CodigoPeriodo":"200811", "Valor":35774.0, "Secreto":false}
+,{"Fecha":1228086000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2008, "NombrePeriodo":"2008M12", "CodigoPeriodo":"200812", "Valor":32256.0, "Secreto":false}
+,{"Fecha":1230764400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2009, "NombrePeriodo":"2009M01", "CodigoPeriodo":"200901", "Valor":37475.0, "Secreto":false}
+,{"Fecha":1233442800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2009, "NombrePeriodo":"2009M02", "CodigoPeriodo":"200902", "Valor":34578.0, "Secreto":false}
+,{"Fecha":1235862000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2009, "NombrePeriodo":"2009M03", "CodigoPeriodo":"200903", "Valor":34470.0, "Secreto":false}
+,{"Fecha":1238536800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2009, "NombrePeriodo":"2009M04", "CodigoPeriodo":"200904", "Valor":29178.0, "Secreto":false}
+,{"Fecha":1241128800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2009, "NombrePeriodo":"2009M05", "CodigoPeriodo":"200905", "Valor":33756.0, "Secreto":false}
+,{"Fecha":1243807200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2009, "NombrePeriodo":"2009M06", "CodigoPeriodo":"200906", "Valor":34854.0, "Secreto":false}
+,{"Fecha":1246399200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2009, "NombrePeriodo":"2009M07", "CodigoPeriodo":"200907", "Valor":37669.0, "Secreto":false}
+,{"Fecha":1249077600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2009, "NombrePeriodo":"2009M08", "CodigoPeriodo":"200908", "Valor":33811.0, "Secreto":false}
+,{"Fecha":1251756000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2009, "NombrePeriodo":"2009M09", "CodigoPeriodo":"200909", "Valor":37604.0, "Secreto":false}
+,{"Fecha":1254348000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2009, "NombrePeriodo":"2009M10", "CodigoPeriodo":"200910", "Valor":33062.0, "Secreto":false}
+,{"Fecha":1257030000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2009, "NombrePeriodo":"2009M11", "CodigoPeriodo":"200911", "Valor":34927.0, "Secreto":false}
+,{"Fecha":1259622000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2009, "NombrePeriodo":"2009M12", "CodigoPeriodo":"200912", "Valor":32009.0, "Secreto":false}
+,{"Fecha":1262300400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2010, "NombrePeriodo":"2010M01", "CodigoPeriodo":"201001", "Valor":37650.0, "Secreto":false}
+,{"Fecha":1264978800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2010, "NombrePeriodo":"2010M02", "CodigoPeriodo":"201002", "Valor":41267.0, "Secreto":false}
+,{"Fecha":1267398000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2010, "NombrePeriodo":"2010M03", "CodigoPeriodo":"201003", "Valor":37566.0, "Secreto":false}
+,{"Fecha":1270072800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2010, "NombrePeriodo":"2010M04", "CodigoPeriodo":"201004", "Valor":34294.0, "Secreto":false}
+,{"Fecha":1272664800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2010, "NombrePeriodo":"2010M05", "CodigoPeriodo":"201005", "Valor":37711.0, "Secreto":false}
+,{"Fecha":1275343200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2010, "NombrePeriodo":"2010M06", "CodigoPeriodo":"201006", "Valor":37134.0, "Secreto":false}
+,{"Fecha":1277935200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2010, "NombrePeriodo":"2010M07", "CodigoPeriodo":"201007", "Valor":43561.0, "Secreto":false}
+,{"Fecha":1280613600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2010, "NombrePeriodo":"2010M08", "CodigoPeriodo":"201008", "Valor":43610.0, "Secreto":false}
+,{"Fecha":1283292000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2010, "NombrePeriodo":"2010M09", "CodigoPeriodo":"201009", "Valor":36070.0, "Secreto":false}
+,{"Fecha":1285884000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2010, "NombrePeriodo":"2010M10", "CodigoPeriodo":"201010", "Valor":27415.0, "Secreto":false}
+,{"Fecha":1288566000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2010, "NombrePeriodo":"2010M11", "CodigoPeriodo":"201011", "Valor":32193.0, "Secreto":false}
+,{"Fecha":1291158000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2010, "NombrePeriodo":"2010M12", "CodigoPeriodo":"201012", "Valor":31120.0, "Secreto":false}
+,{"Fecha":1293836400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2011, "NombrePeriodo":"2011M01", "CodigoPeriodo":"201101", "Valor":44874.0, "Secreto":false}
+,{"Fecha":1296514800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2011, "NombrePeriodo":"2011M02", "CodigoPeriodo":"201102", "Valor":45107.0, "Secreto":false}
+,{"Fecha":1298934000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2011, "NombrePeriodo":"2011M03", "CodigoPeriodo":"201103", "Valor":32952.0, "Secreto":false}
+,{"Fecha":1301608800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2011, "NombrePeriodo":"2011M04", "CodigoPeriodo":"201104", "Valor":23906.0, "Secreto":false}
+,{"Fecha":1304200800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2011, "NombrePeriodo":"2011M05", "CodigoPeriodo":"201105", "Valor":30855.0, "Secreto":false}
+,{"Fecha":1306879200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2011, "NombrePeriodo":"2011M06", "CodigoPeriodo":"201106", "Valor":28679.0, "Secreto":false}
+,{"Fecha":1309471200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2011, "NombrePeriodo":"2011M07", "CodigoPeriodo":"201107", "Valor":28097.0, "Secreto":false}
+,{"Fecha":1312149600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2011, "NombrePeriodo":"2011M08", "CodigoPeriodo":"201108", "Valor":26888.0, "Secreto":false}
+,{"Fecha":1314828000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2011, "NombrePeriodo":"2011M09", "CodigoPeriodo":"201109", "Valor":25751.0, "Secreto":false}
+,{"Fecha":1317420000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2011, "NombrePeriodo":"2011M10", "CodigoPeriodo":"201110", "Valor":22392.0, "Secreto":false}
+,{"Fecha":1320102000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2011, "NombrePeriodo":"2011M11", "CodigoPeriodo":"201111", "Valor":27323.0, "Secreto":false}
+,{"Fecha":1322694000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2011, "NombrePeriodo":"2011M12", "CodigoPeriodo":"201112", "Valor":23000.0, "Secreto":false}
+,{"Fecha":1325372400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2012, "NombrePeriodo":"2012M01", "CodigoPeriodo":"201201", "Valor":33364.0, "Secreto":false}
+,{"Fecha":1328050800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2012, "NombrePeriodo":"2012M02", "CodigoPeriodo":"201202", "Valor":30253.0, "Secreto":false}
+,{"Fecha":1330556400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2012, "NombrePeriodo":"2012M03", "CodigoPeriodo":"201203", "Valor":25267.0, "Secreto":false}
+,{"Fecha":1333231200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2012, "NombrePeriodo":"2012M04", "CodigoPeriodo":"201204", "Valor":21276.0, "Secreto":false}
+,{"Fecha":1335823200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2012, "NombrePeriodo":"2012M05", "CodigoPeriodo":"201205", "Valor":27219.0, "Secreto":false}
+,{"Fecha":1338501600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2012, "NombrePeriodo":"2012M06", "CodigoPeriodo":"201206", "Valor":25362.0, "Secreto":false}
+,{"Fecha":1341093600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2012, "NombrePeriodo":"2012M07", "CodigoPeriodo":"201207", "Valor":27072.0, "Secreto":false}
+,{"Fecha":1343772000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2012, "NombrePeriodo":"2012M08", "CodigoPeriodo":"201208", "Valor":27838.0, "Secreto":false}
+,{"Fecha":1346450400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2012, "NombrePeriodo":"2012M09", "CodigoPeriodo":"201209", "Valor":26054.0, "Secreto":false}
+,{"Fecha":1349042400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2012, "NombrePeriodo":"2012M10", "CodigoPeriodo":"201210", "Valor":25300.0, "Secreto":false}
+,{"Fecha":1351724400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2012, "NombrePeriodo":"2012M11", "CodigoPeriodo":"201211", "Valor":25968.0, "Secreto":false}
+,{"Fecha":1354316400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2012, "NombrePeriodo":"2012M12", "CodigoPeriodo":"201212", "Valor":23561.0, "Secreto":false}
+,{"Fecha":1356994800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2013, "NombrePeriodo":"2013M01", "CodigoPeriodo":"201301", "Valor":39920.0, "Secreto":false}
+,{"Fecha":1359673200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2013, "NombrePeriodo":"2013M02", "CodigoPeriodo":"201302", "Valor":35535.0, "Secreto":false}
+,{"Fecha":1362092400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2013, "NombrePeriodo":"2013M03", "CodigoPeriodo":"201303", "Valor":22018.0, "Secreto":false}
+,{"Fecha":1364767200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2013, "NombrePeriodo":"2013M04", "CodigoPeriodo":"201304", "Valor":23704.0, "Secreto":false}
+,{"Fecha":1367359200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2013, "NombrePeriodo":"2013M05", "CodigoPeriodo":"201305", "Valor":26692.0, "Secreto":false}
+,{"Fecha":1370037600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2013, "NombrePeriodo":"2013M06", "CodigoPeriodo":"201306", "Valor":23977.0, "Secreto":false}
+,{"Fecha":1372629600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2013, "NombrePeriodo":"2013M07", "CodigoPeriodo":"201307", "Valor":25819.0, "Secreto":false}
+,{"Fecha":1375308000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2013, "NombrePeriodo":"2013M08", "CodigoPeriodo":"201308", "Valor":23787.0, "Secreto":false}
+,{"Fecha":1377986400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2013, "NombrePeriodo":"2013M09", "CodigoPeriodo":"201309", "Valor":23767.0, "Secreto":false}
+,{"Fecha":1380578400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2013, "NombrePeriodo":"2013M10", "CodigoPeriodo":"201310", "Valor":22812.0, "Secreto":false}
+,{"Fecha":1383260400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2013, "NombrePeriodo":"2013M11", "CodigoPeriodo":"201311", "Valor":22099.0, "Secreto":false}
+,{"Fecha":1385852400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2013, "NombrePeriodo":"2013M12", "CodigoPeriodo":"201312", "Valor":22463.0, "Secreto":false}
+,{"Fecha":1388530800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2014, "NombrePeriodo":"2014M01", "CodigoPeriodo":"201401", "Valor":30493.0, "Secreto":false}
+,{"Fecha":1391209200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2014, "NombrePeriodo":"2014M02", "CodigoPeriodo":"201402", "Valor":25720.0, "Secreto":false}
+,{"Fecha":1393628400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2014, "NombrePeriodo":"2014M03", "CodigoPeriodo":"201403", "Valor":26727.0, "Secreto":false}
+,{"Fecha":1396303200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2014, "NombrePeriodo":"2014M04", "CodigoPeriodo":"201404", "Valor":24891.0, "Secreto":false}
+,{"Fecha":1398895200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2014, "NombrePeriodo":"2014M05", "CodigoPeriodo":"201405", "Valor":27791.0, "Secreto":false}
+,{"Fecha":1401573600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2014, "NombrePeriodo":"2014M06", "CodigoPeriodo":"201406", "Valor":26132.0, "Secreto":false}
+,{"Fecha":1404165600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2014, "NombrePeriodo":"2014M07", "CodigoPeriodo":"201407", "Valor":28731.0, "Secreto":false}
+,{"Fecha":1406844000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2014, "NombrePeriodo":"2014M08", "CodigoPeriodo":"201408", "Valor":23645.0, "Secreto":false}
+,{"Fecha":1409522400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2014, "NombrePeriodo":"2014M09", "CodigoPeriodo":"201409", "Valor":26980.0, "Secreto":false}
+,{"Fecha":1412114400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2014, "NombrePeriodo":"2014M10", "CodigoPeriodo":"201410", "Valor":26583.0, "Secreto":false}
+,{"Fecha":1414796400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2014, "NombrePeriodo":"2014M11", "CodigoPeriodo":"201411", "Valor":25268.0, "Secreto":false}
+,{"Fecha":1417388400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2014, "NombrePeriodo":"2014M12", "CodigoPeriodo":"201412", "Valor":25869.0, "Secreto":false}
+,{"Fecha":1420066800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2015, "NombrePeriodo":"2015M01", "CodigoPeriodo":"201501", "Valor":33379.0, "Secreto":false}
+,{"Fecha":1422745200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2015, "NombrePeriodo":"2015M02", "CodigoPeriodo":"201502", "Valor":30032.0, "Secreto":false}
+,{"Fecha":1425164400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2015, "NombrePeriodo":"2015M03", "CodigoPeriodo":"201503", "Valor":27337.0, "Secreto":false}
+,{"Fecha":1427839200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2015, "NombrePeriodo":"2015M04", "CodigoPeriodo":"201504", "Valor":27284.0, "Secreto":false}
+,{"Fecha":1430431200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2015, "NombrePeriodo":"2015M05", "CodigoPeriodo":"201505", "Valor":29467.0, "Secreto":false}
+,{"Fecha":1433109600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2015, "NombrePeriodo":"2015M06", "CodigoPeriodo":"201506", "Valor":30861.0, "Secreto":false}
+,{"Fecha":1435701600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2015, "NombrePeriodo":"2015M07", "CodigoPeriodo":"201507", "Valor":32736.0, "Secreto":false}
+,{"Fecha":1438380000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2015, "NombrePeriodo":"2015M08", "CodigoPeriodo":"201508", "Valor":29512.0, "Secreto":false}
+,{"Fecha":1441058400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2015, "NombrePeriodo":"2015M09", "CodigoPeriodo":"201509", "Valor":30867.0, "Secreto":false}
+,{"Fecha":1443650400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2015, "NombrePeriodo":"2015M10", "CodigoPeriodo":"201510", "Valor":27564.0, "Secreto":false}
+,{"Fecha":1446332400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2015, "NombrePeriodo":"2015M11", "CodigoPeriodo":"201511", "Valor":28808.0, "Secreto":false}
+,{"Fecha":1448924400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2015, "NombrePeriodo":"2015M12", "CodigoPeriodo":"201512", "Valor":27709.0, "Secreto":false}
+,{"Fecha":1451602800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2016, "NombrePeriodo":"2016M01", "CodigoPeriodo":"201601", "Valor":32569.0, "Secreto":false}
+,{"Fecha":1454281200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2016, "NombrePeriodo":"2016M02", "CodigoPeriodo":"201602", "Valor":35174.0, "Secreto":false}
+,{"Fecha":1456786800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2016, "NombrePeriodo":"2016M03", "CodigoPeriodo":"201603", "Valor":31877.0, "Secreto":false}
+,{"Fecha":1459461600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2016, "NombrePeriodo":"2016M04", "CodigoPeriodo":"201604", "Valor":35256.0, "Secreto":false}
+,{"Fecha":1462053600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2016, "NombrePeriodo":"2016M05", "CodigoPeriodo":"201605", "Valor":36406.0, "Secreto":false}
+,{"Fecha":1464732000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2016, "NombrePeriodo":"2016M06", "CodigoPeriodo":"201606", "Valor":37000.0, "Secreto":false}
+,{"Fecha":1467324000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2016, "NombrePeriodo":"2016M07", "CodigoPeriodo":"201607", "Valor":33257.0, "Secreto":false}
+,{"Fecha":1470002400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2016, "NombrePeriodo":"2016M08", "CodigoPeriodo":"201608", "Valor":35586.0, "Secreto":false}
+,{"Fecha":1472680800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2016, "NombrePeriodo":"2016M09", "CodigoPeriodo":"201609", "Valor":34797.0, "Secreto":false}
+,{"Fecha":1475272800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2016, "NombrePeriodo":"2016M10", "CodigoPeriodo":"201610", "Valor":29608.0, "Secreto":false}
+,{"Fecha":1477954800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2016, "NombrePeriodo":"2016M11", "CodigoPeriodo":"201611", "Valor":34347.0, "Secreto":false}
+,{"Fecha":1480546800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2016, "NombrePeriodo":"2016M12", "CodigoPeriodo":"201612", "Valor":29508.0, "Secreto":false}
+,{"Fecha":1483225200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2017, "NombrePeriodo":"2017M01", "CodigoPeriodo":"201701", "Valor":38410.0, "Secreto":false}
+,{"Fecha":1485903600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2017, "NombrePeriodo":"2017M02", "CodigoPeriodo":"201702", "Valor":35699.0, "Secreto":false}
+,{"Fecha":1488322800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2017, "NombrePeriodo":"2017M03", "CodigoPeriodo":"201703", "Valor":40856.0, "Secreto":false}
+,{"Fecha":1490997600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2017, "NombrePeriodo":"2017M04", "CodigoPeriodo":"201704", "Valor":32393.0, "Secreto":false}
+,{"Fecha":1493589600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2017, "NombrePeriodo":"2017M05", "CodigoPeriodo":"201705", "Valor":45080.0, "Secreto":false}
+,{"Fecha":1496268000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2017, "NombrePeriodo":"2017M06", "CodigoPeriodo":"201706", "Valor":43922.0, "Secreto":false}
+,{"Fecha":1498860000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2017, "NombrePeriodo":"2017M07", "CodigoPeriodo":"201707", "Valor":39500.0, "Secreto":false}
+,{"Fecha":1501538400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2017, "NombrePeriodo":"2017M08", "CodigoPeriodo":"201708", "Valor":41577.0, "Secreto":false}
+,{"Fecha":1504216800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2017, "NombrePeriodo":"2017M09", "CodigoPeriodo":"201709", "Valor":38992.0, "Secreto":false}
+,{"Fecha":1506808800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2017, "NombrePeriodo":"2017M10", "CodigoPeriodo":"201710", "Valor":37594.0, "Secreto":false}
+,{"Fecha":1509490800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2017, "NombrePeriodo":"2017M11", "CodigoPeriodo":"201711", "Valor":41016.0, "Secreto":false}
+,{"Fecha":1512082800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2017, "NombrePeriodo":"2017M12", "CodigoPeriodo":"201712", "Valor":32605.0, "Secreto":false}
+,{"Fecha":1514761200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2018, "NombrePeriodo":"2018M01", "CodigoPeriodo":"201801", "Valor":47735.0, "Secreto":false}
+,{"Fecha":1517439600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2018, "NombrePeriodo":"2018M02", "CodigoPeriodo":"201802", "Valor":41497.0, "Secreto":false}
+,{"Fecha":1519858800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2018, "NombrePeriodo":"2018M03", "CodigoPeriodo":"201803", "Valor":39932.0, "Secreto":false}
+,{"Fecha":1522533600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2018, "NombrePeriodo":"2018M04", "CodigoPeriodo":"201804", "Valor":42363.0, "Secreto":false}
+,{"Fecha":1525125600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2018, "NombrePeriodo":"2018M05", "CodigoPeriodo":"201805", "Valor":47052.0, "Secreto":false}
+,{"Fecha":1527804000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2018, "NombrePeriodo":"2018M06", "CodigoPeriodo":"201806", "Valor":44990.0, "Secreto":false}
+,{"Fecha":1530396000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2018, "NombrePeriodo":"2018M07", "CodigoPeriodo":"201807", "Valor":46148.0, "Secreto":false}
+,{"Fecha":1533074400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2018, "NombrePeriodo":"2018M08", "CodigoPeriodo":"201808", "Valor":44834.0, "Secreto":false}
+,{"Fecha":1535752800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2018, "NombrePeriodo":"2018M09", "CodigoPeriodo":"201809", "Valor":43174.0, "Secreto":false}
+,{"Fecha":1538344800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2018, "NombrePeriodo":"2018M10", "CodigoPeriodo":"201810", "Valor":43482.0, "Secreto":false}
+,{"Fecha":1541026800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2018, "NombrePeriodo":"2018M11", "CodigoPeriodo":"201811", "Valor":42623.0, "Secreto":false}
+,{"Fecha":1543618800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2018, "NombrePeriodo":"2018M12", "CodigoPeriodo":"201812", "Valor":34154.0, "Secreto":false}
+,{"Fecha":1546297200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2019, "NombrePeriodo":"2019M01", "CodigoPeriodo":"201901", "Valor":48202.0, "Secreto":false}
+,{"Fecha":1548975600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2019, "NombrePeriodo":"2019M02", "CodigoPeriodo":"201902", "Valor":44064.0, "Secreto":false}
+,{"Fecha":1551394800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2019, "NombrePeriodo":"2019M03", "CodigoPeriodo":"201903", "Valor":42765.0, "Secreto":false}
+,{"Fecha":1554069600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2019, "NombrePeriodo":"2019M04", "CodigoPeriodo":"201904", "Valor":41199.0, "Secreto":false}
+,{"Fecha":1556661600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2019, "NombrePeriodo":"2019M05", "CodigoPeriodo":"201905", "Valor":48351.0, "Secreto":false}
+,{"Fecha":1559340000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2019, "NombrePeriodo":"2019M06", "CodigoPeriodo":"201906", "Valor":41437.0, "Secreto":false}
+,{"Fecha":1561932000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2019, "NombrePeriodo":"2019M07", "CodigoPeriodo":"201907", "Valor":48337.0, "Secreto":false}
+,{"Fecha":1564610400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2019, "NombrePeriodo":"2019M08", "CodigoPeriodo":"201908", "Valor":35723.0, "Secreto":false}
+,{"Fecha":1567288800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2019, "NombrePeriodo":"2019M09", "CodigoPeriodo":"201909", "Valor":38279.0, "Secreto":false}
+,{"Fecha":1569880800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2019, "NombrePeriodo":"2019M10", "CodigoPeriodo":"201910", "Valor":43356.0, "Secreto":false}
+,{"Fecha":1572562800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2019, "NombrePeriodo":"2019M11", "CodigoPeriodo":"201911", "Valor":38919.0, "Secreto":false}
+,{"Fecha":1575154800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2019, "NombrePeriodo":"2019M12", "CodigoPeriodo":"201912", "Valor":34835.0, "Secreto":false}
+,{"Fecha":1577833200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2020, "NombrePeriodo":"2020M01", "CodigoPeriodo":"202001", "Valor":47017.0, "Secreto":false}
+,{"Fecha":1580511600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2020, "NombrePeriodo":"2020M02", "CodigoPeriodo":"202002", "Valor":45102.0, "Secreto":false}
+,{"Fecha":1583017200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2020, "NombrePeriodo":"2020M03", "CodigoPeriodo":"202003", "Valor":35745.0, "Secreto":false}
+,{"Fecha":1585692000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2020, "NombrePeriodo":"2020M04", "CodigoPeriodo":"202004", "Valor":25439.0, "Secreto":false}
+,{"Fecha":1588284000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2020, "NombrePeriodo":"2020M05", "CodigoPeriodo":"202005", "Valor":22652.0, "Secreto":false}
+,{"Fecha":1590962400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2020, "NombrePeriodo":"2020M06", "CodigoPeriodo":"202006", "Valor":27788.0, "Secreto":false}
+,{"Fecha":1593554400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2020, "NombrePeriodo":"2020M07", "CodigoPeriodo":"202007", "Valor":32751.0, "Secreto":false}
+,{"Fecha":1596232800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2020, "NombrePeriodo":"2020M08", "CodigoPeriodo":"202008", "Valor":31592.0, "Secreto":false}
+,{"Fecha":1598911200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2020, "NombrePeriodo":"2020M09", "CodigoPeriodo":"202009", "Valor":37982.0, "Secreto":false}
+,{"Fecha":1601503200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2020, "NombrePeriodo":"2020M10", "CodigoPeriodo":"202010", "Valor":37832.0, "Secreto":false}
+,{"Fecha":1604185200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2020, "NombrePeriodo":"2020M11", "CodigoPeriodo":"202011", "Valor":40119.0, "Secreto":false}
+,{"Fecha":1606777200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2020, "NombrePeriodo":"2020M12", "CodigoPeriodo":"202012", "Valor":36219.0, "Secreto":false}
+,{"Fecha":1609455600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2021, "NombrePeriodo":"2021M01", "CodigoPeriodo":"202101", "Valor":40213.0, "Secreto":false}
+,{"Fecha":1612134000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2021, "NombrePeriodo":"2021M02", "CodigoPeriodo":"202102", "Valor":43251.0, "Secreto":false}
+,{"Fecha":1614553200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2021, "NombrePeriodo":"2021M03", "CodigoPeriodo":"202103", "Valor":47188.0, "Secreto":false}
+,{"Fecha":1617228000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2021, "NombrePeriodo":"2021M04", "CodigoPeriodo":"202104", "Valor":42328.0, "Secreto":false}
+,{"Fecha":1619820000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2021, "NombrePeriodo":"2021M05", "CodigoPeriodo":"202105", "Valor":47036.0, "Secreto":false}
+,{"Fecha":1622498400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2021, "NombrePeriodo":"2021M06", "CodigoPeriodo":"202106", "Valor":48815.0, "Secreto":false}
+,{"Fecha":1625090400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2021, "NombrePeriodo":"2021M07", "CodigoPeriodo":"202107", "Valor":49732.0, "Secreto":false}
+,{"Fecha":1627768800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2021, "NombrePeriodo":"2021M08", "CodigoPeriodo":"202108", "Valor":49899.0, "Secreto":false}
+,{"Fecha":1630447200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2021, "NombrePeriodo":"2021M09", "CodigoPeriodo":"202109", "Valor":53619.0, "Secreto":false}
+,{"Fecha":1633039200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2021, "NombrePeriodo":"2021M10", "CodigoPeriodo":"202110", "Valor":46346.0, "Secreto":false}
+,{"Fecha":1635721200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2021, "NombrePeriodo":"2021M11", "CodigoPeriodo":"202111", "Valor":49779.0, "Secreto":false}
+,{"Fecha":1638313200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2021, "NombrePeriodo":"2021M12", "CodigoPeriodo":"202112", "Valor":48279.0, "Secreto":false}
+,{"Fecha":1640991600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2022, "NombrePeriodo":"2022M01", "CodigoPeriodo":"202201", "Valor":52902.0, "Secreto":false}
+,{"Fecha":1643670000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2022, "NombrePeriodo":"2022M02", "CodigoPeriodo":"202202", "Valor":53739.0, "Secreto":false}
+,{"Fecha":1646089200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2022, "NombrePeriodo":"2022M03", "CodigoPeriodo":"202203", "Valor":59158.0, "Secreto":false}
+,{"Fecha":1648764000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2022, "NombrePeriodo":"2022M04", "CodigoPeriodo":"202204", "Valor":47139.0, "Secreto":false}
+,{"Fecha":1651356000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2022, "NombrePeriodo":"2022M05", "CodigoPeriodo":"202205", "Valor":59984.0, "Secreto":false}
+,{"Fecha":1654034400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2022, "NombrePeriodo":"2022M06", "CodigoPeriodo":"202206", "Valor":57686.0, "Secreto":false}
+,{"Fecha":1656626400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2022, "NombrePeriodo":"2022M07", "CodigoPeriodo":"202207", "Valor":53987.0, "Secreto":false}
+,{"Fecha":1659304800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2022, "NombrePeriodo":"2022M08", "CodigoPeriodo":"202208", "Valor":57548.0, "Secreto":false}
+,{"Fecha":1661983200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2022, "NombrePeriodo":"2022M09", "CodigoPeriodo":"202209", "Valor":57757.0, "Secreto":false}
+,{"Fecha":1664575200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2022, "NombrePeriodo":"2022M10", "CodigoPeriodo":"202210", "Valor":51628.0, "Secreto":false}
+,{"Fecha":1667257200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2022, "NombrePeriodo":"2022M11", "CodigoPeriodo":"202211", "Valor":55245.0, "Secreto":false}
+,{"Fecha":1669849200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2022, "NombrePeriodo":"2022M12", "CodigoPeriodo":"202212", "Valor":43492.0, "Secreto":false}
+,{"Fecha":1672527600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2023, "NombrePeriodo":"2023M01", "CodigoPeriodo":"202301", "Valor":55496.0, "Secreto":false}
+,{"Fecha":1675206000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2023, "NombrePeriodo":"2023M02", "CodigoPeriodo":"202302", "Valor":49915.0, "Secreto":false}
+,{"Fecha":1677625200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2023, "NombrePeriodo":"2023M03", "CodigoPeriodo":"202303", "Valor":55599.0, "Secreto":false}
+,{"Fecha":1680300000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2023, "NombrePeriodo":"2023M04", "CodigoPeriodo":"202304", "Valor":42799.0, "Secreto":false}
+,{"Fecha":1682892000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2023, "NombrePeriodo":"2023M05", "CodigoPeriodo":"202305", "Valor":56096.0, "Secreto":false}
+,{"Fecha":1685570400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2023, "NombrePeriodo":"2023M06", "CodigoPeriodo":"202306", "Valor":53367.0, "Secreto":false}
+,{"Fecha":1688162400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2023, "NombrePeriodo":"2023M07", "CodigoPeriodo":"202307", "Valor":47984.0, "Secreto":false}
+,{"Fecha":1690840800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2023, "NombrePeriodo":"2023M08", "CodigoPeriodo":"202308", "Valor":49014.0, "Secreto":false}
+,{"Fecha":1693519200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2023, "NombrePeriodo":"2023M09", "CodigoPeriodo":"202309", "Valor":43739.0, "Secreto":false}
+,{"Fecha":1696111200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2023, "NombrePeriodo":"2023M10", "CodigoPeriodo":"202310", "Valor":45879.0, "Secreto":false}
+,{"Fecha":1698793200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2023, "NombrePeriodo":"2023M11", "CodigoPeriodo":"202311", "Valor":47203.0, "Secreto":false}
+,{"Fecha":1701385200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2023, "NombrePeriodo":"2023M12", "CodigoPeriodo":"202312", "Valor":36560.0, "Secreto":false}
+,{"Fecha":1704063600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2024, "NombrePeriodo":"2024M01", "CodigoPeriodo":"202401", "Valor":54635.0, "Secreto":false}
+,{"Fecha":1706742000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2024, "NombrePeriodo":"2024M02", "CodigoPeriodo":"202402", "Valor":52402.0, "Secreto":false}
+,{"Fecha":1709247600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2024, "NombrePeriodo":"2024M03", "CodigoPeriodo":"202403", "Valor":44664.0, "Secreto":false}
+,{"Fecha":1711922400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2024, "NombrePeriodo":"2024M04", "CodigoPeriodo":"202404", "Valor":53118.0, "Secreto":false}
+,{"Fecha":1714514400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2024, "NombrePeriodo":"2024M05", "CodigoPeriodo":"202405", "Valor":43717.0, "Secreto":false}
+,{"Fecha":1717192800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2024, "NombrePeriodo":"2024M06", "CodigoPeriodo":"202406", "Valor":50081.0, "Secreto":false}
+,{"Fecha":1719784800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2024, "NombrePeriodo":"2024M07", "CodigoPeriodo":"202407", "Valor":56942.0, "Secreto":false}
+,{"Fecha":1722463200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2024, "NombrePeriodo":"2024M08", "CodigoPeriodo":"202408", "Valor":49363.0, "Secreto":false}
+,{"Fecha":1725141600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2024, "NombrePeriodo":"2024M09", "CodigoPeriodo":"202409", "Valor":61472.0, "Secreto":false}
+,{"Fecha":1727733600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2024, "NombrePeriodo":"2024M10", "CodigoPeriodo":"202410", "Valor":69501.0, "Secreto":false}
+,{"Fecha":1730415600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2024, "NombrePeriodo":"2024M11", "CodigoPeriodo":"202411", "Valor":54310.0, "Secreto":false}
+,{"Fecha":1733007600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2024, "NombrePeriodo":"2024M12", "CodigoPeriodo":"202412", "Valor":50196.0, "Secreto":false}
+,{"Fecha":1735686000000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2025, "NombrePeriodo":"2025M01", "CodigoPeriodo":"202501", "Valor":60514.0, "Secreto":false}
+,{"Fecha":1738364400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2025, "NombrePeriodo":"2025M02", "CodigoPeriodo":"202502", "Valor":59996.0, "Secreto":false}
+,{"Fecha":1740783600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2025, "NombrePeriodo":"2025M03", "CodigoPeriodo":"202503", "Valor":62676.0, "Secreto":false}
+,{"Fecha":1743458400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2025, "NombrePeriodo":"2025M04", "CodigoPeriodo":"202504", "Valor":54209.0, "Secreto":false}
+,{"Fecha":1746050400000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2025, "NombrePeriodo":"2025M05", "CodigoPeriodo":"202505", "Valor":60900.0, "Secreto":false}
+,{"Fecha":1748728800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2025, "NombrePeriodo":"2025M06", "CodigoPeriodo":"202506", "Valor":58369.0, "Secreto":false}
+,{"Fecha":1751320800000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2025, "NombrePeriodo":"2025M07", "CodigoPeriodo":"202507", "Valor":64722.0, "Secreto":false}
+,{"Fecha":1753999200000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2025, "NombrePeriodo":"2025M08", "CodigoPeriodo":"202508", "Valor":47708.0, "Secreto":false}
+,{"Fecha":1756677600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2025, "NombrePeriodo":"2025M09", "CodigoPeriodo":"202509", "Valor":63018.0, "Secreto":false}
+,{"Fecha":1759269600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2025, "NombrePeriodo":"2025M10", "CodigoPeriodo":"202510", "Valor":67222.0, "Secreto":false}
+,{"Fecha":1761951600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":11, "Valor":11, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"11", "Codigo":"11", "Nombre":"M11", "Nombre_largo":"Noviembre"}
+, "Anyo":2025, "NombrePeriodo":"2025M11", "CodigoPeriodo":"202511", "Valor":57937.0, "Secreto":false}
+,{"Fecha":1764543600000, "TipoDato":{"Id":1, "Nombre":"Definitivo", "Codigo":"D"}
+, "Periodo":{"Id":12, "Valor":12, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"12", "Codigo":"12", "Nombre":"M12", "Nombre_largo":"Diciembre"}
+, "Anyo":2025, "NombrePeriodo":"2025M12", "CodigoPeriodo":"202512", "Valor":54272.0, "Secreto":false}
+,{"Fecha":1767222000000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":1, "Valor":1, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"1", "Codigo":"01", "Nombre":"M01", "Nombre_largo":"Enero"}
+, "Anyo":2026, "NombrePeriodo":"2026M01", "CodigoPeriodo":"202601", "Valor":57489.0, "Secreto":false}
+,{"Fecha":1769900400000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":2, "Valor":2, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"2", "Codigo":"02", "Nombre":"M02", "Nombre_largo":"Febrero"}
+, "Anyo":2026, "NombrePeriodo":"2026M02", "CodigoPeriodo":"202602", "Valor":59689.0, "Secreto":false}
+,{"Fecha":1772319600000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":3, "Valor":3, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"3", "Codigo":"03", "Nombre":"M03", "Nombre_largo":"Marzo"}
+, "Anyo":2026, "NombrePeriodo":"2026M03", "CodigoPeriodo":"202603", "Valor":61295.0, "Secreto":false}
+,{"Fecha":1774994400000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":4, "Valor":4, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"4", "Codigo":"04", "Nombre":"M04", "Nombre_largo":"Abril"}
+, "Anyo":2026, "NombrePeriodo":"2026M04", "CodigoPeriodo":"202604", "Valor":53241.0, "Secreto":false}
+,{"Fecha":1777586400000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":5, "Valor":5, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"5", "Codigo":"05", "Nombre":"M05", "Nombre_largo":"Mayo"}
+, "Anyo":2026, "NombrePeriodo":"2026M05", "CodigoPeriodo":"202605", "Valor":56462.0, "Secreto":false}
+,{"Fecha":1780264800000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":6, "Valor":6, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"6", "Codigo":"06", "Nombre":"M06", "Nombre_largo":"Junio"}
+, "Anyo":2026, "NombrePeriodo":"2026M06", "CodigoPeriodo":"202606", "Valor":59288.0, "Secreto":false}
+,{"Fecha":1782856800000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":7, "Valor":7, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"7", "Codigo":"07", "Nombre":"M07", "Nombre_largo":"Julio"}
+, "Anyo":2026, "NombrePeriodo":"2026M07", "CodigoPeriodo":"202607", "Valor":61417.0, "Secreto":false}
+,{"Fecha":1785535200000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":8, "Valor":8, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"8", "Codigo":"08", "Nombre":"M08", "Nombre_largo":"Agosto"}
+, "Anyo":2026, "NombrePeriodo":"2026M08", "CodigoPeriodo":"202608", "Valor":49319.0, "Secreto":false}
+,{"Fecha":1788213600000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":9, "Valor":9, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"9", "Codigo":"09", "Nombre":"M09", "Nombre_largo":"Septiembre"}
+, "Anyo":2026, "NombrePeriodo":"2026M09", "CodigoPeriodo":"202609", "Valor":54548.0, "Secreto":false}
+,{"Fecha":1790805600000, "TipoDato":{"Id":2, "Nombre":"Provisional", "Codigo":"P"}
+, "Periodo":{"Id":10, "Valor":10, "FK_Periodicidad":1, "Dia_inicio":"1", "Mes_inicio":"10", "Codigo":"10", "Nombre":"M10", "Nombre_largo":"Octubre"}
+, "Anyo":2026, "NombrePeriodo":"2026M10", "CodigoPeriodo":"202610", "Valor":52172.0, "Secreto":false}
+]
+}
