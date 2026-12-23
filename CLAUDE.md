@@ -48,6 +48,7 @@ Se ejecutan desde la carpeta `backend/`. `uv run` usa siempre el entorno y las v
 | Comprobar el formato | `uv run ruff format --check .` |
 | Aplicar el formato | `uv run ruff format .` |
 | Comprobación de tipos | `uv run mypy` |
+| Regla de dependencias entre capas (ADR-006) | `uv run lint-imports` |
 | Pruebas (necesitan `TEST_DATABASE_URL` en `.env`) | `uv run --env-file .env pytest` |
 | Aplicar las migraciones a la base local (`DATABASE_URL`) | `uv run --env-file .env alembic upgrade head` |
 | Ver en qué migración está la base local | `uv run --env-file .env alembic current` |
