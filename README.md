@@ -46,3 +46,5 @@ Este proyecto tiene fines divulgativos y de aprendizaje. No es asesoramiento fin
 ## Licencia
 
 Distribuido bajo licencia MIT. Consulta el fichero [LICENSE](LICENSE).
+
+La licencia MIT no cubre los datos de `backend/tests/fixtures/`: son respuestas reales de Eurostat, el INE y el Banco de España, y se rigen por las condiciones de cada fuente, recogidas en el [inventario de fuentes (§2.2)](docs/datos/inventario-fuentes.md#22-datos-comunes-por-organismo).

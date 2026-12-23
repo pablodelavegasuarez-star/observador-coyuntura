@@ -21,6 +21,13 @@
 #   The time range of the request is fixed in ingestion/ine.py (whole
 #   history, rule R9) and cannot be set here.
 #
+# Banco de España, API listaSeries (source = "bde"):
+# - code: API code, stored as series.source_code. The BE_ alias of the
+#   Boletín Estadístico, which the API does not accept, goes in the comment.
+# - frequency: "M" (only monthly Banco de España series for now).
+#   The range of the request is fixed in ingestion/bde.py (rango=MAX, whole
+#   history, rule R9) and cannot be set here.
+#
 # Specification: docs/datos/especificacion-cuadro.md, section 3 (one sheet per
 # indicator, with the codes and dimensions), section 4 (unemployment) and
 # section 5 (HICP). The #n in each comment is the indicator number there.
@@ -172,4 +179,24 @@ source = "ine"
 code = "ETDP1826"
 operation = "ETDP"
 table = 6150
+frequency = "M"
+
+# #19 10-year government bond yield (%). Banco de España, BE_2_10.10.
+[[series]]
+source = "bde"
+code = "D_G2B1I0ZP"
+frequency = "M"
+
+# #20 Household and NPISH financing, annual rate of change published by the
+# Banco de España (%). BE_3_21.3.
+[[series]]
+source = "bde"
+code = "DCF_M.N.ES.W0.S1M.S1.N.L.LE.FD.T._Z.XDC._T.M.V.TVA._T"
+frequency = "M"
+
+# #22 Doubtful loans ratio, households and companies together (%). Banco de
+# España, BE_4_3.12.
+[[series]]
+source = "bde"
+code = "D_BEEA2020"
 frequency = "M"

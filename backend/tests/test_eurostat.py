@@ -116,6 +116,7 @@ def test_quarters_are_stored_on_their_first_day() -> None:
 
 def test_updated_keeps_its_time_zone() -> None:
     series = parse_response(read_fixture(RECENT), HEADLINE)
+    assert series.updated is not None
     assert series.updated.utcoffset() == timedelta(hours=1)
     assert series.updated.tzinfo == timezone(timedelta(hours=1))
 
