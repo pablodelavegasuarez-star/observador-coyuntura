@@ -61,7 +61,7 @@ La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y 
 | **R6. Frecuencias mezcladas** | Cada serie en su frecuencia nativa, sin agregar ni interpolar; cada dato muestra su periodo. El percentil histórico de cada serie se calcula sobre sus propios periodos, **sobre el nivel y sobre cada variación que tenga la serie** (Q6). |
 | **R7. Revisiones** | Se sobrescribe; se guardan la fecha de captura y la fecha de revisión. Si la fuente marca un dato como estimación o provisional, se guarda y se muestra esa bandera; si no lo marca, no se inventa. |
 | **R8. Variación publicada o calculada** | Si la fuente publica la variación ya calculada, se toma la publicada. Si no, se calcula y se marca como dato calculado (asterisco + metodología). Vale para todas las series; sustituye a la regla que solo valía para el IPCA (Q5). |
-| **R9. Lo que se guarda de cada respuesta** | Se guarda toda la historia que devuelve la fuente. **Valores ausentes:** un `null` en `value`, o un periodo con bandera en `status` pero sin valor (el «:» de Eurostat), se guarda como fila con el valor vacío y su bandera, si la trae; un periodo sin valor y sin bandera no genera fila (por ejemplo, los meses anteriores al inicio de la serie). **Periodos que desaparecen:** si un periodo guardado ya no está en la respuesta, se borra, pero solo si la respuesta de esa serie ha pasado entera la validación estructural; cada periodo borrado se escribe en el registro de la ejecución. Por eso la ingesta **nunca usa filtros de tiempo** (`sinceTimePeriod`, `untilTimePeriod`, `lastTimePeriod` ni similares): una respuesta recortada borraría el resto de la historia. Cómo marca Eurostat el «:» en JSON-stat no está documentado ni aparece en las respuestas de `une_rt_m` del 2026-12-14; la regla cubre las dos formas que permite el formato ([JSON-stat 2.0](https://json-stat.org/full/)). 2026-12-14. **Decide: Pablo.** **Sin límite a los borrados ni a las revisiones masivas:** el observador refleja lo que publica la fuente, no lo corrige. Riesgo aceptado: una respuesta bien formada pero incompleta o con valores erróneos se guardaría con la ejecución en verde. Los valores se corrigen cuando la fuente vuelve a responder bien, pero las fechas de captura o de revisión de los periodos afectados no se recuperan. Queda a la vista en el registro (periodos borrados y revisados). 2026-12-23. **Decide: Pablo.** **INE (API Tempus3):** sin parámetros, `DATOS_SERIE` responde HTTP 404, así que la ingesta pide siempre `date=19000101:&det=2`. **No es un filtro que recorte:** empieza antes de cualquier dato del INE y no tiene fecha final. La forma abierta `date=aaaammdd:` está documentada con un ejemplo ([API del INE](https://www.ine.es/dyngs/DAB/index.htm?cid=1100), `date=20240101:`). Con ETDP1826 devuelve lo mismo que `date=19000101:20991231` y que `nult=600`: 238 meses, de 2007-01 a 2026-10 (2026-12-23). La fecha está fijada en el código y el catálogo no puede cambiarla. Nunca se usa `nult` (los n últimos periodos), que recortaría una serie bastante larga. **Valores ausentes en el INE:** un `Valor` null se guarda como fila con el valor vacío y su bandera, si la trae (por ejemplo, `Provisional`); una fila sin la clave `Valor` rechaza la serie por estructura; un dato con `Secreto` verdadero rechaza la serie entera. El INE no documenta `Secreto` ni cómo marca un dato ausente, y en ETDP1826 no aparece ninguno de los dos casos (2026-12-23). **Decide: Pablo.** |
+| **R9. Lo que se guarda de cada respuesta** | Se guarda toda la historia que devuelve la fuente. **Valores ausentes:** un `null` en `value`, o un periodo con bandera en `status` pero sin valor (el «:» de Eurostat), se guarda como fila con el valor vacío y su bandera, si la trae; un periodo sin valor y sin bandera no genera fila (por ejemplo, los meses anteriores al inicio de la serie). **Periodos que desaparecen:** si un periodo guardado ya no está en la respuesta, se borra, pero solo si la respuesta de esa serie ha pasado entera la validación estructural; cada periodo borrado se escribe en el registro de la ejecución. Por eso la ingesta **nunca usa filtros de tiempo** (`sinceTimePeriod`, `untilTimePeriod`, `lastTimePeriod` ni similares): una respuesta recortada borraría el resto de la historia. Cómo marca Eurostat el «:» en JSON-stat no está documentado ni aparece en las respuestas de `une_rt_m` del 2026-12-14; la regla cubre las dos formas que permite el formato ([JSON-stat 2.0](https://json-stat.org/full/)). 2026-12-14. **Decide: Pablo.** **Sin límite a los borrados ni a las revisiones masivas:** el observador refleja lo que publica la fuente, no lo corrige. Riesgo aceptado: una respuesta bien formada pero incompleta o con valores erróneos se guardaría con la ejecución en verde. Los valores se corrigen cuando la fuente vuelve a responder bien, pero las fechas de captura o de revisión de los periodos afectados no se recuperan. Queda a la vista en el registro (periodos borrados y revisados). 2026-12-23. **Decide: Pablo.** **INE (API Tempus3):** sin parámetros, `DATOS_SERIE` responde HTTP 404, así que la ingesta pide siempre `date=19000101:&det=2`. **No es un filtro que recorte:** empieza antes de cualquier dato del INE y no tiene fecha final. La forma abierta `date=aaaammdd:` está documentada con un ejemplo ([API del INE](https://www.ine.es/dyngs/DAB/index.htm?cid=1100), `date=20240101:`). Con ETDP1826 devuelve lo mismo que `date=19000101:20991231` y que `nult=600`: 238 meses, de 2007-01 a 2026-10 (2026-12-23). La fecha está fijada en el código y el catálogo no puede cambiarla. Nunca se usa `nult` (los n últimos periodos), que recortaría una serie bastante larga. **Valores ausentes en el INE:** un `Valor` null se guarda como fila con el valor vacío y su bandera, si la trae (por ejemplo, `Provisional`); una fila sin la clave `Valor` rechaza la serie por estructura; un dato con `Secreto` verdadero rechaza la serie entera. El INE no documenta `Secreto` ni cómo marca un dato ausente, y en ETDP1826 no aparece ninguno de los dos casos (2026-12-23). **Decide: Pablo.** **Banco de España (API `listaSeries`):** se pide siempre con `rango=MAX` («toda la serie»), fijo en el código; el catálogo no puede cambiarlo. Es necesario porque sin `rango` la API devuelve solo los últimos 30 meses en una serie mensual ([API del BdE](https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html)), y el resto de la historia se borraría. Además, la ingesta rechaza la respuesta si `fechaInicio` y `fechaFin`, los límites de la serie completa, no son el primer y el último periodo recibidos. Comprobado el 2026-12-23 con `D_G2B1I0ZP` y `rango=30M`: llegan 31 meses, desde 2024-05, y `fechaInicio` sigue siendo 1991-11. Detecta un recorte por el principio o por el final; no detecta un mes que falte en medio, ni un recorte del propio BdE que cambie también esos campos. **Valores ausentes en el BdE:** llegan como `null`, con su fecha, y se guardan como fila vacía. No está documentado y no ocurre en las tres series del cuadro; se vio en `D_G2B1F0ZN` (1987-10). 2026-12-23. **Decide: Pablo.** |
 | **R10. Sin control de valores plausibles** | La ingesta no comprueba rangos ni valores «razonables»: se fía de la fuente. Solo valida la estructura de la respuesta (serie pedida, dimensiones del catálogo, periodos sin ambigüedad ni repetidos, valores numéricos o vacíos). 2026-12-14. **Decide: Pablo.** |
 
 **Prioridad entre R2 y R8 (N3):** manda R2. Si la fuente publica una variación que R2 excluye, no se usa. El caso que hay hoy es el IPCA: Eurostat publica su tasa mensual (`RCH_M`), y no se usa. Se explica en la página de metodología (§9).
@@ -257,14 +257,14 @@ Especificación cerrada en §4. Resumen:
 | Bloque | Hogares y crédito |
 | Papel y fuente | Retrasado · **hipótesis, pendiente de verificar** |
 | Fuente | Banco de España, Boletín Estadístico, capítulo 3 (indicadores de liquidez y financiación, SEC 2010) |
-| Dataset | API del BdE `listaSeries`; catálogo `catalogo_be.csv`, fichero `BE0321.csv` |
+| Dataset | API del BdE `listaSeries`, con `rango=MAX` (toda la historia, R9); catálogo `catalogo_be.csv`, fichero `BE0321.csv` |
 | Código y dimensiones | `BE_3_21.3` (API `DCF_M.N.ES.W0.S1M.S1.N.L.LE.FD.T._Z.XDC._T.M.V.TVA._T`): «Financiación. Hogares e ISFLSH. Total financiación. Saldo. Tasa de crecimiento interanual». Hogares e ISFLSH, pasivos, total financiación (F3 + F4), saldo a final de periodo, sin consolidar, transformación «Tasa de variación anual» (Q3) |
 | Frecuencia | Mensual |
 | Unidad | % (tasa de crecimiento interanual publicada por el BdE) |
 | Ajuste aplicado | NSA (R1): la fuente indica «Sin ajuste de estacionalidad» |
 | Transformaciones | Se trata como el IPCA (N1): el dato que se muestra es la tasa interanual publicada; su variación es la diferencia en p. p. frente a la tasa del mes anterior, calculada y marcada (R8). Percentil de la tasa y de su variación (N2). La comparación con antes de cada crisis se hace sobre la tasa (§7) |
 | Unidad de la variación | p. p. |
-| Inicio de la historia | 2000-01 (la tasa empieza en 1995-12) |
+| Inicio de la historia | 2000-01 (la tasa empieza en 1995-12; el 2026-12-23, último dato 2026-10, 371 observaciones) |
 | Avisos | **Pendiente V6:** no se ha verificado si el BdE calcula la tasa con saldos o con flujos. Sin marca de provisionalidad (la API no la trae). Licencia: citar al BdE como fuente también cuando hay cálculos (§9) |
 
 #### #26 · Tasa de ahorro de los hogares
@@ -291,14 +291,14 @@ Especificación cerrada en §4. Resumen:
 | Bloque | Hogares y crédito |
 | Papel y fuente | Retrasado · **hipótesis, pendiente de verificar** |
 | Fuente | Banco de España, Boletín Estadístico, capítulo 4 |
-| Dataset | API del BdE `listaSeries`; catálogo, fichero `BE0403.csv` |
+| Dataset | API del BdE `listaSeries`, con `rango=MAX` (toda la historia, R9); catálogo, fichero `BE0403.csv` |
 | Código y dimensiones | `BE_4_3.12` (API `D_BEEA2020`) |
 | Frecuencia | Mensual |
 | Unidad | % (la API y su ficha dicen «Porcentaje»; el catálogo CSV dice «Euros», incoherencia ya anotada en el inventario) |
 | Ajuste aplicado | NSA (R1): serie sin ajuste |
 | Transformaciones | Solo variación interanual (R2, al pie de la letra: Q2), calculada y marcada (R8). Percentil del nivel y de la variación (R6) |
 | Unidad de la variación | p. p. (ratio, R4) |
-| Inicio de la historia | 2000-01 (la serie empieza en 1980-12) |
+| Inicio de la historia | 2000-01 (la serie empieza en 1980-12; el 2026-12-23, último dato 2026-09, 550 observaciones) |
 | Avisos | Cobertura: hogares y empresas juntos (decisión del inventario #22). ⚠️ La descripción de la API («Instituciones financieras. Monetarias. Total créditos dudosos al sector privado residente») no coincide con la del catálogo («Entidades de crédito y EFC… a otros sectores residentes»): pendiente V3 (§11). Último dato: 2026-09 |
 
 ### Vivienda
@@ -329,14 +329,14 @@ Especificación cerrada en §4. Resumen:
 | Bloque | Mercados y precios |
 | Papel y fuente | Adelantado (invertido) · Conference Board, «Long Term Government Bond Yield (inverted)» (Q11, §10) |
 | Fuente | Banco de España, Boletín Estadístico, capítulo 2 (Q11) |
-| Dataset | API del BdE `listaSeries`; catálogo, fichero `BE0210.csv` |
+| Dataset | API del BdE `listaSeries`, con `rango=MAX` (toda la historia, R9); catálogo, fichero `BE0210.csv` |
 | Código y dimensiones | `BE_2_10.10` (API `D_G2B1I0ZP`): «Tipos de interés. Mercado secundario de valores. Bonos y obligaciones del Estado. A 10 años (criterio de convergencia). Operaciones simples al contado». Descripción de la API: deuda pública anotada, operaciones a vencimiento, total de entidades excepto el Banco de España, plazo entre 9,5 y 10,5 años, «tipo de rendimiento medio (media simple)» |
 | Frecuencia | Mensual |
 | Unidad | % («Porcentaje», 3 decimales) |
 | Ajuste aplicado | NSA (R1): la API no indica ajuste estacional ni existe otra versión |
 | Transformaciones | Solo variación interanual (R2, al pie de la letra: Q2), calculada y marcada (R8). Percentil del nivel y de la variación (R6) |
 | Unidad de la variación | p. p. (tasa, R4) |
-| Inicio de la historia | 2000-01 (la serie empieza en 1991-11; último dato 2026-10, 420 observaciones) |
+| Inicio de la historia | 2000-01 (la serie empieza en 1991-11; último dato 2026-10, 420 observaciones; el 2026-12-23, 2026-11 y 421) |
 | Avisos | **Pendiente V5:** consultar la metodología del BdE para esta serie. El catálogo clasifica la serie como tipo de variable «SUMA», incoherente con una media; la API no trae el campo «Fuente» que sí traen las series del capítulo 3. Licencia: aviso legal del BdE (§9, §10). La página de metodología explica el comportamiento del bono en 2011-2012 (§9) |
 
 #### #30 · IPCA
@@ -455,7 +455,7 @@ Dónde da cada fuente la fecha de última actualización (nota de verificación,
 
 - **Eurostat:** campo `updated` de la respuesta JSON-stat de cada dataset (por ejemplo, `une_rt_m` actualizado el 2026-11-24T11:00:00+01:00).
 - **INE:** campo `Ultima_Modificacion` de la tabla en `TABLAS_OPERACION/ETDP`. Formato real: fecha en inglés con la zona de Madrid, por ejemplo `Wed Dec 16 09:00:00 CET 2026` (tabla 6150, consulta del 2026-12-23). El INE no documenta el formato. La ingesta traduce el mes y la zona explícitamente (CET = +01:00, CEST = +02:00) y rechaza cualquier otra. El campo `Fecha` de cada dato es la fecha del periodo de referencia, no la de publicación.
-- **Banco de España:** no se ha encontrado en la API un campo de fecha de actualización: pendiente V4 (§11).
+- **Banco de España:** la API no publica la fecha de última actualización ([API del BdE](https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html)). `source_updated_at` queda vacío para esta fuente: no se inventa ni se sustituye por otra fecha, y la web mostrará la fecha de descarga (V4, §11). 2026-12-23. **Decide: Pablo.**
 
 ## 9. Requisitos para el frontend (bloque 6)
 
@@ -475,6 +475,7 @@ Solo se anotan; se construyen en el bloque 6.
   - **el bono en 2011-2012:** el bono reflejó la crisis de deuda (prima de riesgo) más que anticiparla (Q11).
 - **Citar la fuente en cada dato.**
 - **Fecha de última actualización** en los datos del INE.
+- **Fecha de descarga** en los datos del Banco de España, porque su API no publica la de última actualización (V4, §11).
 - **Banco de España:** citarlo como fuente también cuando hay cálculos; sus enlaces se abren en ventana nueva ([aviso legal del BdE](https://www.bde.es/wbe/es/pie/aviso-legal/), inventario §2.2). Afecta a #19, #20 y #22.
 - **Marca en los datos calculados por nosotros** (R8).
 - **Bandera `p` del IPI:** se guarda siempre; cómo se muestra se decide en el bloque 6 (Q9).
@@ -510,7 +511,7 @@ Solo se anotan; se construyen en el bloque 6.
 | V1 | Ajustes del PIB y del consumo para España | **Verificado** | Con `CLV20_MEUR` solo existen NSA y SCA (el inventario decía NSA, SA, CA y SCA). No cambia la elección: SCA |
 | V2 | Bandera `p` en toda la serie SCA de la producción industrial | **Verificado** | Se guarda siempre y se explica en la metodología (Q9) |
 | V3 | Descripción de la ratio de dudosos (`D_BEEA2020`) | **Abierto** | La API dice «Instituciones financieras. Monetarias. Total créditos dudosos al sector privado residente. Proporción sobre el total». El catálogo dice «Entidades de crédito y EFC. Balance componentes. Créditos. A otros sectores residentes. Ratio de dudosidad». Hay que confirmarlo en la metodología del capítulo 4 del Boletín Estadístico |
-| V4 | Fecha de última actualización de las series del BdE | **Abierto** | No se ha encontrado en la respuesta de la API |
+| V4 | Fecha de última actualización de las series del BdE | **Resuelto por decisión** | La API no la publica: no está en su [documentación](https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html) ni en las respuestas del 2026-12-23. `source_updated_at` queda vacío para esta fuente y la web mostrará la fecha de descarga (§8). 2026-12-23. **Decide: Pablo** |
 | V5 | Metodología del BdE para el bono (`BE_2_10.10`) | **Abierto** | Datos consultados en la API (§10). Falta la metodología y aclarar el tipo de variable «SUMA» del catálogo |
 | V6 | ¿Calcula el BdE la tasa de `BE_3_21.3` con saldos o con flujos? | **Abierto** | No verificado (Q3) |
 | V7 | Variaciones publicadas por cada fuente (R8) | **Verificado** | Tabla de §2. La interanual de la producción industrial solo se publica en CA y NSA, no en SCA (N4) |

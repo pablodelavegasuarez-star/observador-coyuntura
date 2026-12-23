@@ -3,7 +3,7 @@
 - **Estado:** aceptada
 - **Fecha:** 2026-12-14
 - **Decide:** Pablo (bloque 3: ingesta programada y almacén de series)
-- **Revisar:** al verificar la hora de publicación del Banco de España (ver «Pendiente»), si GitHub cambia las condiciones del evento `schedule` o si el repositorio deja de ser público.
+- **Revisar:** si GitHub cambia las condiciones del evento `schedule` o si el repositorio deja de ser público.
 
 ## Contexto
 
@@ -54,7 +54,7 @@ Datos verificados (consultados el 2026-12-14):
   - Eurostat actualiza a las 11:00 y a las 23:00.
   - El INE publica a las 9:00 los coyunturales y, en general, a las 11:00 los estructurales.
   - El minuto 23 evita el comienzo de la hora, cuando GitHub retrasa las ejecuciones.
-  - La hora del Banco de España queda pendiente de verificar (ver «Pendiente»).
+  - El Banco de España actualiza toda su sección de Estadísticas cada día «alrededor de las 10:15» ([calendario de difusión](https://www.bde.es/webbe/es/estadisticas/calendario/calendario-difusion-estadisticas.html), consultado el 2026-12-23). La página no indica la zona horaria; las 13:23 de Madrid son posteriores tanto si es la de Madrid como si es UTC.
 - **Workflow:** `.github/workflows/ingestion.yml`. Primero aplica las migraciones (`alembic upgrade head`) y después ejecuta la ingesta. Si la migración falla, la ingesta no se ejecuta. Un grupo de `concurrency` sin cancelación impide que coincidan dos ejecuciones (la nueva espera). Solo instala las dependencias de producción, desde `uv.lock`, y el job tiene un límite de 15 minutos.
 - **Fallos, serie a serie:**
   - si una serie falla en la descarga o en la validación, se rechaza y no se guarda nada de ella;
@@ -82,22 +82,38 @@ Motivos:
   - `urlopen` acepta un `timeout` en segundos ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)).
 - **Tiempo de espera:** 30 s por petición.
 - **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa.
-- **Una petición por serie en Eurostat** (dos en el INE, ver más abajo), sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
+- **Una petición por serie en Eurostat y en el Banco de España** (dos en el INE, ver más abajo), sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
 - **Periodos trimestrales** (añadido el 2026-12-23, ampliación a las 20 series de Eurostat): Eurostat los devuelve como `AAAA-Qn` (por ejemplo, `2026-Q3`) y se guardan con el primer día del trimestre (`2026-07-01`). La guía de la [API Statistics](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/api-statistics) no documenta este formato: se comprobó en las respuestas reales de las 16 series nuevas, todas con el formato de su frecuencia. Una serie trimestral con periodos mensuales, o al revés, se rechaza.
+- **Compresión** (añadido el 2026-12-23, tercera fuente): el Banco de España responde siempre en gzip, aunque la petición no lo pida o pida lo contrario (`Accept-Encoding: identity`), y `urllib` no descomprime. La descarga común descomprime, con la biblioteca estándar, solo cuando la respuesta declara `Content-Encoding: gzip`, también en las respuestas de error. Un gzip dañado es un fallo de descarga.
 - **Validación:** Eurostat responde HTTP 200 también cuando el filtro no encuentra la serie (comprobado el 2026-12-14 con `unit=XXX`: dimensión de tamaño 0 y sin valores). Por eso la validación estructural de cada respuesta es la que decide si una serie se acepta, no el código HTTP.
 
 ### Varias fuentes (añadido el 2026-12-23, segunda fuente: compraventa de viviendas del INE)
 
 - **Lo común y lo propio de cada fuente.** El catálogo, el runner y el guardado son comunes. Cada fuente tiene su lector, una sola función `read_series(entrada, descarga)` que descarga y valida la serie, haga las peticiones que haga, y devuelve una serie validada. El runner solo llama a esa función y no conoce los detalles de ninguna fuente.
   - `ingestion/sources.py`: tipos comunes, errores, lectura de JSON y descarga (`urllib`, 30 s, sin reintentos). No importa ninguna fuente.
-  - `ingestion/eurostat.py` e `ingestion/ine.py`: un lector por fuente. Solo importan `sources.py` y el catálogo.
+  - `ingestion/eurostat.py`, `ingestion/ine.py` e `ingestion/bde.py`: un lector por fuente. Solo importan `sources.py` y el catálogo.
   - `ingestion/readers.py`: elige el lector según el tipo de entrada del catálogo. Es el único módulo que importa los lectores, así que no hay importaciones circulares. Se elige por tipo, y no con un diccionario de funciones, para que mypy compruebe que cada lector recibe su propio tipo de entrada.
-  - El catálogo tiene un tipo de entrada por fuente (`EurostatEntry`, `IneEntry`), cada una con sus claves, y rechaza cualquier otra clave.
+  - El catálogo tiene un tipo de entrada por fuente (`EurostatEntry`, `IneEntry`, `BdeEntry`), cada una con sus claves, y rechaza cualquier otra clave.
   - Sin sistema de *plugins* (complementos): añadir una fuente es añadir un módulo, un tipo de entrada y una rama en `readers.py`.
 - **INE: dos peticiones por serie**, las dos necesarias. Si falla cualquiera de ellas, la serie falla y no se guarda nada (decidido por Pablo, 2026-12-23):
   1. `DATOS_SERIE/{código}?date=19000101:&det=2`: los datos;
   2. `TABLAS_OPERACION/{operación}`: el campo `Ultima_Modificacion` de la tabla de la serie, que es la fecha de última actualización que exige la licencia del INE (§8 de la especificación).
 - **INE: errores.** Un código inexistente responde HTTP 500 con una página HTML, y la descarga lo rechaza. Una función inexistente responde HTTP 200 con un texto plano («La operación indicada no existe»), y una serie sin datos responde HTTP 200 con `"Data": []`. Las dos últimas se rechazan en la validación estructural. Comprobado el 2026-12-23; el INE no documenta sus errores ([API del INE](https://www.ine.es/dyngs/DAB/index.htm?cid=1100)).
+
+### Banco de España (añadido el 2026-12-23, tercera fuente: bono, financiación a hogares y ratio de dudosos)
+
+Con estas tres series, la ingesta tiene las 24 del cuadro. Referencia: [API del Banco de España](https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html). Lo marcado como «observado» no está documentado: se comprobó en las respuestas reales del 2026-12-23.
+
+- **Una petición por serie:** `listaSeries?idioma=es&series={código}&rango=MAX`. La API admite varios códigos en una petición, pero se piden de uno en uno para que el fallo de una serie no afecte a las demás.
+- **`rango=MAX` fijo en el código** (regla R9): sin `rango`, la API devuelve solo los últimos 30 meses.
+- **Código:** se guarda el de la API (`D_G2B1I0ZP`). El alias `BE_` del Boletín Estadístico no sirve para pedir la serie (HTTP 412).
+- **Periodo:** cada mes lleva la fecha de su día 1 (documentado), con las 09:15Z en invierno y las 08:15Z en verano (observado). El año y el mes se leen del texto, sin convertir la zona horaria, así que el periodo no puede cambiar de mes. Una fecha que no sea día 1 rechaza la serie.
+- **Orden:** `fechas` y `valores` van emparejadas por posición (documentado). Llegan de la más reciente a la más antigua (observado); la ingesta no depende de ello.
+- **Fecha de última actualización:** la API no la publica. `source_updated_at` queda vacío y no se sustituye por otra fecha (V4 de la especificación). **Decide: Pablo.**
+- **Errores:** un código inexistente o un `rango` no válido responden HTTP 412 con un JSON de error (observado), y la descarga lo rechaza. La validación rechaza además una respuesta sin series, con más de una, de otra serie, de otra frecuencia, sin datos o con las dos listas de distinta longitud.
+- **Comprobación de recorte** (**decide: Pablo**): `fechaInicio` y `fechaFin` deben ser el primer y el último periodo recibidos. Sirve porque son los límites de la serie completa, no los del trozo recibido: con `rango=30M` llegan 31 meses, desde 2024-05, y `fechaInicio` sigue siendo 1991-11.
+  - **Detecta** una respuesta recortada por el principio o por el final, que por R9 borraría historia.
+  - **No detecta** un mes que falte en medio, ni un recorte hecho por el propio Banco de España que cambie también `fechaInicio` o `fechaFin`. En esos casos se aplica R9: los periodos se borran y quedan en el registro.
 
 ## Riesgos aceptados
 
@@ -119,7 +135,6 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 
 ## Pendiente
 
-- **Hora de publicación del Banco de España:** por verificar, para confirmar que las 13:23 también le sirven.
 - **Conexión de la API** (directa o con *pooling*): se decide en el bloque 4.
 - **Alerta de ingesta fallida:** bloque 9.
 - **Series que salen del catálogo:** si se quita una serie del catálogo (`backend/src/observatorio/ingestion/catalogue.toml`), la ingesta deja de descargarla, pero su fila de `series` y sus observaciones siguen en la base. Qué hacer con ellas está pendiente (2026-12-14, conforme Pablo).
