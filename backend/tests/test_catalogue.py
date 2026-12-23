@@ -24,15 +24,32 @@ geo = "ES"
 """
 
 
-def test_catalogue_has_the_four_unemployment_series() -> None:
-    codes = [entry.source_code for entry in load_catalogue()]
-    assert codes == [
-        "une_rt_m.M.SA.TOTAL.PC_ACT.T.ES",
-        "une_rt_m.M.SA.TOTAL.PC_ACT.M.ES",
-        "une_rt_m.M.SA.TOTAL.PC_ACT.F.ES",
-        "une_rt_m.M.SA.Y_LT25.PC_ACT.T.ES",
-    ]
-    assert {entry.frequency for entry in load_catalogue()} == {"M"}
+def test_catalogue_has_the_twenty_eurostat_series() -> None:
+    # Codes and dimensions: docs/datos/especificacion-cuadro.md, sections 3-5.
+    frequencies = {entry.source_code: entry.frequency for entry in load_catalogue()}
+    assert frequencies == {
+        "une_rt_m.M.SA.TOTAL.PC_ACT.T.ES": "M",
+        "une_rt_m.M.SA.TOTAL.PC_ACT.M.ES": "M",
+        "une_rt_m.M.SA.TOTAL.PC_ACT.F.ES": "M",
+        "une_rt_m.M.SA.Y_LT25.PC_ACT.T.ES": "M",
+        "namq_10_gdp.Q.CLV20_MEUR.SCA.B1GQ.ES": "Q",
+        "namq_10_gdp.Q.CLV_PCH_PRE.SCA.B1GQ.ES": "Q",
+        "namq_10_gdp.Q.CLV_PCH_SM.SCA.B1GQ.ES": "Q",
+        "sts_inpr_m.M.PRD.B-D.SCA.I21.ES": "M",
+        "sts_inpr_m.M.PRD.B-D.SCA.PCH_PRE.ES": "M",
+        "sts_inpr_m.M.PRD.MIG_CAG.SCA.I21.ES": "M",
+        "sts_inpr_m.M.PRD.MIG_CAG.SCA.PCH_PRE.ES": "M",
+        "namq_10_fcs.Q.CLV20_MEUR.SCA.P31_S14.ES": "Q",
+        "namq_10_fcs.Q.CLV_PCH_PRE.SCA.P31_S14.ES": "Q",
+        "namq_10_fcs.Q.CLV_PCH_SM.SCA.P31_S14.ES": "Q",
+        "ei_bssi_m_r2.M.BS-CSMCI-BAL.SA.ES": "M",
+        "ei_bsin_q_r2.Q.BS-ICU-PC.SA.ES": "Q",
+        "ei_bsbu_m_r2.M.BS-CEME-BAL.SA.ES": "M",
+        "nasq_10_f_bs.Q.PC_GDP.S14_S15.LIAB.F4.ES": "Q",
+        "nasq_10_ki.Q.PC.SCA.SRG_S14_S15.S14_S15.ES": "Q",
+        "prc_hicp_minr.M.RCH_A.TOTAL.ES": "M",
+    }
+    assert len(load_catalogue()) == 20
 
 
 def test_dimensions_keep_the_file_order() -> None:
