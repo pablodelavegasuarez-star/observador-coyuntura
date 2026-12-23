@@ -26,6 +26,10 @@ BASE_URL = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/
 TIMEOUT_SECONDS = 30
 TIME_DIMENSION = "time"
 MONTHLY_PERIOD = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
+# Quarterly periods as Eurostat returns them, e.g. 2026-Q3. The API guide does
+# not document this format: it was checked in the real responses of every
+# quarterly series of the catalogue on 2026-12-23.
+QUARTERLY_PERIOD = re.compile(r"^(\d{4})-Q([1-4])$")
 
 # A download function: URL in, response body out. Production uses
 # download(); the tests inject one that reads fixtures (no network).
@@ -227,18 +231,32 @@ def _category_index(
 
 
 def _parse_periods(index: dict[str, int], frequency: str) -> list[date]:
-    """First day of each period, by position. Only monthly periods for now."""
-    if frequency != "M":
-        raise ResponseValidationError(f"Frequency {frequency!r} is not supported yet.")
+    """First day of each period, by position (2026-07 and 2026-Q3 -> 2026-07-01).
+
+    Each frequency only accepts its own format: a quarter in a monthly series,
+    or a month in a quarterly one, rejects the whole response.
+    """
+    if frequency not in ("M", "Q"):
+        raise ResponseValidationError(f"Frequency {frequency!r} is not supported.")
     periods: list[date | None] = [None] * len(index)
     for code, position in index.items():
-        match = MONTHLY_PERIOD.match(code)
-        if match is None:
-            raise ResponseValidationError(f"Period {code!r} is not a month (YYYY-MM).")
-        periods[position] = date(int(match[1]), int(match[2]), 1)
+        periods[position] = _period_start(code, frequency)
     if len(set(periods)) != len(periods):
         raise ResponseValidationError("Response repeats a period.")
     return [period for period in periods if period is not None]
+
+
+def _period_start(code: str, frequency: str) -> date:
+    """First day of one period code of the given frequency."""
+    if frequency == "M":
+        month = MONTHLY_PERIOD.match(code)
+        if month is None:
+            raise ResponseValidationError(f"Period {code!r} is not a month (YYYY-MM).")
+        return date(int(month[1]), int(month[2]), 1)
+    quarter = QUARTERLY_PERIOD.match(code)
+    if quarter is None:
+        raise ResponseValidationError(f"Period {code!r} is not a quarter (YYYY-Qn).")
+    return date(int(quarter[1]), 3 * int(quarter[2]) - 2, 1)
 
 
 def _sparse(raw: object, name: str, total: int) -> dict[int, object]:
