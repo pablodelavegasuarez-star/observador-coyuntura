@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:example": "vite --config vite.examples.config.ts --mode complete",
+    "dev:example-no-data": "vite --config vite.examples.config.ts --mode no-data",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
