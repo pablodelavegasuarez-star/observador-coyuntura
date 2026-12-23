@@ -39,3 +39,4 @@ Motivos:
 - **Obligación de diseño:** la API no guarda estado propio (*stateless*), y toda la configuración, incluida la cadena de conexión a la base de datos, va en variables de entorno. Esto es lo que hace la migración barata.
 - **Se descarta Render Postgres gratuito** porque caduca a los 30 días.
 - **Escalado previsto:** pasar a C (Render de pago) si se enseña el portfolio y el arranque en frío molesta.
+- **Configuración de compilación del backend en Render** (comprobada por Pablo en el panel de Render el 2026-12-23): Root Directory `backend/` y Build Command `uv sync --locked --no-dev`. `--locked` instala lo que fija `uv.lock` y falla si no está al día con `pyproject.toml`; `--no-dev` deja fuera las herramientas de desarrollo. Esta configuración vive en Render, no en el repositorio.
