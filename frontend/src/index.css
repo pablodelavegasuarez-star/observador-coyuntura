@@ -1,0 +1,144 @@
+:root {
+  color: #1d1d1d;
+  background: #f5f5f3;
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+a {
+  color: #1f5fa8;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid #1f5fa8;
+  border-radius: 4px;
+  color: #fff;
+  background: #1f5fa8;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #1f5fa8;
+  outline-offset: 2px;
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #d9d9d6;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.latest {
+  margin: 0;
+}
+
+.latest strong {
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+
+.changes dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+/* Fixed height: the page does not jump when the chart arrives. */
+.chart {
+  height: 20rem;
+}
+
+.readout {
+  padding: 0.5rem;
+  border: 1px solid #8a857c;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.source dt {
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.source dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin-top: 1rem;
+}
+
+summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-bottom: 1px solid #e6e6e6;
+  font-weight: 400;
+  text-align: left;
+}
+
+thead th {
+  font-weight: 600;
+}
