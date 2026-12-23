@@ -4,6 +4,7 @@
 - **Origen de las decisiones:**
   - Especificación inicial: sesión de tutor A del bloque 2, 2026-11-24. **Decide: Pablo.**
   - Respuestas a las preguntas Q1-Q11 y N1-N4 (§12): sesión de tutor del 2026-11-24. **Decide: Pablo.**
+  - Reglas de cálculo R11 y R12 (§2): bloque 4, 2026-12-23. **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -13,7 +14,7 @@ Leyenda de ajuste: **NSA** sin ajustar · **SA** desestacionalizada · **CA** co
 ## Índice
 
 1. [Indicadores y bloques](#1-indicadores-y-bloques)
-2. [Reglas generales R1-R10](#2-reglas-generales-r1-r10)
+2. [Reglas generales R1-R12](#2-reglas-generales-r1-r12)
 3. [Fichas por indicador](#3-fichas-por-indicador)
 4. [Especificación de la tasa de paro](#4-especificación-de-la-tasa-de-paro)
 5. [IPCA](#5-ipca)
@@ -49,7 +50,7 @@ Quince indicadores en seis bloques. El papel (adelantado, coincidente o retrasad
 
 La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y la financiación que publica el Banco de España (#20).
 
-## 2. Reglas generales R1-R10
+## 2. Reglas generales R1-R12
 
 | Regla | Contenido |
 |---|---|
@@ -63,6 +64,8 @@ La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y 
 | **R8. Variación publicada o calculada** | Si la fuente publica la variación ya calculada, se toma la publicada. Si no, se calcula y se marca como dato calculado (asterisco + metodología). Vale para todas las series; sustituye a la regla que solo valía para el IPCA (Q5). |
 | **R9. Lo que se guarda de cada respuesta** | Se guarda toda la historia que devuelve la fuente. **Valores ausentes:** un `null` en `value`, o un periodo con bandera en `status` pero sin valor (el «:» de Eurostat), se guarda como fila con el valor vacío y su bandera, si la trae; un periodo sin valor y sin bandera no genera fila (por ejemplo, los meses anteriores al inicio de la serie). **Periodos que desaparecen:** si un periodo guardado ya no está en la respuesta, se borra, pero solo si la respuesta de esa serie ha pasado entera la validación estructural; cada periodo borrado se escribe en el registro de la ejecución. Por eso la ingesta **nunca usa filtros de tiempo** (`sinceTimePeriod`, `untilTimePeriod`, `lastTimePeriod` ni similares): una respuesta recortada borraría el resto de la historia. Cómo marca Eurostat el «:» en JSON-stat no está documentado ni aparece en las respuestas de `une_rt_m` del 2026-12-14; la regla cubre las dos formas que permite el formato ([JSON-stat 2.0](https://json-stat.org/full/)). 2026-12-14. **Decide: Pablo.** **Sin límite a los borrados ni a las revisiones masivas:** el observador refleja lo que publica la fuente, no lo corrige. Riesgo aceptado: una respuesta bien formada pero incompleta o con valores erróneos se guardaría con la ejecución en verde. Los valores se corrigen cuando la fuente vuelve a responder bien, pero las fechas de captura o de revisión de los periodos afectados no se recuperan. Queda a la vista en el registro (periodos borrados y revisados). 2026-12-23. **Decide: Pablo.** **INE (API Tempus3):** sin parámetros, `DATOS_SERIE` responde HTTP 404, así que la ingesta pide siempre `date=19000101:&det=2`. **No es un filtro que recorte:** empieza antes de cualquier dato del INE y no tiene fecha final. La forma abierta `date=aaaammdd:` está documentada con un ejemplo ([API del INE](https://www.ine.es/dyngs/DAB/index.htm?cid=1100), `date=20240101:`). Con ETDP1826 devuelve lo mismo que `date=19000101:20991231` y que `nult=600`: 238 meses, de 2007-01 a 2026-10 (2026-12-23). La fecha está fijada en el código y el catálogo no puede cambiarla. Nunca se usa `nult` (los n últimos periodos), que recortaría una serie bastante larga. **Valores ausentes en el INE:** un `Valor` null se guarda como fila con el valor vacío y su bandera, si la trae (por ejemplo, `Provisional`); una fila sin la clave `Valor` rechaza la serie por estructura; un dato con `Secreto` verdadero rechaza la serie entera. El INE no documenta `Secreto` ni cómo marca un dato ausente, y en ETDP1826 no aparece ninguno de los dos casos (2026-12-23). **Decide: Pablo.** **Banco de España (API `listaSeries`):** se pide siempre con `rango=MAX` («toda la serie»), fijo en el código; el catálogo no puede cambiarlo. Es necesario porque sin `rango` la API devuelve solo los últimos 30 meses en una serie mensual ([API del BdE](https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html)), y el resto de la historia se borraría. Además, la ingesta rechaza la respuesta si `fechaInicio` y `fechaFin`, los límites de la serie completa, no son el primer y el último periodo recibidos. Comprobado el 2026-12-23 con `D_G2B1I0ZP` y `rango=30M`: llegan 31 meses, desde 2024-05, y `fechaInicio` sigue siendo 1991-11. Detecta un recorte por el principio o por el final; no detecta un mes que falte en medio, ni un recorte del propio BdE que cambie también esos campos. **Valores ausentes en el BdE:** llegan como `null`, con su fecha, y se guardan como fila vacía. No está documentado y no ocurre en las tres series del cuadro; se vio en `D_G2B1F0ZN` (1987-10). 2026-12-23. **Decide: Pablo.** |
 | **R10. Sin control de valores plausibles** | La ingesta no comprueba rangos ni valores «razonables»: se fía de la fuente. Solo valida la estructura de la respuesta (serie pedida, dimensiones del catálogo, periodos sin ambigüedad ni repetidos, valores numéricos o vacíos). 2026-12-14. **Decide: Pablo.** |
+| **R11. Percentil** | Porcentaje de los **demás** periodos, desde 2000 (R5), con un valor **estrictamente menor** que el actual. El actual no cuenta. El máximo sin empates da 100 y el mínimo, 0. Los periodos sin dato quedan fuera de «los demás». El percentil es «sin dato» si falta el valor actual o si no queda ningún otro periodo con dato. Ejemplo con valores ficticios: actual 12; los demás, 8, 10, 12, 15 y uno sin dato. De los 4 con dato, 2 son menores que 12: percentil 50. 2026-12-23. **Decide: Pablo.** |
+| **R12. Falta el dato de comparación** | Si falta el dato con el que se compara una variación (el del mes o trimestre anterior, o el de un año antes), el resultado es «sin dato». Nunca se usa el periodo más cercano. 2026-12-23. **Decide: Pablo.** |
 
 **Prioridad entre R2 y R8 (N3):** manda R2. Si la fuente publica una variación que R2 excluye, no se usa. El caso que hay hoy es el IPCA: Eurostat publica su tasa mensual (`RCH_M`), y no se usa. Se explica en la página de metodología (§9).
 
