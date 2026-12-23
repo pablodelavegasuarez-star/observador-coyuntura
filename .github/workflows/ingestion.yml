@@ -1,0 +1,72 @@
+name: Ingestion
+
+# Daily download of the catalogue series into Neon (ADR-014), plus manual runs.
+# Both events only run with the workflow file on the default branch (main).
+# https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+on:
+  schedule:
+    # 13:23 Madrid time, after the 11:00 Eurostat update and the INE releases,
+    # and away from the start of the hour, when GitHub delays scheduled runs.
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule
+    - cron: "23 13 * * *"
+      timezone: "Europe/Madrid"
+  workflow_dispatch:
+
+# Least privilege: the workflow token can only read the repository contents.
+permissions:
+  contents: read
+
+# Never two runs at the same time against the database. A new run waits for the
+# one in progress instead of cancelling it (cancel-in-progress: false).
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency
+concurrency:
+  group: ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingestion:
+    name: ingestion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The DATABASE_URL secret lives in the "production" environment, which only
+    # accepts the main branch. Environment secrets are only available to jobs
+    # that reference the environment.
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idenvironment
+    environment: production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # Same actions, pinned to the same full commit SHA, as ci.yml (ADR-004).
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          working-directory: backend
+          enable-cache: false
+
+      - name: Install Python from .python-version
+        run: uv python install
+
+      # Production dependencies only (--no-dev), exactly as uv.lock pins them
+      # (--locked fails if the lock is out of date with pyproject.toml).
+      - name: Install production dependencies from uv.lock
+        run: uv sync --locked --no-dev
+
+      # The secret is only exposed to the two steps that connect to Neon.
+      # Steps run in order and a failing step stops the job, so the ingestion
+      # never runs against a database whose migration failed.
+      - name: Apply database migrations (alembic upgrade head)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --no-sync alembic upgrade head
+
+      - name: Ingest catalogue series
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --no-sync python -m observatorio.ingestion

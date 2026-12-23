@@ -3,7 +3,7 @@
 - **Estado:** aceptada
 - **Fecha:** 2026-12-14
 - **Decide:** Pablo (bloque 3: ingesta programada y almacén de series)
-- **Revisar:** al fijar la hora de ejecución (ver «Pendiente»), si GitHub cambia las condiciones del evento `schedule` o si el repositorio deja de ser público.
+- **Revisar:** al verificar la hora de publicación del Banco de España (ver «Pendiente»), si GitHub cambia las condiciones del evento `schedule` o si el repositorio deja de ser público.
 
 ## Contexto
 
@@ -18,8 +18,12 @@ Datos verificados (consultados el 2026-12-14):
   - «In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days».
   - «Scheduled workflows will only run on the default branch».
   - «By default, scheduled workflows run in UTC».
+  - (Consultado el 2026-12-23) «You can optionally specify a timezone using an IANA timezone string for timezone-aware scheduling». En zonas con horario de verano, las horas que no existen pasan a la siguiente hora válida ([GitHub Docs · Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule), sección `on.schedule`).
+  - (Consultado el 2026-12-23) «If the load is sufficiently high enough, some queued jobs may be dropped».
 - **Evento `workflow_dispatch`** (misma página): «This event will only trigger a workflow run if the workflow file exists on the default branch».
 - **Secretos de GitHub Actions:** se crean a nivel de repositorio, de entorno o de organización ([GitHub Docs · Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)).
+- **Secretos de entorno** (consultado el 2026-12-23): «These secrets are only available to workflow jobs that use the environment». Las ramas que pueden usar un entorno se limitan con la opción «Selected branches and tags» ([GitHub Docs · Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)). Un job usa un entorno con `jobs.<job_id>.environment` ([Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idenvironment)).
+- **Concurrencia** (consultado el 2026-12-23): un grupo de `concurrency` impide que coincidan dos ejecuciones. Solo con `cancel-in-progress: true` se cancela la que está en marcha. Por defecto, solo puede haber una ejecución pendiente en el grupo y una nueva sustituye a la que esperaba ([Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)).
 - **Conexión para migraciones en Neon:** «we recommend using a direct (non-pooled) connection when performing migrations» ([Neon · Schema migration with SQLAlchemy](https://neon.com/docs/guides/sqlalchemy-migrations)).
 - **Cron Jobs de Render:**
   - Facturación por minuto: la página de precios da tarifas por minuto, desde «$0.00016/minute», y precisa «Prorated by the second». La tabla de cron jobs no tiene instancia gratuita ([Render · Pricing](https://render.com/pricing)).
@@ -46,13 +50,20 @@ Datos verificados (consultados el 2026-12-14):
 **Opción A: workflow de GitHub Actions** con el evento `schedule` y ejecución manual con `workflow_dispatch`.
 
 - **Frecuencia:** una vez al día, todas las fuentes en la misma ejecución. La ingesta es idempotente (*idempotent*, idempotente): repetirla no duplica ni cambia lo ya guardado, así que una ejecución de más no tiene coste.
-- **Hora:** pendiente (ver «Pendiente»).
+- **Hora** (decidido el 2026-12-23): cada día a las **13:23, hora de Madrid**, con `timezone: "Europe/Madrid"` en el propio `schedule`, en lugar de expresarla en UTC. Así la hora no cambia con el horario de verano. Motivos:
+  - Eurostat actualiza a las 11:00 y a las 23:00.
+  - El INE publica a las 9:00 los coyunturales y, en general, a las 11:00 los estructurales.
+  - El minuto 23 evita el comienzo de la hora, cuando GitHub retrasa las ejecuciones.
+  - La hora del Banco de España queda pendiente de verificar (ver «Pendiente»).
+- **Workflow:** `.github/workflows/ingestion.yml`. Primero aplica las migraciones (`alembic upgrade head`) y después ejecuta la ingesta. Si la migración falla, la ingesta no se ejecuta. Un grupo de `concurrency` sin cancelación impide que coincidan dos ejecuciones (la nueva espera). Solo instala las dependencias de producción, desde `uv.lock`, y el job tiene un límite de 15 minutos.
 - **Fallos, serie a serie:**
   - si una serie falla en la descarga o en la validación, se rechaza y no se guarda nada de ella;
   - las demás series se guardan;
   - la ejecución termina en rojo, con el error a la vista en el registro del workflow;
   - ninguna serie queda guardada a medias.
 - **Conexión a Neon:** directa, sin *pooling*, tanto para la ingesta como para las migraciones. Un solo secreto de GitHub Actions la contiene; nunca está en el repositorio.
+- **Secreto** (decidido el 2026-12-23): se llama `DATABASE_URL` y vive en el entorno `production` de GitHub, que solo admite la rama `main`. Solo lo reciben los dos pasos que se conectan a la base, no todo el job. Lo crea Pablo.
+- **Alcance de la credencial** (decidido el 2026-12-23): un rol de Neon propio, `observatorio_ingestion`, creado con SQL y sin pertenecer a `neon_superuser`. Puede crear objetos en el esquema `public` y es dueño de sus tablas. Migra e ingiere con la misma credencial. La API tendrá otro rol, de solo lectura, en el bloque 4.
 
 Motivos:
 
@@ -81,19 +92,19 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 - **Retrasos:** la ejecución puede retrasarse con mucha carga, sobre todo al comienzo de cada hora.
 - **Desactivación tras 60 días:** como el repositorio es público, el workflow programado se desactiva tras 60 días sin actividad. Se vigilará con la alerta de ingesta fallida del bloque 9.
 - **Solo en la rama por defecto:** el workflow programado y su ejecución manual solo funcionan con el fichero en `main`. Un cambio en el workflow no se ejecuta de forma programada hasta que entra en `main`.
+- **Ejecuciones descartadas:** con mucha carga, GitHub puede descartar algunas ejecuciones en cola. Se recupera al día siguiente sin pérdida, porque cada ejecución descarga la serie completa (regla R9).
+- **Poder de la credencial:** el rol `observatorio_ingestion` es dueño de las tablas de la ingesta, así que quien tenga la credencial puede borrarlas. Se limita guardándola solo en el entorno `production`, que solo admite `main`, y exponiéndola solo a los pasos que la necesitan.
 
 ## Consecuencias
 
-- **Nuevo workflow** en `.github/workflows/`, con las acciones fijadas por hash y los permisos mínimos, como los demás ([ADR-004](ADR-004-integracion-continua.md)). Se escribirá en otro paso.
-- **El secreto** se crea en los ajustes del repositorio, nunca en el código.
+- **Nuevo workflow** `.github/workflows/ingestion.yml`, con las mismas acciones (fijadas por hash), la misma versión de uv que `ci.yml` y solo el permiso `contents: read` ([ADR-004](ADR-004-integracion-continua.md)).
+- **El secreto** se crea en el entorno `production` de GitHub, nunca en el código.
 - **Los PR de Dependabot no tienen acceso a los secretos de Actions** ([ADR-012](ADR-012-dependabot.md)). No afecta a la ingesta, que solo se ejecuta en `main`.
 - **Las migraciones** del [ADR-013](ADR-013-acceso-a-datos-y-migraciones.md) usan la misma conexión directa.
 
 ## Pendiente
 
-- **Hora de ejecución:** se fijará tras verificar la hora de publicación de cada fuente. Se expresa en UTC y conviene evitar el comienzo de la hora, por los retrasos citados.
+- **Hora de publicación del Banco de España:** por verificar, para confirmar que las 13:23 también le sirven.
 - **Conexión de la API** (directa o con *pooling*): se decide en el bloque 4.
 - **Alerta de ingesta fallida:** bloque 9.
-- **Alcance de la credencial:** qué rol de Neon y con qué permisos usa la cadena del secreto, con el mínimo privilegio que requiera la ingesta.
-- **Nombre del secreto:** se fijará al escribir el workflow.
 - **Series que salen del catálogo:** si se quita una serie del catálogo (`backend/src/observatorio/ingestion/catalogue.toml`), la ingesta deja de descargarla, pero su fila de `series` y sus observaciones siguen en la base. Qué hacer con ellas está pendiente (2026-12-14, conforme Pablo).
