@@ -82,9 +82,22 @@ Motivos:
   - `urlopen` acepta un `timeout` en segundos ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)).
 - **Tiempo de espera:** 30 s por petición.
 - **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa.
-- **Una petición por serie**, sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
+- **Una petición por serie en Eurostat** (dos en el INE, ver más abajo), sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r10)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
 - **Periodos trimestrales** (añadido el 2026-12-23, ampliación a las 20 series de Eurostat): Eurostat los devuelve como `AAAA-Qn` (por ejemplo, `2026-Q3`) y se guardan con el primer día del trimestre (`2026-07-01`). La guía de la [API Statistics](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/api-statistics) no documenta este formato: se comprobó en las respuestas reales de las 16 series nuevas, todas con el formato de su frecuencia. Una serie trimestral con periodos mensuales, o al revés, se rechaza.
 - **Validación:** Eurostat responde HTTP 200 también cuando el filtro no encuentra la serie (comprobado el 2026-12-14 con `unit=XXX`: dimensión de tamaño 0 y sin valores). Por eso la validación estructural de cada respuesta es la que decide si una serie se acepta, no el código HTTP.
+
+### Varias fuentes (añadido el 2026-12-23, segunda fuente: compraventa de viviendas del INE)
+
+- **Lo común y lo propio de cada fuente.** El catálogo, el runner y el guardado son comunes. Cada fuente tiene su lector, una sola función `read_series(entrada, descarga)` que descarga y valida la serie, haga las peticiones que haga, y devuelve una serie validada. El runner solo llama a esa función y no conoce los detalles de ninguna fuente.
+  - `ingestion/sources.py`: tipos comunes, errores, lectura de JSON y descarga (`urllib`, 30 s, sin reintentos). No importa ninguna fuente.
+  - `ingestion/eurostat.py` e `ingestion/ine.py`: un lector por fuente. Solo importan `sources.py` y el catálogo.
+  - `ingestion/readers.py`: elige el lector según el tipo de entrada del catálogo. Es el único módulo que importa los lectores, así que no hay importaciones circulares. Se elige por tipo, y no con un diccionario de funciones, para que mypy compruebe que cada lector recibe su propio tipo de entrada.
+  - El catálogo tiene un tipo de entrada por fuente (`EurostatEntry`, `IneEntry`), cada una con sus claves, y rechaza cualquier otra clave.
+  - Sin sistema de *plugins* (complementos): añadir una fuente es añadir un módulo, un tipo de entrada y una rama en `readers.py`.
+- **INE: dos peticiones por serie**, las dos necesarias. Si falla cualquiera de ellas, la serie falla y no se guarda nada (decidido por Pablo, 2026-12-23):
+  1. `DATOS_SERIE/{código}?date=19000101:&det=2`: los datos;
+  2. `TABLAS_OPERACION/{operación}`: el campo `Ultima_Modificacion` de la tabla de la serie, que es la fecha de última actualización que exige la licencia del INE (§8 de la especificación).
+- **INE: errores.** Un código inexistente responde HTTP 500 con una página HTML, y la descarga lo rechaza. Una función inexistente responde HTTP 200 con un texto plano («La operación indicada no existe»), y una serie sin datos responde HTTP 200 con `"Data": []`. Las dos últimas se rechazan en la validación estructural. Comprobado el 2026-12-23; el INE no documenta sus errores ([API del INE](https://www.ine.es/dyngs/DAB/index.htm?cid=1100)).
 
 ## Riesgos aceptados
 
@@ -95,6 +108,7 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 - **Solo en la rama por defecto:** el workflow programado y su ejecución manual solo funcionan con el fichero en `main`. Un cambio en el workflow no se ejecuta de forma programada hasta que entra en `main`.
 - **Ejecuciones descartadas:** con mucha carga, GitHub puede descartar algunas ejecuciones en cola. Se recupera al día siguiente sin pérdida, porque cada ejecución descarga la serie completa (regla R9).
 - **Poder de la credencial:** el rol `observatorio_ingestion` es dueño de las tablas de la ingesta, así que quien tenga la credencial puede borrarlas. Se limita guardándola solo en el entorno `production`, que solo admite `main`, y exponiéndola solo a los pasos que la necesitan.
+- **Campos del INE sin documentar:** la [referencia de la API](https://www.ine.es/dyngs/DAB/index.htm?cid=1100) no documenta los campos de `det=2`, los valores de `TipoDato`, `Secreto`, la zona horaria de `Fecha` ni el formato de `Ultima_Modificacion`. La ingesta acepta solo lo comprobado en las respuestas reales del 2026-12-23 y rechaza la serie ante cualquier otra cosa. Si el INE cambia algo, la ejecución se pondrá en rojo.
 
 ## Consecuencias
 
