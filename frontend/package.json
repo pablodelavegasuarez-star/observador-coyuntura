@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:example": "vite --config vite.examples.config.ts --mode complete",
+    "dev:example-no-data": "vite --config vite.examples.config.ts --mode no-data",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -15,7 +17,8 @@
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
