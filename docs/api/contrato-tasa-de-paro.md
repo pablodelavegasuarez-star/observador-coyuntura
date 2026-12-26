@@ -1,6 +1,6 @@
 # Contrato de la API · Tasa de paro
 
-- **Estado:** aceptado. El endpoint y la pantalla se construyen después, a partir de este documento.
+- **Estado:** aceptado. El endpoint y la pantalla están construidos a partir de este documento y en producción desde el 2026-12-24.
 - **Fecha:** 2026-12-23
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R4, R5, R7, R8, R11, §4 y §6.
@@ -102,7 +102,7 @@ Están en direcciones distintas, y el navegador bloquea la llamada si la API no 
 | `CORS_ALLOWED_ORIGINS` | API | Orígenes autorizados, separados por comas y sin barra final | `http://localhost:5173` |
 | `VITE_API_BASE_URL` | Frontend, [al compilar](https://vite.dev/guide/env-and-mode) | Dirección de la API, sin barra final | `http://127.0.0.1:8000` |
 
-- La API autoriza solo esos orígenes, solo el método GET y sin credenciales. Nunca `*`. Sin la variable, no autoriza ninguno.
+- La API autoriza solo esos orígenes, solo el método GET y sin credenciales. Nunca `*`. Sin la variable, no autoriza ninguno. Un origen con `*` o con barra final se ignora, con un aviso en el registro.
 - `VITE_API_BASE_URL` queda visible en la web publicada: no puede contener secretos. Sin ella, la pantalla muestra «datos no disponibles» y la compilación no falla.
 
 ## Evolución del contrato
@@ -120,7 +120,7 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | Respuesta completa, con tres banderas |
 | [`unemployment-rate-no-data.fictitious.json`](examples/unemployment-rate-no-data.fictitious.json) | Sin dato en 2014-05 y en el último mes, y sin fecha de actualización |
 
-Los usan las pruebas del backend ([`test_unemployment_rate_contract.py`](../../backend/tests/test_unemployment_rate_contract.py)), que también comprueban que sus cifras cuadran con `analytics`, y los usarán las del frontend.
+Los usan las pruebas del backend ([`test_unemployment_rate_contract.py`](../../backend/tests/test_unemployment_rate_contract.py)), que también comprueban que sus cifras cuadran con `analytics`, y las del frontend.
 
 ## Fuera del contrato
 

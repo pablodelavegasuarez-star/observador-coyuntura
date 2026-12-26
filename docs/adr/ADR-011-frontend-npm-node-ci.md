@@ -153,3 +153,12 @@ No hay evidencia directa en el registro de que Render aplique `frontend/.npmrc` 
 3. Cada cambio del lock se revisa en el PR.
 
 **Revisar** si otra herramienta empieza a generar locks.
+
+## Seguimiento · 2026-12-26: ejemplos ficticios en local
+
+La pantalla se puede ver en local con los dos ejemplos ficticios del [contrato](../api/contrato-tasa-de-paro.md#ejemplos), sin API. Los comandos están en el [README](../../README.md#ejemplos-con-datos-ficticios).
+
+- **Configuración aparte:** viven en `frontend/vite.examples.config.ts`, que `npm run build` no usa. Así los datos ficticios no pueden llegar a la web publicada.
+- **Se niega a compilar:** `vite build` con esa configuración termina con error. Comprobado el 2026-12-26, igual que la ausencia del rótulo de datos ficticios en `dist/`.
+- **Mismas puertas de calidad:** TypeScript y ESLint revisan también ese fichero.
+- **Sin dependencias nuevas:** es un complemento (*plugin*) de Vite escrito en el propio fichero.

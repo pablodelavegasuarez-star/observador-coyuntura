@@ -54,14 +54,14 @@ Se ejecutan desde la carpeta `backend/`. `uv run` usa siempre el entorno y las v
 | Ver en qué migración está la base local | `uv run --env-file .env alembic current` |
 | Comprobar que los modelos y las migraciones coinciden | `uv run --env-file .env alembic check` |
 | Auditoría de vulnerabilidades | `uv run pip-audit` |
-| Arrancar la API en local | `uv run uvicorn observatorio.api.main:app --reload` |
+| Arrancar la API en local (`DATABASE_URL` y `CORS_ALLOWED_ORIGINS`) | `uv run --env-file .env uvicorn observatorio.api.main:app --reload` |
 | Ejecutar la ingesta a mano contra la base local (`DATABASE_URL`) | `uv run --env-file .env python -m observatorio.ingestion` |
 
 La ingesta descarga las series de `src/observatorio/ingestion/catalogue.toml`, escribe en el registro lo que inserta, revisa y borra, y termina con código 1 si falla alguna serie ([ADR-014](docs/adr/ADR-014-ingesta-programada.md)).
 
-Con la API arrancada: <http://127.0.0.1:8000/health> y documentación interactiva en <http://127.0.0.1:8000/docs>.
+Con la API arrancada: <http://127.0.0.1:8000/health> y documentación interactiva en <http://127.0.0.1:8000/docs>. Sin `DATABASE_URL`, la API arranca y `/health` responde bien, pero los datos dan 503.
 
-`.env` (nunca versionado) tiene dos cadenas de conexión: `DATABASE_URL` (base de desarrollo, `observatorio_dev`) y `TEST_DATABASE_URL` (base de pruebas, `observatorio_test`). Las pruebas solo usan `TEST_DATABASE_URL`: fallan si falta y se niegan a ejecutarse si el host no es local o el nombre de la base no termina en `_test` ([ADR-009](docs/adr/ADR-009-base-de-datos.md)).
+`.env` (nunca versionado) tiene, además de `CORS_ALLOWED_ORIGINS` ([README](README.md#api-en-local)), dos cadenas de conexión: `DATABASE_URL` (base de desarrollo, `observatorio_dev`) y `TEST_DATABASE_URL` (base de pruebas, `observatorio_test`). Las pruebas solo usan `TEST_DATABASE_URL`: fallan si falta y se niegan a ejecutarse si el host no es local o el nombre de la base no termina en `_test` ([ADR-009](docs/adr/ADR-009-base-de-datos.md)).
 
 Preparar la base de pruebas (una sola vez, como usuario `postgres`):
 
@@ -95,7 +95,7 @@ Se ejecutan desde la carpeta `frontend/`, con Node 26 (fijado en `frontend/.node
 | Arrancar el frontend en local | `npm run dev` |
 | Servir en local la compilación de `dist/` | `npm run preview` |
 
-Con el frontend arrancado: <http://localhost:5173>.
+Con el frontend arrancado: <http://localhost:5173>. Para que muestre datos hace falta `VITE_API_BASE_URL` en `frontend/.env`; para verlo sin API, los dos ejemplos ficticios ([README](README.md#frontend-en-local)).
 
 GitHub CLI (`gh` 2.103.3, desde la raíz del repositorio): `gh pr create`, `gh pr checks <número>` y `gh run view <id> --log-failed`. Usa un token limitado a este repositorio (pull requests y lectura de Actions) que caduca el 2027-02-16; los `git push` siguen usando las credenciales de Git.
 

@@ -71,4 +71,44 @@ Motivos:
 - **Modelo de datos:** ~~tablas y columnas~~. **Resuelto (2026-12-14):** tablas `series` y `observations`, decididas por Pablo, en `backend/src/observatorio/storage/models.py` y en la primera migración (`backend/migrations/`).
 - **mypy estricto:** ~~se comprobará con el primer modelo~~. **Resuelto (2026-12-14):** `uv run mypy` pasa sin errores con SQLAlchemy 2.1.10, Alembic 1.20.1 y mypy 2.4.1 en modo `strict`, sin el plugin y sin cambiar la configuración del [ADR-010](ADR-010-comprobacion-de-tipos-python.md). La comprobación se ha ampliado a la carpeta `migrations/` (más cobertura, no menos).
 - **Variante de psycopg en producción:** se instala `psycopg[binary]`, que trae compilada la librería cliente `libpq` y funciona igual en Windows y en la CI sin compilador. La guía de instalación de psycopg la marca como «recommended for most users» y presenta la instalación local (`psycopg[c]`) como «the preferred way to install Psycopg for a production site» ([psycopg · Installation](https://www.psycopg.org/psycopg3/docs/basic/install.html)). Como producción instalará con el mismo `uv.lock`, **`psycopg[binary]` llegará también a producción** mientras no se cambie. La variante para producción se decide en el bloque 4.
-- **Conexión de la API:** directa o con *pooling*. Se decide en el bloque 4.
+- **Conexión de la API:** ~~directa o con *pooling*~~. **Resuelto (bloque 4):** directa. Ver el seguimiento.
+
+## Seguimiento · 2026-12-26: conexión de la API
+
+Construida en el [PR #44](https://github.com/pablodelavegasuarez-star/observador-coyuntura/pull/44) (`create_read_only_engine`, en `storage/database.py`) y en producción desde el 2026-12-24.
+
+### Directa, sin *pooling*
+
+La API fija el límite de cada consulta (`statement_timeout`) al abrir la conexión. La conexión con *pooling* de Neon pasa por PgBouncer, que solo admite al abrirla una lista corta de parámetros, y ese no está. Neon da dos salidas: quitar el parámetro o usar la conexión directa ([Neon · Connection errors](https://neon.com/docs/connect/connection-errors#unsupported-startup-parameter), consultado el 2026-12-26). Se usa la directa para conservar el límite.
+
+- **Contra la recomendación general:** Neon aconseja *pooling* por defecto y la directa solo para lo que necesita una sesión continua ([Neon · Connection pooling](https://neon.com/docs/connect/connection-pooling), consultado el 2026-12-26).
+- **Coste aceptado:** el número de conexiones directas es limitado: unas 105 en el tamaño más pequeño de Neon, según la misma página. **Revisar** si la API pasa a tener varias copias.
+- **En producción:** el 2026-12-26 el endpoint responde 200 con datos. No se ha leído la cadena guardada en Render, porque es secreta; que sea la directa se deduce de que la otra rechazaría la conexión.
+
+### Sesiones y tiempos
+
+- **Solo lectura:** cada sesión se abre con `default_transaction_read_only`. Es una segunda barrera, además de los permisos del usuario.
+- **Conexiones dormidas:** Neon suspende la base tras 5 minutos sin uso ([Neon · Connection latency](https://neon.com/docs/connect/connection-latency)). Por eso cada conexión se comprueba antes de usarla y se renueva a los 4 minutos.
+
+| Límite | Valor |
+| --- | --- |
+| Esperar una conexión libre | 10 s |
+| Conectar, por cada dirección IP del servidor | 10 s |
+| Cada consulta | 5 s |
+| Red sin respuesta (solo en Linux) | 5 s |
+
+En el peor caso se suman y superan los 25 s. La pantalla espera hasta 2 minutos.
+
+### Usuario de Neon: `observatorio_api`
+
+La API usa su propio usuario, `observatorio_api`, con `SELECT` solo en `series` y `observations`. Lo creó Pablo; no es el de la ingesta ([ADR-014](ADR-014-ingesta-programada.md)), que es dueño de las tablas.
+
+- **Motivo:** mínimo privilegio. La API está expuesta a Internet; si su credencial se filtrase, solo permitiría leer datos que ya son públicos.
+- **Consecuencia:** si la API necesita leer una tabla nueva, habrá que darle permiso.
+- **Pendiente de verificar:** los permisos efectivos en Neon. No se pueden comprobar desde el repositorio.
+
+### `/health` asíncrono
+
+`/health` es una función asíncrona (`async`). Los endpoints que consultan la base comparten un número limitado de hilos (*threads*); si la base se cuelga, pueden ocuparlos todos. Un endpoint asíncrono no necesita ninguno ([FastAPI · Concurrency and async / await](https://fastapi.tiangolo.com/async/#path-operation-functions)), así que sigue respondiendo.
+
+Por eso `/health` solo dice que la API está en marcha: **no comprueba la base de datos**.

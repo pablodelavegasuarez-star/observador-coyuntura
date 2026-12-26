@@ -63,7 +63,7 @@ Datos verificados (consultados el 2026-12-14):
   - ninguna serie queda guardada a medias.
 - **Conexión a Neon:** directa, sin *pooling*, tanto para la ingesta como para las migraciones. Un solo secreto de GitHub Actions la contiene; nunca está en el repositorio.
 - **Secreto** (decidido el 2026-12-23): se llama `DATABASE_URL` y vive en el entorno `production` de GitHub, que solo admite la rama `main`. Solo lo reciben los dos pasos que se conectan a la base, no todo el job. Lo crea Pablo.
-- **Alcance de la credencial** (decidido el 2026-12-23): un rol de Neon propio, `observatorio_ingestion`, creado con SQL y sin pertenecer a `neon_superuser`. Puede crear objetos en el esquema `public` y es dueño de sus tablas. Migra e ingiere con la misma credencial. La API tendrá otro rol, de solo lectura, en el bloque 4.
+- **Alcance de la credencial** (decidido el 2026-12-23): un rol de Neon propio, `observatorio_ingestion`, creado con SQL y sin pertenecer a `neon_superuser`. Puede crear objetos en el esquema `public` y es dueño de sus tablas. Migra e ingiere con la misma credencial. La API usa otro rol, de solo lectura ([ADR-013](ADR-013-acceso-a-datos-y-migraciones.md#usuario-de-neon-observatorio_api)).
 
 Motivos:
 
@@ -135,7 +135,7 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 
 ## Pendiente
 
-- **Conexión de la API** (directa o con *pooling*): se decide en el bloque 4.
+- **Conexión de la API:** ~~directa o con *pooling*~~. **Resuelto (bloque 4):** directa, con su propio rol de lectura ([ADR-013](ADR-013-acceso-a-datos-y-migraciones.md#seguimiento--2026-12-26-conexión-de-la-api)).
 - **Alerta de ingesta fallida:** bloque 9.
 - **Series que salen del catálogo:** si se quita una serie del catálogo (`backend/src/observatorio/ingestion/catalogue.toml`), la ingesta deja de descargarla, pero su fila de `series` y sus observaciones siguen en la base. Qué hacer con ellas está pendiente (2026-12-14, conforme Pablo).
 
@@ -160,3 +160,15 @@ Límites conocidos:
 - **Caída total de Eurostat:** sus series van primero y agotan los 3 minutos, así que el INE y el Banco de España se quedan sin reintentos en esa ejecución. Conservan su primer intento.
 - **Código inexistente en el INE:** responde HTTP 500, así que también se reintenta. Cuesta al menos 25 segundos y la serie falla igual.
 - **Los 30 s limitan cada espera de red, no la descarga completa** ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)). Una respuesta muy lenta puede superarlos, y con ellos el máximo de 3 minutos. El tope final son los 20 minutos del job.
+
+## Seguimiento · 2026-12-26: retraso de las ejecuciones programadas
+
+Las dos primeras ejecuciones programadas no salieron a las 13:23, sino más de seis horas después (hora de Madrid, según el registro de GitHub Actions):
+
+| Día | Inicio | Resultado |
+| --- | --- | --- |
+| 2026-12-24 | 19:57 | 23 series guardadas y 1 fallida, por el HTTP 500 de Eurostat del apartado anterior |
+| 2026-12-25 | 19:50 | 24 series guardadas |
+
+- **Causa: pendiente de verificar.** GitHub avisa de que las ejecuciones programadas pueden retrasarse con mucha carga (ver «Riesgos aceptados»), pero no se ha comprobado que sea este el motivo.
+- **Sin efecto en los datos:** ninguna de las dos encontró datos nuevos ni revisados, y cada ejecución descarga la serie completa (regla R9). El fallo del día 24 no se debe al retraso, y esa serie se descargó bien el 25.
