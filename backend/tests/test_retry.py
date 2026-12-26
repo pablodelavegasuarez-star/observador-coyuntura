@@ -181,6 +181,7 @@ def _http_error(code: int) -> urllib.error.HTTPError:
         urllib.error.URLError("name not resolved"),
         ConnectionResetError("reset"),
         http.client.IncompleteRead(b"cut", 100),
+        http.client.BadStatusLine("not HTTP"),
     ],
     ids=repr,
 )

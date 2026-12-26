@@ -146,7 +146,7 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 **Motivo:** el 2026-12-24, Eurostat respondió HTTP 500 en 1 de las 24 series y la ejecución acabó en rojo. La serie siguiente, un segundo después, se descargó bien. Un fallo pasajero de una fuente no debe poner en rojo la ingesta.
 
 - **Intentos:** hasta 3 por descarga, con pausas de 5 y 20 segundos.
-- **Se reintenta** con HTTP 5xx, HTTP 429, tiempo agotado o error de red, incluida una respuesta cortada a medias (`IncompleteRead`). Antes, esa respuesta cortada no se capturaba y habría detenido toda la ingesta.
+- **Se reintenta** con HTTP 5xx, HTTP 429, tiempo agotado o error de red, incluidas una respuesta cortada a medias (`IncompleteRead`) y una que no es HTTP válido (`BadStatusLine`). Antes, estas dos respuestas no se capturaban y habrían detenido toda la ingesta.
 - **No se reintenta** con otro HTTP 4xx ni con una respuesta que no pasa la validación.
 - **Gzip dañado:** tampoco se reintenta, porque la respuesta llegó, pero no es válida.
 - **`Retry-After`:** se ignora. Es la cabecera con la que un servidor puede indicar cuánto esperar. Se usan siempre las pausas fijas. No se ha comprobado si las fuentes la envían.

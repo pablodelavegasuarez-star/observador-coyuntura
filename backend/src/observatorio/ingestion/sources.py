@@ -62,8 +62,9 @@ class SourceSeries:
 def download(url: str) -> bytes:
     """GET the URL once, with an explicit timeout; raise DownloadError on any failure.
 
-    HTTP 5xx, HTTP 429, a timeout, a network error or a response cut halfway raise
-    TransientDownloadError. Any other HTTP error and a damaged gzip body do not.
+    HTTP 5xx, HTTP 429, a timeout, a network error, a response cut halfway or one
+    that is not valid HTTP raise TransientDownloadError. Any other HTTP error and a
+    damaged gzip body do not.
     """
     host = urlsplit(url).hostname
     request = urllib.request.Request(url, headers={"Accept": "application/json"})
@@ -74,13 +75,13 @@ def download(url: str) -> bytes:
     except urllib.error.HTTPError as error:
         try:
             detail_body = _decompress(error.read(), error.headers)
-        except (DownloadError, http.client.IncompleteRead, OSError):
+        except (DownloadError, http.client.HTTPException, OSError):
             detail_body = b"(unreadable body)"
         detail = detail_body.decode("utf-8", errors="replace")[:500]
         transient = error.code >= 500 or error.code == 429
         error_type = TransientDownloadError if transient else DownloadError
         raise error_type(f"HTTP {error.code} from {host}: {detail}") from error
-    except (http.client.IncompleteRead, OSError) as error:
+    except (http.client.HTTPException, OSError) as error:
         # URLError and TimeoutError are kinds of OSError.
         raise TransientDownloadError(f"Download failed: {error}") from error
 
