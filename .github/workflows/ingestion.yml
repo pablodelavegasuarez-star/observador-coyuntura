@@ -27,7 +27,9 @@ jobs:
   ingestion:
     name: ingestion
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # One 30 s timeout per request (25) plus 3 minutes of retries, with some margin
+    # for the preparation (ADR-014).
+    timeout-minutes: 20
     # The DATABASE_URL secret lives in the "production" environment, which only
     # accepts the main branch. Environment secrets are only available to jobs
     # that reference the environment.
