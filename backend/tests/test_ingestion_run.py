@@ -5,10 +5,14 @@ fixture each; the quarterly run uses the GDP level series, and the last runs
 mix Eurostat, the INE (home sales, ETDP1826) and the Banco de España (bond).
 """
 
+import http.client
+import io
 import logging
+import urllib.request
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
+from email.message import Message
 from typing import Any
 
 import bde_fixtures
@@ -29,8 +33,9 @@ from observatorio.ingestion import bde, ine
 from observatorio.ingestion.__main__ import exit_code
 from observatorio.ingestion.catalogue import CatalogueEntry
 from observatorio.ingestion.eurostat import build_url
+from observatorio.ingestion.retry import with_retries
 from observatorio.ingestion.runner import run_ingestion
-from observatorio.ingestion.sources import DownloadError
+from observatorio.ingestion.sources import DownloadError, download
 from observatorio.storage.models import Observation, Series
 
 CATALOGUE = [entry for entry in eurostat_catalogue() if entry.dataset == "une_rt_m"]
@@ -120,6 +125,39 @@ def test_failed_series_stores_nothing_and_others_go_on(
     assert (_rows(clean_engine, MEN), _rows(clean_engine, WOMEN)) == (0, 0)
     assert "timed out" in caplog.text
     assert "2025M01" in caplog.text
+
+
+def test_response_cut_in_every_attempt_only_fails_its_series(
+    clean_engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The real download() with retries: only the network and the waits are fake.
+    answers = _fixtures()
+    requested: list[str] = []
+    pauses: list[float] = []
+
+    class Answer(io.BytesIO):
+        headers = Message()
+
+    class CutAnswer(Answer):
+        def read(self, size: int | None = -1, /) -> bytes:
+            raise http.client.IncompleteRead(b"{", 1000)
+
+    def urlopen(request: urllib.request.Request, timeout: float) -> Answer:
+        requested.append(request.full_url)
+        if request.full_url == build_url(MEN):
+            return CutAnswer()
+        return Answer(answers(request.full_url))
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    fetch = with_retries(download, sleep=pauses.append, clock=lambda: 0.0)
+    outcomes = run_ingestion(clean_engine, CATALOGUE, fetch, _clock(FIRST_RUN))
+
+    assert exit_code(outcomes) == 1
+    assert [o.error is None for o in outcomes] == [True, False, True, True]
+    assert [_rows(clean_engine, entry) for entry in CATALOGUE] == [22, 0, 22, 22]
+    assert requested.count(build_url(MEN)) == 3
+    assert len(requested) == 6
+    assert pauses == [5, 20]
 
 
 def test_disappeared_period_is_deleted_and_logged(

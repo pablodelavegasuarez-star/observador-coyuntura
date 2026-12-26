@@ -6,6 +6,7 @@ readers.py.
 """
 
 import gzip
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -17,8 +18,8 @@ from decimal import Decimal
 from email.message import Message
 from urllib.parse import urlsplit
 
-# Explicit timeout per request (ADR-014). No retries: the daily run repeats on
-# its own, and a failure turns the run red.
+# Explicit timeout per request (ADR-014). It limits each wait for the network, not
+# the whole download. download() makes a single attempt; the retries are in retry.py.
 TIMEOUT_SECONDS = 30
 
 # A download function: URL in, response body out. Production uses
@@ -28,6 +29,10 @@ Fetch = Callable[[str], bytes]
 
 class DownloadError(Exception):
     """The series could not be downloaded."""
+
+
+class TransientDownloadError(DownloadError):
+    """The download failed for a reason that may pass, so it can be retried."""
 
 
 class ResponseValidationError(Exception):
@@ -55,7 +60,12 @@ class SourceSeries:
 
 
 def download(url: str) -> bytes:
-    """GET the URL with an explicit timeout; raise DownloadError on any failure."""
+    """GET the URL once, with an explicit timeout; raise DownloadError on any failure.
+
+    HTTP 5xx, HTTP 429, a timeout, a network error, a response cut halfway or one
+    that is not valid HTTP raise TransientDownloadError. Any other HTTP error and a
+    damaged gzip body do not.
+    """
     host = urlsplit(url).hostname
     request = urllib.request.Request(url, headers={"Accept": "application/json"})
     try:
@@ -65,12 +75,15 @@ def download(url: str) -> bytes:
     except urllib.error.HTTPError as error:
         try:
             detail_body = _decompress(error.read(), error.headers)
-        except DownloadError:
-            detail_body = b"(unreadable gzip body)"
+        except (DownloadError, http.client.HTTPException, OSError):
+            detail_body = b"(unreadable body)"
         detail = detail_body.decode("utf-8", errors="replace")[:500]
-        raise DownloadError(f"HTTP {error.code} from {host}: {detail}") from error
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise DownloadError(f"Download failed: {error}") from error
+        transient = error.code >= 500 or error.code == 429
+        error_type = TransientDownloadError if transient else DownloadError
+        raise error_type(f"HTTP {error.code} from {host}: {detail}") from error
+    except (http.client.HTTPException, OSError) as error:
+        # URLError and TimeoutError are kinds of OSError.
+        raise TransientDownloadError(f"Download failed: {error}") from error
 
 
 def _decompress(body: bytes, headers: Message) -> bytes:
