@@ -10,7 +10,11 @@ from typing import Self
 import pytest
 from bde_fixtures import UNKNOWN, read_fixture
 
-from observatorio.ingestion.sources import DownloadError, download
+from observatorio.ingestion.sources import (
+    DownloadError,
+    TransientDownloadError,
+    download,
+)
 
 URL = "https://app.bde.es/bierest/resources/srdatosapp/listaSeries"
 BODY = b'[{"serie": "D_G2B1I0ZP"}]'
@@ -75,8 +79,10 @@ def test_damaged_gzip_fails_the_download(
     monkeypatch: pytest.MonkeyPatch, body: bytes
 ) -> None:
     _answer(monkeypatch, body, "gzip")
-    with pytest.raises(DownloadError, match="gzip"):
+    with pytest.raises(DownloadError, match="gzip") as caught:
         download(URL)
+    # Not retried (ADR-014): the answer arrived, but it is not valid.
+    assert not isinstance(caught.value, TransientDownloadError)
 
 
 @pytest.mark.parametrize("damaged", [False, True])
