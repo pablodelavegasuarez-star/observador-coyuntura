@@ -86,7 +86,7 @@ Para la librería de interfaz: ecosistema y soporte de la IA.
     - **Pendiente de verificar:** si esa suspensión por ancho de banda afecta también al sitio estático. Las páginas hablan de los servicios del espacio de trabajo y de los servicios gratuitos, sin nombrar los sitios estáticos.
   - **Pendiente de verificar:** qué hace Render si el cobro del exceso falla. No se ha encontrado en las páginas leídas.
 - **3. Límite de gasto:** Pablo limitará el gasto con una tarjeta de saldo limitado.
-- **4. Peso de Recharts: pendiente de medir** con la primera compilación del frontend.
+- **4. Peso de Recharts:** ~~pendiente de medir con la primera compilación del frontend~~. **Resuelto (2026-12-26):** ver [Seguimiento](#seguimiento--2026-12-26-recharts-y-primera-pantalla).
 - **Copias de prueba por PR:** Render las crea también para los sitios estáticos, cada una con su propia URL `onrender.com`, y son gratis si el sitio es gratuito: «If your base service is a free static site, its PR previews are also free». Vienen desactivadas por defecto («By default, Render does *not* create PR previews») y hay que activarlas al crear el sitio ([Render · Service previews](https://render.com/docs/service-previews)).
 
 ## Seguimiento · 2026-11-24: creación del sitio en Render
@@ -103,7 +103,7 @@ Hechos comprobados por Pablo el 2026-11-24 en el panel y en el registro de Rende
 | Root Directory | `frontend/` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
-| Variables de entorno | `SKIP_INSTALL_DEPS=true` (ver más abajo) |
+| Variables de entorno | `SKIP_INSTALL_DEPS=true` (ver más abajo) y, desde la primera pantalla, `VITE_API_BASE_URL` ([README](../../README.md#variables-de-entorno-en-render)) |
 
 ### Condición 1 (despliegue solo tras pasar la CI): resuelta
 
@@ -133,6 +133,36 @@ La compilación es idéntica en local y en Render: el mismo fichero `index-gz4dr
 - **Pendiente:** la documentación de Render no dice si crea copias para PR que vienen de un fork, y cualquiera que abra un PR puede escribir el disparador en el título.
   - **Riesgo bajo hoy:** el sitio no tiene secretos en sus variables de entorno.
   - **Revisar** cuando el frontend tenga variables sensibles.
+
+## Seguimiento · 2026-12-26: Recharts y primera pantalla
+
+Recharts 3.11.3 está instalada desde el [PR #45](https://github.com/pablodelavegasuarez-star/observador-coyuntura/pull/45), con la primera pantalla. Es la única dependencia directa que añadió ese PR.
+
+### Peso medido
+
+Compilación de `main` (`npm run build`) del 2026-12-26. Coincide con lo medido en el PR #45.
+
+| Fichero | Tamaño | Comprimido (gzip) |
+| --- | --- | --- |
+| JavaScript antes de la pantalla (medido en el PR #45) | 219,14 kB | 68,53 kB |
+| `index-*.js`: tarjeta y resto de la web | 230,12 kB | 72,51 kB |
+| `UnemploymentChart-*.js`: gráfico y Recharts | 411,94 kB | 117,12 kB |
+| **Total de JavaScript** | **642,06 kB** | **189,63 kB** |
+
+El segundo fichero contiene también el código propio del gráfico: no es el peso exacto de Recharts, sino el de todo lo que se carga aparte.
+
+### Carga aparte del gráfico
+
+El gráfico se descarga en un fichero propio (*lazy loading*, carga diferida, con `React.lazy`), porque pesa más que el resto de la web junto. La tarjeta con el último dato no lo espera. Si ese fichero no se descarga o falla al dibujar, solo su hueco dice «Gráfico no disponible»; lo demás sigue funcionando.
+
+### Reproducibilidad con `VITE_API_BASE_URL`
+
+La dirección de la API queda escrita en el JavaScript al compilar ([Vite · Env Variables and Modes](https://vite.dev/guide/env-and-mode)), así que la compilación local solo es idéntica a la de Render si usa el mismo valor. Comprobado el 2026-12-26: con la dirección pública de la API, salen en local los mismos nombres de fichero que en la web publicada (`index-Jx4KFxpZ.js` y `UnemploymentChart-Du-0365J.js`).
+
+### Pendiente de verificar
+
+- La pantalla mientras la API de Render despierta.
+- La pantalla con un lector de pantalla.
 
 ## Anexo A · Alojamiento del sitio estático
 

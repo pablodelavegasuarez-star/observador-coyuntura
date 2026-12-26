@@ -9,7 +9,13 @@ Observador de la coyuntura económica en España para seguir una posible recesi�
 
 ## Estado
 
-En construcción. Es un proyecto de aprendizaje y todavía no tiene funcionalidades disponibles.
+En construcción. Es un proyecto de aprendizaje. La web publicada muestra un primer indicador, la **tasa de paro**, desde el 2026-12-24:
+
+- el último dato, su variación frente al mes anterior y al mismo mes del año anterior, y su posición frente a los demás meses desde 2000;
+- un gráfico desde 2000 con las crisis de 2008, 2011-2013 y 2020 señaladas;
+- los avisos sobre los datos, una tabla con todos los meses y la fuente (Eurostat).
+
+Qué significa cada dato está en el [contrato de la API](docs/api/contrato-tasa-de-paro.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
 
 ## API publicada
 
@@ -26,9 +32,56 @@ La URL conserva el nombre anterior del proyecto (ver [ADR-005](docs/adr/ADR-005-
 
 El frontend está publicado como sitio estático en Render (ver [ADR-008](docs/adr/ADR-008-frontend.md)): <https://observador-coyuntura.onrender.com>
 
+## Variables de entorno en Render
+
+Los valores se guardan en el panel de Render, nunca en el repositorio.
+
+| Servicio | Variable | Para qué sirve |
+| --- | --- | --- |
+| API | `DATABASE_URL` | Cadena de conexión a Neon con el usuario de solo lectura ([ADR-013](docs/adr/ADR-013-acceso-a-datos-y-migraciones.md#seguimiento--2026-12-26-conexión-de-la-api)). **Es secreta.** Sin ella, la API arranca, pero responde 503 al pedir datos |
+| API | `CORS_ALLOWED_ORIGINS` | Direcciones web que pueden llamar a la API desde el navegador |
+| Web | `VITE_API_BASE_URL` | Dirección de la API. Queda escrita en la web al compilarla: es pública, y cambiarla exige volver a compilar |
+
+El formato de las dos últimas está en el [contrato](docs/api/contrato-tasa-de-paro.md#conexión-entre-la-pantalla-y-la-api). La web tiene además `SKIP_INSTALL_DEPS` ([ADR-008](docs/adr/ADR-008-frontend.md#una-sola-instalación-de-dependencias)).
+
+## API en local
+
+Necesita [uv](https://docs.astral.sh/uv/) y PostgreSQL 18 ([ADR-009](docs/adr/ADR-009-base-de-datos.md)), con una base `observatorio_dev` cuyo dueño sea el rol `observatorio`.
+
+1. Crea el fichero `backend/.env`, que Git ignora, con tu contraseña en lugar de `CONTRASEÑA`:
+
+   ```ini
+   DATABASE_URL=postgresql+psycopg://observatorio:CONTRASEÑA@localhost:5432/observatorio_dev
+   CORS_ALLOWED_ORIGINS=http://localhost:5173
+   ```
+
+2. Desde la carpeta `backend/`, instala las dependencias, crea las tablas y descarga los datos de las fuentes oficiales:
+
+   ```
+   uv sync
+   uv run --env-file .env alembic upgrade head
+   uv run --env-file .env python -m observatorio.ingestion
+   ```
+
+3. Arranca la API:
+
+   ```
+   uv run --env-file .env uvicorn observatorio.api.main:app --reload
+   ```
+
+Queda en <http://127.0.0.1:8000/health>, con la documentación interactiva en <http://127.0.0.1:8000/docs>.
+
 ## Frontend en local
 
-El frontend es un sitio estático en TypeScript con React y Vite ([ADR-008](docs/adr/ADR-008-frontend.md)). Necesita Node 26 y npm 11.10 o posterior ([ADR-011](docs/adr/ADR-011-frontend-npm-node-ci.md)). Desde la carpeta `frontend/`:
+El frontend es un sitio estático en TypeScript con React y Vite ([ADR-008](docs/adr/ADR-008-frontend.md)). Necesita Node 26 y npm 11.10 o posterior ([ADR-011](docs/adr/ADR-011-frontend-npm-node-ci.md)).
+
+Para ver los datos de la API local, arráncala antes (apartado anterior) y crea el fichero `frontend/.env`, que Git ignora, con esta línea:
+
+```ini
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Sin esa variable, la pantalla muestra «Datos no disponibles». Los comandos se ejecutan desde la carpeta `frontend/`:
 
 | Para qué | Comando |
 | --- | --- |
@@ -38,6 +91,17 @@ El frontend es un sitio estático en TypeScript con React y Vite ([ADR-008](docs
 | Pruebas | `npm test` |
 | Compilar el sitio (en `dist/`) | `npm run build` |
 | Auditoría de vulnerabilidades | `npm audit --audit-level=low` |
+
+### Ejemplos con datos ficticios
+
+Enseñan la pantalla sin API ni base de datos. Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
+
+| Ejemplo | Comando | Dirección |
+| --- | --- | --- |
+| Respuesta completa, con avisos | `npm run dev:example` | <http://localhost:5174> |
+| Último mes sin dato | `npm run dev:example-no-data` | <http://localhost:5175> |
+
+Se pueden abrir los dos a la vez. Cada uno usa siempre su puerto: si está ocupado, el comando falla.
 
 ## Aviso
 
