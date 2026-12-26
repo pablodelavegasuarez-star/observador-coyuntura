@@ -55,7 +55,7 @@ Datos verificados (consultados el 2026-12-14):
   - El INE publica a las 9:00 los coyunturales y, en general, a las 11:00 los estructurales.
   - El minuto 23 evita el comienzo de la hora, cuando GitHub retrasa las ejecuciones.
   - El Banco de España actualiza toda su sección de Estadísticas cada día «alrededor de las 10:15» ([calendario de difusión](https://www.bde.es/webbe/es/estadisticas/calendario/calendario-difusion-estadisticas.html), consultado el 2026-12-23). La página no indica la zona horaria; las 13:23 de Madrid son posteriores tanto si es la de Madrid como si es UTC.
-- **Workflow:** `.github/workflows/ingestion.yml`. Primero aplica las migraciones (`alembic upgrade head`) y después ejecuta la ingesta. Si la migración falla, la ingesta no se ejecuta. Un grupo de `concurrency` sin cancelación impide que coincidan dos ejecuciones (la nueva espera). Solo instala las dependencias de producción, desde `uv.lock`, y el job tiene un límite de 15 minutos.
+- **Workflow:** `.github/workflows/ingestion.yml`. Primero aplica las migraciones (`alembic upgrade head`) y después ejecuta la ingesta. Si la migración falla, la ingesta no se ejecuta. Un grupo de `concurrency` sin cancelación impide que coincidan dos ejecuciones (la nueva espera). Solo instala las dependencias de producción, desde `uv.lock`, y el job tiene un límite de 15 minutos (20 desde el 2026-12-26, ver [Seguimiento](#seguimiento--2026-12-26-reintentos-en-la-descarga)).
 - **Fallos, serie a serie:**
   - si una serie falla en la descarga o en la validación, se rechaza y no se guarda nada de ella;
   - las demás series se guardan;
@@ -81,7 +81,7 @@ Motivos:
   - Criterios: no añadir dependencias de producción, tiempo de espera explícito, tipos comprobables con mypy estricto ([ADR-010](ADR-010-comprobacion-de-tipos-python.md)) y bajo volumen (una petición GET por serie).
   - `urlopen` acepta un `timeout` en segundos ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)).
 - **Tiempo de espera:** 30 s por petición.
-- **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa.
+- **Sin reintentos:** la ejecución diaria se repite sola y el rojo avisa. *Sustituido el 2026-12-26: ver [Seguimiento](#seguimiento--2026-12-26-reintentos-en-la-descarga).*
 - **Una petición por serie en Eurostat y en el Banco de España** (dos en el INE, ver más abajo), sin filtros de tiempo (regla R9 de la [especificación](../datos/especificacion-cuadro.md#2-reglas-generales-r1-r12)). Las peticiones son secuenciales, sin paralelismo, siguiendo la guía de uso razonable que Eurostat da para sus API SDMX ([Eurostat · Asynchronous API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api)). Para la API Statistics no publica límites.
 - **Periodos trimestrales** (añadido el 2026-12-23, ampliación a las 20 series de Eurostat): Eurostat los devuelve como `AAAA-Qn` (por ejemplo, `2026-Q3`) y se guardan con el primer día del trimestre (`2026-07-01`). La guía de la [API Statistics](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/api-statistics) no documenta este formato: se comprobó en las respuestas reales de las 16 series nuevas, todas con el formato de su frecuencia. Una serie trimestral con periodos mensuales, o al revés, se rechaza.
 - **Compresión** (añadido el 2026-12-23, tercera fuente): el Banco de España responde siempre en gzip, aunque la petición no lo pida o pida lo contrario (`Accept-Encoding: identity`), y `urllib` no descomprime. La descarga común descomprime, con la biblioteca estándar, solo cuando la respuesta declara `Content-Encoding: gzip`, también en las respuestas de error. Un gzip dañado es un fallo de descarga.
@@ -90,7 +90,7 @@ Motivos:
 ### Varias fuentes (añadido el 2026-12-23, segunda fuente: compraventa de viviendas del INE)
 
 - **Lo común y lo propio de cada fuente.** El catálogo, el runner y el guardado son comunes. Cada fuente tiene su lector, una sola función `read_series(entrada, descarga)` que descarga y valida la serie, haga las peticiones que haga, y devuelve una serie validada. El runner solo llama a esa función y no conoce los detalles de ninguna fuente.
-  - `ingestion/sources.py`: tipos comunes, errores, lectura de JSON y descarga (`urllib`, 30 s, sin reintentos). No importa ninguna fuente.
+  - `ingestion/sources.py`: tipos comunes, errores, lectura de JSON y descarga (`urllib`, 30 s, un solo intento; los reintentos, desde el 2026-12-26, están en `ingestion/retry.py`). No importa ninguna fuente.
   - `ingestion/eurostat.py`, `ingestion/ine.py` e `ingestion/bde.py`: un lector por fuente. Solo importan `sources.py` y el catálogo.
   - `ingestion/readers.py`: elige el lector según el tipo de entrada del catálogo. Es el único módulo que importa los lectores, así que no hay importaciones circulares. Se elige por tipo, y no con un diccionario de funciones, para que mypy compruebe que cada lector recibe su propio tipo de entrada.
   - El catálogo tiene un tipo de entrada por fuente (`EurostatEntry`, `IneEntry`, `BdeEntry`), cada una con sus claves, y rechaza cualquier otra clave.
@@ -138,3 +138,25 @@ Según la página [Events that trigger workflows](https://docs.github.com/en/act
 - **Conexión de la API** (directa o con *pooling*): se decide en el bloque 4.
 - **Alerta de ingesta fallida:** bloque 9.
 - **Series que salen del catálogo:** si se quita una serie del catálogo (`backend/src/observatorio/ingestion/catalogue.toml`), la ingesta deja de descargarla, pero su fila de `series` y sus observaciones siguen en la base. Qué hacer con ellas está pendiente (2026-12-14, conforme Pablo).
+
+## Seguimiento · 2026-12-26: reintentos en la descarga
+
+**Decide: Pablo.** Sustituye a «Sin reintentos» y al límite de 15 minutos del job.
+
+**Motivo:** el 2026-12-24, Eurostat respondió HTTP 500 en 1 de las 24 series y la ejecución acabó en rojo. La serie siguiente, un segundo después, se descargó bien. Un fallo pasajero de una fuente no debe poner en rojo la ingesta.
+
+- **Intentos:** hasta 3 por descarga, con pausas de 5 y 20 segundos.
+- **Se reintenta** con HTTP 5xx, HTTP 429, tiempo agotado o error de red, incluida una respuesta cortada a medias (`IncompleteRead`). Antes, esa respuesta cortada no se capturaba y habría detenido toda la ingesta.
+- **No se reintenta** con otro HTTP 4xx ni con una respuesta que no pasa la validación.
+- **Gzip dañado:** tampoco se reintenta, porque la respuesta llegó, pero no es válida.
+- **`Retry-After`:** se ignora. Es la cabecera con la que un servidor puede indicar cuánto esperar. Se usan siempre las pausas fijas. No se ha comprobado si las fuentes la envían.
+- **Máximo por ejecución:** 3 minutos de pausas y reintentos, compartidos por todas las series. Los primeros intentos no cuentan. Solo se reintenta si aún caben la pausa y los 30 s de espera de la petición.
+- **Límite del job:** `timeout-minutes` pasa de 15 a 20. Son 25 peticiones de hasta 30 s (12,5 minutos), 3 minutos de reintentos y la preparación.
+- **Registro:** cada reintento deja un aviso (`WARNING`) con la URL y el motivo, y también queda un aviso si no se reintenta por haber llegado al máximo. Agotados los intentos, la serie falla como hasta ahora: no se guarda nada de ella, las demás siguen y la ejecución termina en rojo.
+- **Código:** `ingestion/retry.py` envuelve la descarga de `ingestion/sources.py`. Los lectores y el runner no cambian. Sin dependencias nuevas.
+
+Límites conocidos:
+
+- **Caída total de Eurostat:** sus series van primero y agotan los 3 minutos, así que el INE y el Banco de España se quedan sin reintentos en esa ejecución. Conservan su primer intento.
+- **Código inexistente en el INE:** responde HTTP 500, así que también se reintenta. Cuesta al menos 25 segundos y la serie falla igual.
+- **Los 30 s limitan cada espera de red, no la descarga completa** ([Python · urllib.request](https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen)). Una respuesta muy lenta puede superarlos, y con ellos el máximo de 3 minutos. El tope final son los 20 minutos del job.
