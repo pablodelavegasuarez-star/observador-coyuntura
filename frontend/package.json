@@ -18,6 +18,8 @@
     "api-types:check": "node scripts/generateApiTypes.ts --check"
   },
   "dependencies": {
+    "@fontsource-variable/libre-franklin": "^5.3.1",
+    "@fontsource-variable/stix-two-text": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3"

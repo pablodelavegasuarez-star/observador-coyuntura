@@ -1,0 +1,47 @@
+/* Design tokens: every colour, font, size and space is defined here once and
+   used by its name. Values: docs/diseno/especificacion-pantallas.md, section 8. */
+:root {
+  --color-text: #1c1a1e;
+  --color-text-secondary: #5c4b47;
+  --color-accent: #1d3a66;
+  --color-today: #c2390e;
+  --color-page: #ffffff;
+  --color-line: #e6dad3;
+  --color-line-on-header: rgba(140, 62, 32, 0.28);
+  --color-crisis-on-header: rgba(178, 58, 22, 0.17);
+
+  --header-start: #fff1e6;
+  --header-middle: #fcddca;
+  --header-end: #f5b795;
+  --header-background: linear-gradient(
+    105deg,
+    var(--header-start) 0%,
+    var(--header-middle) 42%,
+    var(--header-end) 100%
+  );
+
+  --font-title:
+    "STIX Two Text Variable", "STIX Two Text Fallback", Georgia, serif;
+  --font-body:
+    "Libre Franklin Variable", "Libre Franklin Fallback", system-ui, sans-serif;
+
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-subtitle: 1.25rem;
+  --size-title: 1.75rem;
+  --size-figure: 4rem;
+
+  --space-xs: 0.25rem;
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+
+  --width-content: 64rem;
+  --width-text: 42rem;
+  --height-chart: 22rem;
+  --height-control: 2.75rem;
+  --width-line: 1px;
+  --width-focus: 3px;
+  --radius: 4px;
+}

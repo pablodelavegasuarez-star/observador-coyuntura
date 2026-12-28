@@ -1,6 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/libre-franklin";
+import "@fontsource-variable/stix-two-text";
 import App from "./App";
+import "./fonts.css";
+import "./tokens.css";
 import "./index.css";
 
 const rootElement = document.getElementById("root");

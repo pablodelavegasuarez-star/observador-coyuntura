@@ -15,7 +15,7 @@ export default function Loading(): JSX.Element {
   }, []);
 
   return (
-    <section className="card" role="status">
+    <section role="status">
       <p>Cargando los datos…</p>
       {slow && (
         <p>

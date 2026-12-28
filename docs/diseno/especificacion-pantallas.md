@@ -24,7 +24,7 @@
 | P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
 | P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, su significado (tabla del contrato) va en «Cómo leer este dato» |
 | P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
-| P7 | Naranja oscuro: solo para el dato de hoy. Franjas salmón: solo para las crisis. No hay rojo ni verde de alarma |
+| P7 | Naranja oscuro: solo para el dato de hoy. Franjas salmón: solo para las crisis. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1) |
 | P8 | Nada se mueve solo |
 | P9 | Contraste mínimo de texto 4,5:1, también en la zona más oscura del degradado. Todo se puede usar con teclado |
 | P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |

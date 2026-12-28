@@ -16,11 +16,12 @@ import {
   formatNumber,
 } from "../format/format";
 
-const LINE_COLOR = "#1f5fa8";
-const BAND_COLOR = "#dedbd5";
-const BAND_BORDER = "#8a857c";
-const GRID_COLOR = "#e6e6e6";
-const TEXT_COLOR = "#4d4d4d";
+// Names of tokens.css. The chart is always on the header.
+const LINE_COLOR = "var(--color-accent)";
+const TODAY_COLOR = "var(--color-today)";
+const BAND_COLOR = "var(--color-crisis-on-header)";
+const THIN_LINE_COLOR = "var(--color-line-on-header)";
+const TEXT = { fill: "var(--color-text)", fontSize: "var(--size-small)" };
 
 /** One January out of five: 2000, 2005, 2010… */
 function isAxisMonth(period: string): boolean {
@@ -67,6 +68,10 @@ export default function UnemploymentChart({
     (series[index]?.value ?? null) !== null &&
     (series[index - 1]?.value ?? null) === null &&
     (series[index + 1]?.value ?? null) === null;
+  // Only the last month is today's value. If it is empty, no other month takes
+  // its place.
+  const isLatest = (index: number): boolean =>
+    index === series.length - 1 && series[index]?.value != null;
 
   return (
     <LineChart
@@ -76,23 +81,22 @@ export default function UnemploymentChart({
       margin={{ top: 40, right: 16, bottom: 0, left: 0 }}
       title="Gráfico de líneas de la tasa de paro desde 2000. Con las flechas se recorre mes a mes."
     >
-      <CartesianGrid vertical={false} stroke={GRID_COLOR} />
+      <CartesianGrid vertical={false} stroke={THIN_LINE_COLOR} />
       {episodes.map(({ label, first_month, last_month }, index) => (
         <ReferenceArea
           key={label}
           x1={first_month}
           x2={last_month}
           fill={BAND_COLOR}
-          fillOpacity={0.7}
-          stroke={BAND_BORDER}
+          fillOpacity={1}
+          stroke={THIN_LINE_COLOR}
           strokeDasharray="3 3"
           label={{
             value: label,
             position: "top",
             // Two heights, so that neighbouring names do not collide on a phone.
             dy: index % 2 === 0 ? 0 : -16,
-            fill: TEXT_COLOR,
-            fontSize: 13,
+            ...TEXT,
           }}
         />
       ))}
@@ -100,13 +104,16 @@ export default function UnemploymentChart({
         dataKey="period"
         ticks={series.map(({ period }) => period).filter(isAxisMonth)}
         interval={0}
+        tickMargin={6}
         tickFormatter={(period: string) => period.slice(0, 4)}
-        tick={{ fill: TEXT_COLOR, fontSize: 13 }}
+        tick={TEXT}
+        axisLine={{ stroke: THIN_LINE_COLOR }}
+        tickLine={{ stroke: THIN_LINE_COLOR }}
       />
       <YAxis
         width={44}
         tickFormatter={(value: number) => `${value.toLocaleString("es-ES")} %`}
-        tick={{ fill: TEXT_COLOR, fontSize: 13 }}
+        tick={TEXT}
         axisLine={false}
         tickLine={false}
       />
@@ -114,6 +121,7 @@ export default function UnemploymentChart({
         // Keep the readout on empty months: it says "Sin dato".
         filterNull={false}
         isAnimationActive={false}
+        cursor={{ stroke: LINE_COLOR }}
         content={({ active, label }) =>
           active ? (
             <Readout point={series.find(({ period }) => period === label)} />
@@ -126,6 +134,7 @@ export default function UnemploymentChart({
         stroke={LINE_COLOR}
         strokeWidth={2}
         connectNulls={false}
+        activeDot={{ fill: LINE_COLOR, stroke: "var(--color-page)" }}
         isAnimationActive={false}
         dot={({
           index,
@@ -136,7 +145,16 @@ export default function UnemploymentChart({
           cx?: number;
           cy?: number;
         }) =>
-          isIsolated(index) ? (
+          isLatest(index) ? (
+            <circle
+              key={index}
+              className="latest-point"
+              cx={cx}
+              cy={cy}
+              r={6}
+              fill={TODAY_COLOR}
+            />
+          ) : isIsolated(index) ? (
             <circle key={index} cx={cx} cy={cy} r={3} fill={LINE_COLOR} />
           ) : (
             <g key={index} />

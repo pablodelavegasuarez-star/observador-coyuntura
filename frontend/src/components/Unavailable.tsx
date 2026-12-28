@@ -6,7 +6,7 @@ interface Props {
 
 export default function Unavailable({ onRetry }: Props): JSX.Element {
   return (
-    <section className="card">
+    <section>
       <p role="alert">
         <strong>Datos no disponibles.</strong> No hemos podido obtener los datos
         en este momento.

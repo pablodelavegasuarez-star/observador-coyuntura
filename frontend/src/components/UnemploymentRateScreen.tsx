@@ -1,11 +1,14 @@
 import { useEffect, useState, type JSX } from "react";
 import { loadUnemploymentRate } from "../api/loadUnemploymentRate";
 import type { UnemploymentRate } from "../api/unemploymentRate";
+import ChartDetails from "./ChartDetails";
 import ChartSection from "./ChartSection";
 import Loading from "./Loading";
+import PageLayout from "./PageLayout";
+import ReadingNotes from "./ReadingNotes";
 import SourceNote from "./SourceNote";
 import Unavailable from "./Unavailable";
-import UnemploymentCard from "./UnemploymentCard";
+import UnemploymentSummary from "./UnemploymentSummary";
 
 interface Props {
   readonly onRetry: () => void;
@@ -34,16 +37,31 @@ export default function UnemploymentRateScreen({
   }, []);
 
   if (data === undefined) {
-    return <Loading />;
+    return (
+      <PageLayout>
+        <Loading />
+      </PageLayout>
+    );
   }
   if (data === null) {
-    return <Unavailable onRetry={onRetry} />;
+    return (
+      <PageLayout>
+        <Unavailable onRetry={onRetry} />
+      </PageLayout>
+    );
   }
   return (
-    <>
-      <UnemploymentCard data={data} />
-      <ChartSection data={data} />
+    <PageLayout
+      header={
+        <>
+          <UnemploymentSummary data={data} />
+          <ChartSection data={data} />
+        </>
+      }
+    >
+      <ReadingNotes data={data} />
+      <ChartDetails data={data} />
       <SourceNote source={data.source} />
-    </>
+    </PageLayout>
   );
 }

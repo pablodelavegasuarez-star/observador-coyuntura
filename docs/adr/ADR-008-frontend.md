@@ -164,6 +164,40 @@ La dirección de la API queda escrita en el JavaScript al compilar ([Vite · Env
 - La pantalla mientras la API de Render despierta.
 - La pantalla con un lector de pantalla.
 
+## Seguimiento · 2026-12-28: letras de la identidad visual
+
+**Decisión (Pablo):** STIX Two Text y Libre Franklin ([especificación de las pantallas, §8](../diseno/especificacion-pantallas.md)) se sirven desde nuestra web con los paquetes `@fontsource-variable/stix-two-text` y `@fontsource-variable/libre-franklin`, versión 5.3.1, licencia OFL-1.1. No tienen scripts de instalación ni dependencias.
+
+**Por qué una nota y no un ADR propio:** no cambia el modelo de sitio, la librería de interfaz, la compilación ni el alojamiento, y se deshace quitando los dos paquetes y sus importaciones.
+
+**Alternativas descartadas:**
+
+- **Google Fonts:** comunica cada visita a un tercero.
+- **Copiar los ficheros a mano en el repositorio:** no hay lockfile, auditoría ni avisos de versión nueva.
+
+**Versión:** la 6.0.0 (2026-12-25) y la 6.0.1 (2026-12-27) estaban en cuarentena ([ADR-011](ADR-011-frontend-npm-node-ci.md)).
+
+**Letra de reserva:** el CSS de los paquetes declara `font-display: swap`: el texto se ve con una letra del sistema mientras llega la definitiva. No figura en las páginas leídas de la documentación de Fontsource; está comprobado en los ficheros. `frontend/src/fonts.css` ajusta Arial y Times New Roman a las medidas de las nuestras. Medido en Chrome (Windows) en doce anchos, de 320 a 1280 px, con las letras retrasadas:
+
+| | Sin ajustar | Ajustada |
+| --- | --- | --- |
+| Salto por el cambio de letra (*layout shift*), el peor ancho | 0,0133 | 0,0005 |
+| Desplazamiento del gráfico, el peor ancho | 24 px | 0 px |
+
+En 375 y 384 px, la lista de crisis, más abajo, todavía gana una línea.
+
+**Peso de una visita completa** (compilación local, comprimida con gzip; las letras ya vienen comprimidas):
+
+| | Antes | Después |
+| --- | --- | --- |
+| HTML, CSS, JavaScript e icono | 188,7 kB | 193,9 kB |
+| Letras | 0 kB | 57,8 kB |
+| **Total** | **188,7 kB** | **251,7 kB** |
+
+Se publican también los demás alfabetos de los paquetes, pero en la prueba el navegador solo descargó el latino.
+
+**Pendiente de verificar:** el salto en Android, que no tiene Arial ni Times New Roman y usa su letra sin ajustar. Al definir la `Content-Security-Policy` (bloque 8), tener en cuenta que Vite incrusta en el CSS, como `data:`, el fichero de letra menor de 4 KiB.
+
 ## Anexo A · Alojamiento del sitio estático
 
 **Opción elegida: Render Static Sites** (ver Decisión). La comparación se conserva como registro.

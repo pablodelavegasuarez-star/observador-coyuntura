@@ -56,7 +56,19 @@ test("draws a dot for a month between two empty ones", () => {
       ? { ...item, value: null }
       : item,
   );
-  expect(draw(series).querySelectorAll("circle")).toHaveLength(1);
+  expect(
+    draw(series).querySelectorAll("circle:not(.latest-point)"),
+  ).toHaveLength(1);
+});
+
+test("marks the latest month, and no other month if it is empty", () => {
+  const point = draw(completeExample.series).querySelectorAll(".latest-point");
+  expect(point).toHaveLength(1);
+  expect(point[0]?.getAttribute("fill")).toBe("var(--color-today)");
+  // The last month of this example has no data.
+  expect(
+    draw(noDataExample.series).querySelectorAll(".latest-point"),
+  ).toHaveLength(0);
 });
 
 test("says «Sin dato» when the keyboard reaches an empty month", async () => {
