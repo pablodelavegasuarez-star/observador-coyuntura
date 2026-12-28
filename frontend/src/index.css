@@ -124,10 +124,13 @@ button {
   margin: 0;
 }
 
-/* Room for the longest indicator: the chart below does not move on a phone
-   when the data arrives. */
+/* Room for the lines of this indicator: the chart below does not move on a
+   phone when the data arrives, and there is no gap left over. */
 .figures {
-  min-height: var(--height-figures);
+  min-height: calc(
+    var(--height-figures) + var(--unit-lines) * var(--height-text-line) +
+      var(--changes) * var(--height-change)
+  );
 }
 
 /* Its place is kept while it loads. */
@@ -212,50 +215,57 @@ button {
   font-size: var(--size-small);
 }
 
-/* The same line for every value, from the minimum to the maximum: they never
-   overlap. On a phone, each text goes over its line. */
-.history-bar {
+/* The same scale in every line, from the minimum to the maximum. The texts of
+   a crisis go under its line; on a phone, its name goes over it. */
+.history-lines {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-s) var(--space-m);
-  align-items: center;
-  margin: var(--space-m) 0 var(--space-l);
+  gap: var(--space-m);
+  margin: var(--space-m) 0 var(--space-s);
+  padding: 0;
+  list-style: none;
 }
 
-.history-bar .row-name {
-  grid-column: 1;
+.history-lines li {
+  display: grid;
+  grid-template-columns: var(--width-line-name) minmax(0, 1fr);
+  row-gap: var(--space-s);
+  align-items: center;
+}
+
+.history-lines p {
   margin: 0;
 }
 
-.history-bar .row-line {
+.row-line {
   position: relative;
-  grid-column: 2;
   margin: 0 var(--space-s);
   border-bottom: var(--width-focus) solid var(--color-line);
 }
 
-.history-bar .limits {
+.row-comparison {
   grid-column: 2;
 }
 
+.limits {
+  padding-left: var(--width-line-name);
+}
+
 @media (max-width: 40rem) {
-  .history-bar {
+  .history-lines li {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .history-bar .row-name,
-  .history-bar .row-line,
-  .history-bar .limits {
+  .row-comparison {
     grid-column: 1;
   }
 
-  .history-bar .row-line {
-    margin-bottom: var(--space-s);
+  .limits {
+    padding-left: 0;
   }
 }
 
 /* The circles of the chart: hollow before each crisis, solid today. */
-.history-bar .mark {
+.row-line .mark {
   position: absolute;
   box-sizing: border-box;
   width: var(--space-m);
@@ -266,31 +276,23 @@ button {
   transform: translate(-50%, calc(-50% + var(--width-focus) / 2));
 }
 
-.history-bar .today {
+.row-line .today {
   border-color: var(--color-today);
   background: var(--color-today);
 }
 
 .limits {
   display: flex;
-  margin: 0;
   justify-content: space-between;
   max-width: none;
   color: var(--color-text-secondary);
   font-size: var(--size-small);
 }
 
-.comparisons,
 .blocks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-m) var(--space-l);
-}
-
-.comparisons {
-  margin: 0 0 var(--space-s);
-  padding: 0;
-  list-style: none;
 }
 
 .blocks section {

@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import { useSearch } from "wouter";
 import { useIndicators } from "../api/useIndicators";
 import { formatLevel, formatPeriod } from "../format/format";
@@ -44,7 +44,15 @@ export default function IndicatorScreen({ page }: Props): JSX.Element {
                 answerOf={(item) => answers[item.id]}
               />
             )}
-            <div className="figures">
+            <div
+              className="figures"
+              style={
+                {
+                  "--unit-lines": page.unitLines,
+                  "--changes": page.changes,
+                } as CSSProperties
+              }
+            >
               {data === undefined && <Loading />}
               {data === null && (
                 <Unavailable
