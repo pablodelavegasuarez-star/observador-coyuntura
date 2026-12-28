@@ -70,7 +70,7 @@ Motivos:
 
 - **Modelo de datos:** ~~tablas y columnas~~. **Resuelto (2026-12-14):** tablas `series` y `observations`, decididas por Pablo, en `backend/src/observatorio/storage/models.py` y en la primera migración (`backend/migrations/`).
 - **mypy estricto:** ~~se comprobará con el primer modelo~~. **Resuelto (2026-12-14):** `uv run mypy` pasa sin errores con SQLAlchemy 2.1.10, Alembic 1.20.1 y mypy 2.4.1 en modo `strict`, sin el plugin y sin cambiar la configuración del [ADR-010](ADR-010-comprobacion-de-tipos-python.md). La comprobación se ha ampliado a la carpeta `migrations/` (más cobertura, no menos).
-- **Variante de psycopg en producción:** se instala `psycopg[binary]`, que trae compilada la librería cliente `libpq` y funciona igual en Windows y en la CI sin compilador. La guía de instalación de psycopg la marca como «recommended for most users» y presenta la instalación local (`psycopg[c]`) como «the preferred way to install Psycopg for a production site» ([psycopg · Installation](https://www.psycopg.org/psycopg3/docs/basic/install.html)). Como producción instalará con el mismo `uv.lock`, **`psycopg[binary]` llegará también a producción** mientras no se cambie. La variante para producción se decide en el bloque 4.
+- **Variante de psycopg en producción:** se instala `psycopg[binary]`, que trae compilada la librería cliente `libpq` y funciona igual en Windows y en la CI sin compilador. La guía de instalación de psycopg la marca como «recommended for most users» y presenta la instalación local (`psycopg[c]`) como «the preferred way to install Psycopg for a production site» ([psycopg · Installation](https://www.psycopg.org/psycopg3/docs/basic/install.html)). Como producción instalará con el mismo `uv.lock`, **`psycopg[binary]` llegará también a producción** mientras no se cambie. ~~La variante para producción se decide en el bloque 4~~. **Resuelto (2026-12-28, decide: Pablo):** se mantiene `psycopg[binary]` en producción, porque no exige compilador ni `libpq` en el servidor. Se acepta aunque no sea la variante que la guía prefiere para producción. **Revisar** al preparar el contenedor de Cloud Run.
 - **Conexión de la API:** ~~directa o con *pooling*~~. **Resuelto (bloque 4):** directa. Ver el seguimiento.
 
 ## Seguimiento · 2026-12-26: conexión de la API
@@ -105,7 +105,8 @@ La API usa su propio usuario, `observatorio_api`, con `SELECT` solo en `series` 
 
 - **Motivo:** mínimo privilegio. La API está expuesta a Internet; si su credencial se filtrase, solo permitiría leer datos que ya son públicos.
 - **Consecuencia:** si la API necesita leer una tabla nueva, habrá que darle permiso.
-- **Pendiente de verificar:** los permisos efectivos en Neon. No se pueden comprobar desde el repositorio.
+- **Permisos comprobados en Neon por Pablo (2026-12-24):** en `observations`, `SELECT` sí y `DELETE` no.
+- **Pendiente de verificar:** `INSERT` y `UPDATE` en `observations`, y todos los permisos en `series`. No se pueden comprobar desde el repositorio.
 
 ### `/health` asíncrono
 
