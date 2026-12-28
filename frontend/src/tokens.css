@@ -57,7 +57,8 @@
   --height-lead: 48rem;
   /* An item of these two lists, with its text in two lines. */
   --height-unusual: 8.25rem;
-  --height-update: 5.375rem;
+  --height-update: 4.0625rem;
+  --height-update-day: 2rem;
   --height-fixed: 5rem;
   --width-line-name: 15rem;
   /* The figure, its period and its place in the history. */
@@ -70,10 +71,17 @@
   --radius: 4px;
 }
 
-/* The date goes beside its headline. */
+/* The four figures go two by two. */
+@media (min-width: 22.5rem) {
+  :root {
+    --height-fixed: 8.5rem;
+  }
+}
+
+/* The headlines of the updates fit in one line. */
 @media (min-width: 40rem) {
   :root {
-    --height-update: 4.0625rem;
+    --height-update: 2.5625rem;
     --height-fixed: 9.5rem;
   }
 }
@@ -89,7 +97,6 @@
     --height-lead: 34rem;
     --width-small-chart: 12rem;
     --height-unusual: 9.75rem;
-    --height-update: 2.5625rem;
   }
 }
 
@@ -105,7 +112,7 @@
     --height-figures: 12rem;
     --width-small-chart: 5rem;
     --height-unusual: 9.75rem;
-    --height-update: 6.875rem;
+    --height-update: 5.5625rem;
     --height-fixed: 5.625rem;
   }
 }

@@ -98,7 +98,8 @@ Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las fra
 - **Título fijo de la página:** «La economía española, hoy», pequeño, encima del titular. Está aunque falle `GET /front-page`.
 - **Jerarquía de la cabecera**, de arriba abajo: título fijo; periodo en negrita, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande; la variación que lo acompaña, destacada aparte; y las tres comparaciones.
 - **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008».
-- **Cuatro cifras fijas:** cifra muy grande, y unidad pequeña en color secundario.
+- **Cuatro cifras fijas:** cifra muy grande, y unidad pequeña en color secundario. En móvil, en 2 × 2; en los más estrechos, donde no caben bien, en una columna.
+- **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API.
 - **Textos cortos:** «Frente a hace un año», no «Frente al mismo mes del año anterior».
 - Se guía con tamaño, peso y espacio, no con más colores.
 
@@ -316,7 +317,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 - Un solo modo, claro.
 - **Portada, tres bloques de color:** salmón en degradado (titular), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
 - **Portada, naranja:** solo para «hoy», como marca; nunca como texto sobre el salmón o el gris. 2026-12-28. **Decide: Pablo.**
-- **Portada, espacios:** en ordenador, 72 px arriba y abajo de cada sección y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna (propuesta, pendiente de que Pablo la confirme al fusionar).
+- **Portada, espacios:** en ordenador, 72 px arriba y abajo de cada sección y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente

@@ -85,8 +85,29 @@ test("shows the texts of the API and its order, without choosing", async () => {
   expect(links.map((link) => link.textContent.replace(/\s/g, " "))).toEqual(
     frontPageExample.latest_updates.map(({ headline }) => headline),
   );
-  expect(region("Últimas actualizaciones").textContent).toContain(
-    "27 de diciembre de 2026",
+});
+
+test("the updates say each day once, over its headlines, in the order of the API", async () => {
+  const days = ["2026-12-28", "2026-12-28", "2026-12-27", "2026-12-27"];
+  const ids = ["inflation", "home-sales", "gdp", "household-debt"];
+  answers["front-page"] = () =>
+    jsonResponse({
+      ...frontPageExample,
+      latest_updates: ids.map((id, index) => ({
+        id,
+        headline: `Titular ${String(index + 1)}`,
+        first_captured_on: days[index],
+      })),
+    });
+  await visit();
+  const updates = region("Últimas actualizaciones");
+  expect(
+    within(updates)
+      .getAllByRole("heading", { level: 3 })
+      .map(({ textContent }) => textContent),
+  ).toEqual(["28 de diciembre de 2026", "27 de diciembre de 2026"]);
+  expect(updates.textContent).toContain(
+    "28 de diciembre de 2026Titular 1Titular 227 de diciembre de 2026Titular 3Titular 4",
   );
 });
 

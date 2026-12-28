@@ -138,7 +138,7 @@
   inset: 0;
 }
 
-/* Four figures: very big, with a small unit. On a phone, one line each. */
+/* Four figures: very big, with a small unit. On the narrowest phones, one line each. */
 .fixed-figures {
   display: grid;
   gap: var(--space-l) var(--space-columns);
@@ -235,23 +235,26 @@
   margin-top: var(--space-l);
 }
 
-.updates li {
-  display: grid;
+/* Place for five headlines and one date, also while it loads. */
+.updates {
+  min-height: calc(var(--height-update-day) + 5 * var(--height-update));
+}
+
+.front .updates h3 {
   box-sizing: border-box;
-  gap: 0 var(--space-columns);
-  align-content: start;
-  min-height: var(--height-update);
+  min-height: var(--height-update-day);
+  margin: 0;
+  padding-top: var(--space-s);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--size-small);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.updates li {
   padding: var(--space-s) 0;
   border-bottom: var(--width-line) solid var(--color-line);
-}
-
-.updates time {
-  color: var(--color-text-secondary);
-  font-size: var(--size-small);
-}
-
-.updates-place {
-  min-height: calc(5 * var(--height-update));
 }
 
 .card-block {
@@ -272,7 +275,7 @@
 }
 
 /* The line of the section below is enough. */
-.updates li:last-child,
+.updates > :last-child li:last-child,
 .card-block:last-child .card:last-child {
   border-bottom: 0;
 }
@@ -353,6 +356,24 @@
   margin: var(--space-xs) 0 0;
 }
 
+/* Two by two, one text under the other, as soon as the names fit in a line. */
+@media (min-width: 22.5rem) {
+  .fixed-figures {
+    column-gap: var(--space-s);
+    /* The longest name, «Deuda de los hogares», is in the second one. */
+    grid-template-columns: minmax(0, 1fr) minmax(10.3125rem, 1fr);
+  }
+
+  /* One under the other. */
+  .fixed-figures li {
+    display: block;
+  }
+
+  .fixed-figures .main-figure {
+    text-align: left;
+  }
+}
+
 /* On a phone the cards are compact: what each one measures is in its page. */
 @media (max-width: 39.99rem) {
   .measures,
@@ -363,16 +384,7 @@
 
 @media (min-width: 40rem) {
   .fixed-figures {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  /* One under the other. */
-  .fixed-figures li {
-    display: block;
-  }
-
-  .fixed-figures .main-figure {
-    text-align: left;
+    column-gap: var(--space-columns);
   }
 
   .columns-2 {
@@ -408,10 +420,6 @@
 
   .card {
     min-height: 10.5rem;
-  }
-
-  .updates li {
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 

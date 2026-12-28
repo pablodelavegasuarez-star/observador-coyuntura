@@ -10,6 +10,28 @@ interface Props {
   readonly onRetry: () => void;
 }
 
+type Update = FrontPage["latest_updates"][number];
+
+interface Day {
+  readonly day: string;
+  readonly items: Update[];
+}
+
+/** Joins those of the same day that come one after another. It never moves
+    any: the order is that of the API. */
+function byDay(updates: readonly Update[]): readonly Day[] {
+  const days: Day[] = [];
+  for (const item of updates) {
+    const last = days.at(-1);
+    if (last?.day === item.first_captured_on) {
+      last.items.push(item);
+    } else {
+      days.push({ day: item.first_captured_on, items: [item] });
+    }
+  }
+  return days;
+}
+
 /** The last five new values, in the order and with the texts of the API. */
 export default function LatestUpdates({
   frontPage,
@@ -23,26 +45,32 @@ export default function LatestUpdates({
         frontPage.latest_updates.length === 0 ? (
           <p>Sin dato.</p>
         ) : (
-          <ul className="updates">
-            {frontPage.latest_updates.map((item) => {
-              const page = pageOf(item.id);
-              return (
-                page && (
-                  <li key={item.id}>
-                    <Link href={pagePath(page)}>
-                      {keepTogether(item.headline)}
-                    </Link>
-                    <time dateTime={item.first_captured_on}>
-                      {formatDay(item.first_captured_on)}
-                    </time>
-                  </li>
-                )
-              );
-            })}
-          </ul>
+          <div className="updates">
+            {byDay(frontPage.latest_updates).map(({ day, items }) => (
+              <div key={items[0]?.id}>
+                <h3>
+                  <time dateTime={day}>{formatDay(day)}</time>
+                </h3>
+                <ul>
+                  {items.map(({ id, headline }) => {
+                    const page = pageOf(id);
+                    return (
+                      page && (
+                        <li key={id}>
+                          <Link href={pagePath(page)}>
+                            {keepTogether(headline)}
+                          </Link>
+                        </li>
+                      )
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         )
       ) : (
-        <div className={frontPage === undefined ? "updates-place" : undefined}>
+        <div className={frontPage === undefined ? "updates" : undefined}>
           <PieceStatus
             name="las últimas actualizaciones"
             data={frontPage}
