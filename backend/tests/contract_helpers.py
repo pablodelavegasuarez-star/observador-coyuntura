@@ -5,7 +5,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-API_DOCS = Path(__file__).resolve().parents[2] / "docs" / "api"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
+API_DOCS = DOCS / "api"
 
 FieldPath = tuple[str | int, ...]
 
@@ -14,6 +15,18 @@ def load(name: str) -> dict[str, Any]:
     text = (API_DOCS / "examples" / name).read_text(encoding="utf-8")
     document: dict[str, Any] = json.loads(text)
     return document
+
+
+def table(document: str, first_header: str) -> list[list[str]]:
+    """Rows of the Markdown table whose first column has that header."""
+    lines = document.splitlines()
+    start = next(i for i, x in enumerate(lines) if x.startswith(f"| {first_header} |"))
+    rows = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip().strip("`") for cell in line.strip("|").split("|")])
+    return rows
 
 
 def objects(node: object, path: FieldPath = ()) -> Iterator[FieldPath]:

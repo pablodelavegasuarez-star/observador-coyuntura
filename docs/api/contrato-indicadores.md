@@ -22,7 +22,7 @@ Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»)
 
 - `from` y `to` son el primer y el último periodo de `series`, **ambos incluidos**. Se puede enviar uno, los dos o ninguno.
 - Van en el formato de la serie: `2008-07` si es mensual, `2008-Q3` si es trimestral. Ejemplos: `/indicators/inflation?from=2008-07&to=2009-12` y `/indicators/gdp?from=2008-Q3`.
-- **El filtro solo recorta `series`.** El último dato, las variaciones, los percentiles, las comparaciones, los episodios y `late_start` no cambian.
+- **El filtro solo recorta `series`.** El último dato, las variaciones, los percentiles, el mínimo y el máximo, las comparaciones, los episodios y `late_start` no cambian.
 - Un rango válido sin datos (por ejemplo, anterior a 2000 o futuro) responde 200 con `series` vacía. Un rango que solo coincide en parte con la historia devuelve la parte que coincide.
 
 ## Los 18 indicadores
@@ -33,19 +33,19 @@ Quince indicadores del cuadro y tres desgloses de la tasa de paro, en el orden e
 |---|---|---|---|---|---|
 | 1 | `gdp` | PIB | Actividad | `Q` | null |
 | 2 | `industrial-production` | Producción industrial | Actividad | `M` | null |
-| 3 | `capital-goods-production` | Producción de bienes de equipo | Actividad | `M` | null |
+| 3 | `capital-goods-production` | Bienes de equipo | Actividad | `M` | null |
 | 4 | `household-consumption` | Consumo de los hogares | Actividad | `Q` | null |
 | 5 | `unemployment-rate` | Tasa de paro | Empleo | `M` | null |
-| 6 | `construction-employment-expectations` | Expectativas de empleo en la construcción | Empleo | `M` | null |
+| 6 | `construction-employment-expectations` | Empleo previsto en la construcción | Empleo | `M` | null |
 | 7 | `consumer-confidence` | Confianza del consumidor | Confianza | `M` | null |
-| 8 | `capacity-utilisation` | Utilización de la capacidad productiva | Confianza | `Q` | null |
+| 8 | `capacity-utilisation` | Uso de la capacidad productiva | Confianza | `Q` | null |
 | 9 | `household-debt` | Deuda de los hogares | Hogares y crédito | `Q` | null |
-| 10 | `household-financing-growth` | Crecimiento de la financiación a los hogares | Hogares y crédito | `M` | null |
-| 11 | `household-saving-rate` | Tasa de ahorro de los hogares | Hogares y crédito | `Q` | null |
-| 12 | `doubtful-loans-ratio` | Ratio de créditos dudosos | Hogares y crédito | `M` | null |
+| 10 | `household-financing-growth` | Financiación a los hogares | Hogares y crédito | `M` | null |
+| 11 | `household-saving-rate` | Tasa de ahorro | Hogares y crédito | `Q` | null |
+| 12 | `doubtful-loans-ratio` | Créditos dudosos | Hogares y crédito | `M` | null |
 | 13 | `home-sales` | Compraventa de viviendas | Vivienda | `M` | null |
 | 14 | `ten-year-bond-yield` | Bono a 10 años | Mercados y precios | `M` | null |
-| 15 | `inflation` | Inflación (IPCA) | Mercados y precios | `M` | null |
+| 15 | `inflation` | Inflación | Mercados y precios | `M` | null |
 | 16 | `unemployment-rate-men` | Tasa de paro de hombres | Empleo | `M` | `unemployment-rate` |
 | 17 | `unemployment-rate-women` | Tasa de paro de mujeres | Empleo | `M` | `unemployment-rate` |
 | 18 | `unemployment-rate-under-25` | Tasa de paro de menores de 25 años | Empleo | `M` | `unemployment-rate` |
@@ -85,7 +85,7 @@ En `household-financing-growth` y en `inflation` el nivel ya es una tasa interan
 2. **Los periodos van como `"2026-10"` o `"2026-Q3"`**, no como fecha completa: el navegador puede cambiar de mes una fecha completa según la zona horaria. El frontend no los convierte a un instante con hora.
 3. **Los valores son números JSON, no textos.** La API calcula con los valores exactos y redondea al final, a los decimales del indicador. Los empates se alejan de cero: con un decimal, 12,25 es 12,3 y −12,25 es −12,3. El cero va sin signo.
 4. **El frontend no calcula ni redondea.** Solo da formato: coma decimal y siempre los decimales que indican `level_decimals` y `change_decimals`. Los percentiles llevan siempre uno. JSON no distingue `10` de `10.0`, así que un 10 con un decimal se muestra como «10,0».
-5. **Los textos fijos** (nombre, bloque, unidad, ajuste) llegan escritos en español y se muestran tal cual.
+5. **Los textos fijos** (nombre, nombre técnico, «Qué mide», bloque, unidad, ajuste) llegan escritos en español y se muestran tal cual, con una excepción: la unidad `p. p.` se muestra como «puntos» ([P13](../diseno/especificacion-pantallas.md#2-reglas-comunes)). 2026-12-28. **Decide: Pablo.**
 
 ## Respuesta de `GET /indicators`
 
@@ -108,16 +108,19 @@ Solo cambian estos campos:
 | Campo | Tipo | ¿Null? | Regla |
 |---|---|---|---|
 | `id`, `name`, `block`, `frequency` | texto | No | Primera tabla |
+| `technical_name` | texto | Sí | Nombre técnico, en los siete indicadores cuyo nombre público es más corto ([nombres públicos](../diseno/especificacion-pantallas.md#nombres-públicos), columna «Antes»). Null en los otros ocho y en los desgloses |
+| `what_it_measures` | texto | No | Frase «Qué mide» ([especificación de las pantallas, 4.5](../diseno/especificacion-pantallas.md#45-tarjetas-de-los-15-indicadores)). Los desgloses llevan la de la tasa de paro |
 | `breakdown_of` | texto | Sí | `id` del indicador principal; null si no es un desglose |
-| `unit` | texto | No | Segunda tabla. Es la unidad de `latest.value`, de `series[].value` y de `reference` y `current` en las comparaciones |
+| `unit` | texto | No | Segunda tabla. Es la unidad de `latest.value`, de `series[].value`, de `history_minimum` y `history_maximum`, y de `reference` y `current` en las comparaciones |
 | `adjustment` | texto | No | Segunda tabla (R1) |
-| `level_decimals` | 0, 1 o 2 | No | Decimales de `latest.value`, `series[].value`, `reference` y `current` |
+| `level_decimals` | 0, 1 o 2 | No | Decimales de `latest.value`, `series[].value`, `history_minimum`, `history_maximum`, `reference` y `current` |
 | `change_decimals` | 0, 1 o 2 | No | Decimales de `value` en las variaciones y de `difference` |
 | `late_start` | periodo | Sí | Primer periodo de la serie, solo si es posterior a 2000-01 o 2000-Q1 (R5); si no, null. Si no es null, la pantalla marca que la historia empieza tarde. Hoy solo ocurre en `home-sales`: `"2007-01"` |
 | `latest` | objeto | No | Último periodo de la serie completa. Mismos campos que un elemento de `series`. Con filtro, puede no estar en `series` |
 | `monthly_change` o `quarterly_change` | objeto | Sí | Variación del último periodo frente al anterior. Ver «Variaciones» |
 | `yearly_change` | objeto | Sí | Variación del último periodo frente al mismo de un año antes. Ver «Variaciones» |
 | `percentile` | número de 0 a 100 | Sí | Percentil del **nivel** (R11) |
+| `history_minimum`, `history_maximum` | número | Sí | Mínimo y máximo del **nivel** desde 2000. Ver «Mínimo y máximo» |
 | `comparisons` | lista de objetos | No | Una por crisis, en el orden de `episodes`. Ver «Comparaciones» |
 | `series` | lista de objetos | No | Todos los periodos de la historia, en orden y sin saltos, recortados por el filtro. Vacía si el filtro no deja ninguno |
 | `series[].period` | periodo | No | |
@@ -133,12 +136,20 @@ Solo cambian estos campos:
 
 **Último periodo vacío.** Si el último periodo existe pero no tiene valor, `latest` es ese periodo con `value` null. No se retrocede al anterior (R11). El percentil del nivel, las variaciones calculadas y el valor actual de las comparaciones también son null.
 
+### Mínimo y máximo
+
+- Son los de toda la historia que muestra la API: desde 2000 o, si la serie empieza después, desde su primer periodo. El filtro por fechas no los cambia.
+- Los periodos vacíos no cuentan. Si ninguno tiene valor, los dos son null. Si solo uno lo tiene, los dos son iguales. Si el último periodo está vacío, siguen teniendo valor.
+- **No llevan fecha a propósito.** El mismo mínimo o máximo puede repetirse en varios periodos: el mínimo del paro de hombres, 6,1 %, sale en más de un mes. Una sola fecha sería engañosa.
+
+2026-12-28. **Decide: Pablo.**
+
 ### Variaciones
 
 | Campo | Tipo | ¿Null? | Regla |
 |---|---|---|---|
 | `value` | número | Sí | Null si falta el dato |
-| `unit` | texto | No | `"%"`, `"p. p."` (puntos porcentuales) o `"puntos"` (R4) |
+| `unit` | texto | No | `"%"`, `"p. p."` (puntos porcentuales; en pantalla, «puntos») o `"puntos"` (R4) |
 | `calculated` | booleano | No | `true` si la calculamos nosotros: la pantalla la marca con un asterisco. `false` si la publica la fuente (R8), aunque `value` sea null |
 | `flag` | texto | Sí | Bandera de la variación publicada (R7). Siempre null en las calculadas |
 | `percentile` | número de 0 a 100 | Sí | Percentil de esta variación entre las del mismo tipo desde 2000 (R11) |
@@ -164,6 +175,7 @@ Cada elemento de `comparisons` compara la situación anterior a una crisis con l
 | `label` | La misma etiqueta que el episodio |
 | `average` | **Media contra media:** los 12 meses (o 4 trimestres) que terminan en el pico, frente a los últimos 12 meses (o 4 trimestres) |
 | `point` | **Punto contra punto:** el último mes del trimestre del pico (o ese trimestre), frente al último dato |
+| `point_reference_period` | Periodo de `point.reference`, en el formato de la serie: `"2008-06"` o `"2008-Q2"`. Nunca es null: la fecha es fija, aunque falte el valor |
 
 `average` y `point` tienen los mismos campos:
 

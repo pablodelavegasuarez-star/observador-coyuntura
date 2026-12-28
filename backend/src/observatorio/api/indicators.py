@@ -98,7 +98,7 @@ async def list_indicators(request: Request) -> IndicatorListResponse:
         indicators=[
             IndicatorSummary(
                 id=d.id,
-                name=d.name,
+                name=d.texts.name,
                 block=d.block,
                 frequency=d.frequency.value,
                 breakdown_of=d.breakdown_of,

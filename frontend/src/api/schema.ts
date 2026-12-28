@@ -4,15 +4,16 @@
 export interface ApiSchemas {
   Change: Change;
   ComparisonResult: ComparisonResult;
-  CrisisComparison: CrisisComparison;
   ErrorResponse: ErrorResponse;
   HealthResponse: HealthResponse;
   IndicatorListResponse: IndicatorListResponse;
   IndicatorSource: IndicatorSource;
   IndicatorSummary: IndicatorSummary;
+  MonthlyCrisisComparison: MonthlyCrisisComparison;
   MonthlyEpisode: MonthlyEpisode;
   MonthlyIndicatorResponse: MonthlyIndicatorResponse;
   MonthlyObservation: MonthlyObservation;
+  QuarterlyCrisisComparison: QuarterlyCrisisComparison;
   QuarterlyEpisode: QuarterlyEpisode;
   QuarterlyIndicatorResponse: QuarterlyIndicatorResponse;
   QuarterlyObservation: QuarterlyObservation;
@@ -38,14 +39,6 @@ export interface ComparisonResult {
   current: number | null;
   difference: number | null;
   unit: "%" | "p. p." | "puntos";
-}
-/**
- * The two comparisons with the time before one crisis.
- */
-export interface CrisisComparison {
-  label: string;
-  average: ComparisonResult;
-  point: ComparisonResult;
 }
 /**
  * Body of every error, without internal details.
@@ -104,6 +97,15 @@ export interface IndicatorSource {
   fetched_on: string;
 }
 /**
+ * Comparisons of a monthly series with the time before one crisis.
+ */
+export interface MonthlyCrisisComparison {
+  label: string;
+  average: ComparisonResult;
+  point: ComparisonResult;
+  point_reference_period: string;
+}
+/**
  * Months marked as recession, both included (spec section 6).
  */
 export interface MonthlyEpisode {
@@ -135,6 +137,8 @@ export interface MonthlyIndicatorResponse {
     | "unemployment-rate-women"
     | "unemployment-rate-under-25";
   name: string;
+  technical_name: string | null;
+  what_it_measures: string;
   block: "Actividad" | "Empleo" | "Confianza" | "Hogares y crédito" | "Vivienda" | "Mercados y precios";
   breakdown_of: "unemployment-rate" | null;
   unit: string;
@@ -143,12 +147,14 @@ export interface MonthlyIndicatorResponse {
   change_decimals: number;
   yearly_change: Change | null;
   percentile: number | null;
-  comparisons: CrisisComparison[];
+  history_minimum: number | null;
+  history_maximum: number | null;
   source: IndicatorSource;
   frequency: "M";
   late_start: string | null;
   latest: MonthlyObservation;
   monthly_change: Change | null;
+  comparisons: MonthlyCrisisComparison[];
   series: MonthlyObservation[];
   episodes: MonthlyEpisode[];
 }
@@ -159,6 +165,15 @@ export interface MonthlyObservation {
   period: string;
   value: number | null;
   flag: string | null;
+}
+/**
+ * Comparisons of a quarterly series with the time before one crisis.
+ */
+export interface QuarterlyCrisisComparison {
+  label: string;
+  average: ComparisonResult;
+  point: ComparisonResult;
+  point_reference_period: string;
 }
 /**
  * Quarters marked as recession, both included (spec section 6).
@@ -192,6 +207,8 @@ export interface QuarterlyIndicatorResponse {
     | "unemployment-rate-women"
     | "unemployment-rate-under-25";
   name: string;
+  technical_name: string | null;
+  what_it_measures: string;
   block: "Actividad" | "Empleo" | "Confianza" | "Hogares y crédito" | "Vivienda" | "Mercados y precios";
   breakdown_of: "unemployment-rate" | null;
   unit: string;
@@ -200,12 +217,14 @@ export interface QuarterlyIndicatorResponse {
   change_decimals: number;
   yearly_change: Change | null;
   percentile: number | null;
-  comparisons: CrisisComparison[];
+  history_minimum: number | null;
+  history_maximum: number | null;
   source: IndicatorSource;
   frequency: "Q";
   late_start: string | null;
   latest: QuarterlyObservation;
   quarterly_change: Change | null;
+  comparisons: QuarterlyCrisisComparison[];
   series: QuarterlyObservation[];
   episodes: QuarterlyEpisode[];
 }

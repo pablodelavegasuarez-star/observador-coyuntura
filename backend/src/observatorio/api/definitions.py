@@ -15,6 +15,7 @@ from observatorio.api.indicator_models import (
     ChangeUnitText,
     IndicatorId,
 )
+from observatorio.api.texts import TEXTS, Texts
 
 SourceName = Literal["Eurostat", "INE", "Banco de España"]
 
@@ -66,10 +67,9 @@ ChangeOrigin = Published | Calculated | None
 
 @dataclass(frozen=True)
 class Definition:
-    """One indicator, with the public texts of the contract."""
+    """One indicator; what is written about it is in texts.py."""
 
     id: IndicatorId
-    name: str
     block: Block
     frequency: Frequency
     source: Source
@@ -84,6 +84,11 @@ class Definition:
     level_decimals: int = 1
     change_decimals: int = 1
     breakdown_of: Literal["unemployment-rate"] | None = None
+
+    @property
+    def texts(self) -> Texts:
+        """Its name and explanations, as the screen shows them."""
+        return TEXTS[self.id]
 
     @property
     def calculation_unit(self) -> ChangeUnit:
@@ -113,7 +118,6 @@ def _bde_url(table: str) -> str:
 DEFINITIONS: Final = (
     Definition(
         id="gdp",
-        name="PIB",
         block="Actividad",
         frequency=Frequency.QUARTERLY,
         source=EUROSTAT,
@@ -128,7 +132,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="industrial-production",
-        name="Producción industrial",
         block="Actividad",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -143,7 +146,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="capital-goods-production",
-        name="Producción de bienes de equipo",
         block="Actividad",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -157,7 +159,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="household-consumption",
-        name="Consumo de los hogares",
         block="Actividad",
         frequency=Frequency.QUARTERLY,
         source=EUROSTAT,
@@ -172,7 +173,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="unemployment-rate",
-        name="Tasa de paro",
         block="Empleo",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -186,7 +186,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="construction-employment-expectations",
-        name="Expectativas de empleo en la construcción",
         block="Empleo",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -200,7 +199,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="consumer-confidence",
-        name="Confianza del consumidor",
         block="Confianza",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -214,7 +212,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="capacity-utilisation",
-        name="Utilización de la capacidad productiva",
         block="Confianza",
         frequency=Frequency.QUARTERLY,
         source=EUROSTAT,
@@ -228,7 +225,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="household-debt",
-        name="Deuda de los hogares",
         block="Hogares y crédito",
         frequency=Frequency.QUARTERLY,
         source=EUROSTAT,
@@ -242,7 +238,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="household-financing-growth",
-        name="Crecimiento de la financiación a los hogares",
         block="Hogares y crédito",
         frequency=Frequency.MONTHLY,
         source=BDE,
@@ -257,7 +252,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="household-saving-rate",
-        name="Tasa de ahorro de los hogares",
         block="Hogares y crédito",
         frequency=Frequency.QUARTERLY,
         source=EUROSTAT,
@@ -271,7 +265,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="doubtful-loans-ratio",
-        name="Ratio de créditos dudosos",
         block="Hogares y crédito",
         frequency=Frequency.MONTHLY,
         source=BDE,
@@ -285,7 +278,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="home-sales",
-        name="Compraventa de viviendas",
         block="Vivienda",
         frequency=Frequency.MONTHLY,
         source=INE,
@@ -300,7 +292,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="ten-year-bond-yield",
-        name="Bono a 10 años",
         block="Mercados y precios",
         frequency=Frequency.MONTHLY,
         source=BDE,
@@ -316,7 +307,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="inflation",
-        name="Inflación (IPCA)",
         block="Mercados y precios",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -331,7 +321,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="unemployment-rate-men",
-        name="Tasa de paro de hombres",
         block="Empleo",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -346,7 +335,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="unemployment-rate-women",
-        name="Tasa de paro de mujeres",
         block="Empleo",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,
@@ -361,7 +349,6 @@ DEFINITIONS: Final = (
     ),
     Definition(
         id="unemployment-rate-under-25",
-        name="Tasa de paro de menores de 25 años",
         block="Empleo",
         frequency=Frequency.MONTHLY,
         source=EUROSTAT,

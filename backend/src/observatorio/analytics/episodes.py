@@ -32,7 +32,11 @@ class Episode:
 
     def reference_periods(self, frequency: Frequency) -> tuple[date, ...]:
         """The 12 months or 4 quarters that end with the peak quarter."""
-        return _year_until(_last_period(self.peak, frequency), frequency)
+        return _year_until(self.reference_point(frequency), frequency)
+
+    def reference_point(self, frequency: Frequency) -> date:
+        """The last month of the peak quarter, or the peak quarter itself."""
+        return _last_period(self.peak, frequency)
 
 
 EPISODES = (
@@ -64,7 +68,7 @@ def compare_averages(series: Series, episode: Episode, unit: ChangeUnit) -> Comp
 
 def compare_points(series: Series, episode: Episode, unit: ChangeUnit) -> Comparison:
     """Value at the end of the peak quarter against the last value."""
-    reference = series.value_at(_last_period(episode.peak, series.frequency))
+    reference = series.value_at(episode.reference_point(series.frequency))
     current = series.observations[-1].value if series.observations else None
     return Comparison(reference, current, change(current, reference, unit))
 

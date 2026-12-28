@@ -282,9 +282,19 @@ def test_every_indicator(
     assert (body["id"], body["frequency"]) == (definition.id, definition.frequency)
     assert body["latest"] == {"period": end, "value": top, "flag": None}
     assert body["percentile"] == 100
+    # The lowest is the first of 2000: the levels of 1999 do not count.
+    assert (body["history_minimum"], body["history_maximum"]) == (100 + per_year, top)
+    assert body["name"] == definition.texts.name
+    assert body["technical_name"] == definition.texts.technical_name
+    assert body["what_it_measures"] == definition.texts.what_it_measures
     assert body["late_start"] is None
     assert [item["period"] for item in body["series"]] == every[per_year:]
     assert [c["label"] for c in body["comparisons"]] == ["2008", "2011-2013", "2020"]
+    assert [c["point_reference_period"] for c in body["comparisons"]] == (
+        ["2008-06", "2010-12", "2019-12"]
+        if is_monthly
+        else ["2008-Q2", "2010-Q4", "2019-Q4"]
+    )
     assert body["source"]["series_code"] == definition.series_code
 
     published = iter((0.8, 0.9))
@@ -379,6 +389,32 @@ def test_empty_last_month_is_the_latest(
     assert body["monthly_change"]["value"] is None
     assert body["yearly_change"]["value"] is None
     assert body["percentile"] is None
+    # The history still has them.
+    assert (body["history_minimum"], body["history_maximum"]) == (9, 10)
+    # The dates of the crises are fixed, with or without data.
+    assert body["comparisons"][0]["point"]["reference"] is None
+    assert body["comparisons"][0]["point_reference_period"] == "2008-06"
+
+
+def test_history_without_any_value_has_no_extremes(
+    client: TestClient, clean_engine: Engine
+) -> None:
+    store(clean_engine, {"1999-12": ("9", None), "2000-01": (None, "c")})
+
+    body = client.get(URL).json()
+
+    assert body["history_minimum"] is None
+    assert body["history_maximum"] is None
+
+
+def test_extremes_are_rounded_like_the_level(
+    client: TestClient, clean_engine: Engine
+) -> None:
+    store(clean_engine, {"2000-01": ("-12.25", None), "2000-02": ("12.25", None)})
+
+    body = client.get(URL).json()
+
+    assert (body["history_minimum"], body["history_maximum"]) == (-12.3, 12.3)
 
 
 def test_data_before_2000_only_feeds_the_changes(
@@ -590,7 +626,7 @@ def test_filter_only_cuts_the_series(
         assert len(series) == count
         start = every.index(series[0])
         assert series == every[start : start + count]
-    # Everything else: last value, changes, percentiles and comparisons.
+    # Everything else: last value, changes, percentiles, extremes, comparisons.
     assert body == whole
 
 

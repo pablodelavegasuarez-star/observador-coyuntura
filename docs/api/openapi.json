@@ -352,29 +352,6 @@
         "title": "ComparisonResult",
         "description": "Before the crisis against now (spec section 7)."
       },
-      "CrisisComparison": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "average": {
-            "$ref": "#/components/schemas/ComparisonResult"
-          },
-          "point": {
-            "$ref": "#/components/schemas/ComparisonResult"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "label",
-          "average",
-          "point"
-        ],
-        "title": "CrisisComparison",
-        "description": "The two comparisons with the time before one crisis."
-      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -548,6 +525,35 @@
         "title": "IndicatorSummary",
         "description": "What identifies an indicator; it needs no database."
       },
+      "MonthlyCrisisComparison": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "average": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "point_reference_period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Point Reference Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "average",
+          "point",
+          "point_reference_period"
+        ],
+        "title": "MonthlyCrisisComparison",
+        "description": "Comparisons of a monthly series with the time before one crisis."
+      },
       "MonthlyEpisode": {
         "properties": {
           "label": {
@@ -604,6 +610,21 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "technical_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technical Name"
+          },
+          "what_it_measures": {
+            "type": "string",
+            "title": "What It Measures"
           },
           "block": {
             "type": "string",
@@ -677,12 +698,27 @@
             ],
             "title": "Percentile"
           },
-          "comparisons": {
-            "items": {
-              "$ref": "#/components/schemas/CrisisComparison"
-            },
-            "type": "array",
-            "title": "Comparisons"
+          "history_minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Minimum"
+          },
+          "history_maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Maximum"
           },
           "source": {
             "$ref": "#/components/schemas/IndicatorSource"
@@ -717,6 +753,13 @@
               }
             ]
           },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyCrisisComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
           "series": {
             "items": {
               "$ref": "#/components/schemas/MonthlyObservation"
@@ -737,6 +780,8 @@
         "required": [
           "id",
           "name",
+          "technical_name",
+          "what_it_measures",
           "block",
           "breakdown_of",
           "unit",
@@ -745,12 +790,14 @@
           "change_decimals",
           "yearly_change",
           "percentile",
-          "comparisons",
+          "history_minimum",
+          "history_maximum",
           "source",
           "frequency",
           "late_start",
           "latest",
           "monthly_change",
+          "comparisons",
           "series",
           "episodes"
         ],
@@ -796,6 +843,35 @@
         ],
         "title": "MonthlyObservation",
         "description": "One month of the series; value null means \"no data\"."
+      },
+      "QuarterlyCrisisComparison": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "average": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "point_reference_period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Point Reference Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "average",
+          "point",
+          "point_reference_period"
+        ],
+        "title": "QuarterlyCrisisComparison",
+        "description": "Comparisons of a quarterly series with the time before one crisis."
       },
       "QuarterlyEpisode": {
         "properties": {
@@ -854,6 +930,21 @@
             "type": "string",
             "title": "Name"
           },
+          "technical_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technical Name"
+          },
+          "what_it_measures": {
+            "type": "string",
+            "title": "What It Measures"
+          },
           "block": {
             "type": "string",
             "enum": [
@@ -926,12 +1017,27 @@
             ],
             "title": "Percentile"
           },
-          "comparisons": {
-            "items": {
-              "$ref": "#/components/schemas/CrisisComparison"
-            },
-            "type": "array",
-            "title": "Comparisons"
+          "history_minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Minimum"
+          },
+          "history_maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Maximum"
           },
           "source": {
             "$ref": "#/components/schemas/IndicatorSource"
@@ -966,6 +1072,13 @@
               }
             ]
           },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyCrisisComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
           "series": {
             "items": {
               "$ref": "#/components/schemas/QuarterlyObservation"
@@ -986,6 +1099,8 @@
         "required": [
           "id",
           "name",
+          "technical_name",
+          "what_it_measures",
           "block",
           "breakdown_of",
           "unit",
@@ -994,12 +1109,14 @@
           "change_decimals",
           "yearly_change",
           "percentile",
-          "comparisons",
+          "history_minimum",
+          "history_maximum",
           "source",
           "frequency",
           "late_start",
           "latest",
           "quarterly_change",
+          "comparisons",
           "series",
           "episodes"
         ],

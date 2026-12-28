@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, get_args
 
 import pytest
-from contract_helpers import API_DOCS, FieldPath, at, load, objects
+from contract_helpers import API_DOCS, FieldPath, at, load, objects, table
 from pydantic import TypeAdapter, ValidationError
 
 from observatorio.analytics.changes import (
@@ -41,6 +41,7 @@ from observatorio.api.indicator_models import (
     MonthlyIndicatorResponse,
     QuarterlyIndicatorResponse,
 )
+from observatorio.api.texts import TEXTS
 from observatorio.ingestion.catalogue import load_catalogue
 
 MONTHLY = "indicator-monthly.fictitious.json"
@@ -68,16 +69,8 @@ def validate(
     return ADAPTER.validate_json(json.dumps(document))
 
 
-def table(first_header: str) -> list[list[str]]:
-    """Rows of the contract table whose first column has that header."""
-    lines = CONTRACT.splitlines()
-    start = next(i for i, x in enumerate(lines) if x.startswith(f"| {first_header} |"))
-    rows = []
-    for line in lines[start + 2 :]:
-        if not line.startswith("|"):
-            break
-        rows.append([cell.strip().strip("`") for cell in line.strip("|").split("|")])
-    return rows
+def contract_table(first_header: str) -> list[list[str]]:
+    return table(CONTRACT, first_header)
 
 
 def rounded(value: Decimal | None, decimals: int = 1) -> Decimal | None:
@@ -172,12 +165,15 @@ def test_list_rejects_a_missing_or_unknown_field(change: str) -> None:
         (MONTHLY, ("latest", "period"), "2026-10-01"),
         (MONTHLY, ("series", 0, "period"), "2000-Q1"),
         (MONTHLY, ("episodes", 0, "first_month"), "2008-Q3"),
+        (MONTHLY, ("comparisons", 0, "point_reference_period"), "2008-Q2"),
+        (MONTHLY, ("comparisons", 0, "point_reference_period"), None),
         (NOT_CALCULATED, ("late_start",), "2007-Q1"),
         (QUARTERLY, ("latest", "period"), "2026-07"),
         (QUARTERLY, ("latest", "period"), "2026-Q5"),
         (QUARTERLY, ("series", 0, "period"), "2000-01"),
         (QUARTERLY, ("episodes", 0, "first_quarter"), "2008-07"),
         (QUARTERLY, ("late_start",), "2007-01"),
+        (QUARTERLY, ("comparisons", 0, "point_reference_period"), "2008-06"),
         # More decimals than the indicator shows.
         (MONTHLY, ("latest", "value"), 10.25),
         (MONTHLY, ("yearly_change", "value"), 0.25),
@@ -185,6 +181,9 @@ def test_list_rejects_a_missing_or_unknown_field(change: str) -> None:
         (QUARTERLY, ("series", 0, "value"), 100000.5),
         (QUARTERLY, ("comparisons", 0, "point", "current"), 100000.5),
         (QUARTERLY, ("comparisons", 0, "point", "difference"), 0.25),
+        (MONTHLY, ("history_minimum",), 7.95),
+        (MONTHLY, ("history_maximum",), 26.45),
+        (QUARTERLY, ("history_maximum",), 100000.5),
         (MONTHLY, ("percentile",), 50.25),
         (MONTHLY, ("percentile",), 100.1),
         # Wrong types and values.
@@ -196,6 +195,7 @@ def test_list_rejects_a_missing_or_unknown_field(change: str) -> None:
         (MONTHLY, ("level_decimals",), True),
         (MONTHLY, ("id",), "unknown"),
         (MONTHLY, ("breakdown_of",), "gdp"),
+        (MONTHLY, ("what_it_measures",), None),
         (MONTHLY, ("frequency",), "A"),
         (MONTHLY, ("source", "updated_on"), "2026-12-02T11:00:00+01:00"),
         (MONTHLY, ("source", "fetched_on"), None),
@@ -305,6 +305,9 @@ def test_example_figures_match_the_calculations(name: str) -> None:
     calculate_short = monthly_change if is_monthly else quarterly_change
 
     assert exact(document["percentile"]) == rounded(percentile(series))
+    values = [o.value for o in series.observations if o.value is not None]
+    assert exact(document["history_minimum"]) == min(values)
+    assert exact(document["history_maximum"]) == max(values)
     for key, calculate in ((short, calculate_short), ("yearly_change", yearly_change)):
         change = document[key]
         if change is None:
@@ -343,13 +346,21 @@ def test_example_comparisons_match_the_calculations(name: str) -> None:
         return {k: v if k == "unit" else exact(v) for k, v in result.items()}
 
     assert [
-        (c["label"], written(c["average"]), written(c["point"]))
+        (
+            c["label"],
+            written(c["average"]),
+            written(c["point"]),
+            c["point_reference_period"],
+        )
         for c in document["comparisons"]
     ] == [
         (
             episode.label,
             shown(compare_averages(series, episode, unit)),
             shown(compare_points(series, episode, unit)),
+            period_text(
+                episode.reference_periods(series.frequency)[-1], series.frequency
+            ),
         )
         for episode in EPISODES
     ]
@@ -383,14 +394,14 @@ def test_list_example_matches_the_contract_and_the_ids() -> None:
         for i in load(LIST)["indicators"]
     ]
 
-    assert rows == [row[1:] for row in table("Orden")]
+    assert rows == [row[1:] for row in contract_table("Orden")]
     assert [row[0] for row in rows] == list(get_args(IndicatorId))
-    assert [row[0] for row in rows] == [row[0] for row in table("`id`")]
+    assert [row[0] for row in rows] == [row[0] for row in contract_table("`id`")]
 
 
 def test_contract_uses_every_series_of_the_catalogue_once() -> None:
     codes = []
-    for row in table("`id`"):
+    for row in contract_table("`id`"):
         codes.append(row[1])
         published = (re.fullmatch(r"Publicada: `?([^`]+)", cell) for cell in row[4:6])
         codes += [match[1] for match in published if match]
@@ -401,11 +412,14 @@ def test_contract_uses_every_series_of_the_catalogue_once() -> None:
 @pytest.mark.parametrize("name", INDICATORS)
 def test_example_matches_its_row_of_the_contract(name: str) -> None:
     document = load(name)
-    row = next(row for row in table("`id`") if row[0] == document["id"])
+    row = next(row for row in contract_table("`id`") if row[0] == document["id"])
     summary = next(i for i in load(LIST)["indicators"] if i["id"] == document["id"])
     short = "monthly_change" if document["frequency"] == "M" else "quarterly_change"
 
     assert {key: document[key] for key in summary} == summary
+    texts = TEXTS[document["id"]]
+    assert document["technical_name"] == texts.technical_name
+    assert document["what_it_measures"] == texts.what_it_measures
     assert row[1:4] == [
         document["source"]["series_code"],
         document["unit"],
@@ -419,7 +433,9 @@ def test_example_matches_its_row_of_the_contract(name: str) -> None:
             assert cell.startswith("Calculada" if change["calculated"] else "Publicada")
             assert change["unit"] == row[6]
     assert row[7] == f"{document['level_decimals']} / {document['change_decimals']}"
-    sources = [r for r in table("Indicadores") if f"`{document['id']}`" in f"`{r[0]}`"]
+    sources = [
+        r for r in contract_table("Indicadores") if f"`{document['id']}`" in f"`{r[0]}`"
+    ]
     assert [[r[1], r[2].strip("<>")] for r in sources] == [
         [document["source"]["name"], document["source"]["url"]]
     ]
@@ -433,13 +449,13 @@ def test_definitions_match_the_first_table_of_the_contract() -> None:
         [
             str(number),
             d.id,
-            d.name,
+            d.texts.name,
             d.block,
             d.frequency.value,
             d.breakdown_of or "null",
         ]
         for number, d in enumerate(DEFINITIONS, start=1)
-    ] == table("Orden")
+    ] == contract_table("Orden")
 
 
 def origin_matches(origin: ChangeOrigin, cell: str) -> bool:
@@ -452,7 +468,7 @@ def origin_matches(origin: ChangeOrigin, cell: str) -> bool:
 
 @pytest.mark.parametrize("definition", DEFINITIONS, ids=lambda d: d.id)
 def test_definition_matches_its_data_in_the_contract(definition: Definition) -> None:
-    row = next(row for row in table("`id`") if row[0] == definition.id)
+    row = next(row for row in contract_table("`id`") if row[0] == definition.id)
 
     assert row[1:4] == [definition.series_code, definition.unit, definition.adjustment]
     assert origin_matches(definition.short_change, row[4]), row[4]
@@ -461,7 +477,9 @@ def test_definition_matches_its_data_in_the_contract(definition: Definition) -> 
         definition.change_unit,
         f"{definition.level_decimals} / {definition.change_decimals}",
     ]
-    sources = [r for r in table("Indicadores") if f"`{definition.id}`" in f"`{r[0]}`"]
+    sources = [
+        r for r in contract_table("Indicadores") if f"`{definition.id}`" in f"`{r[0]}`"
+    ]
     assert [[r[1], r[2].strip("<>")] for r in sources] == [
         [definition.source.name, definition.url]
     ]

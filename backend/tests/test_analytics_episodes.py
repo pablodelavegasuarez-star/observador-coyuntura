@@ -108,6 +108,21 @@ def test_points_monthly() -> None:
     ) == Comparison(Decimal(12), Decimal(24), Decimal(100))
 
 
+@pytest.mark.parametrize(
+    ("frequency", "expected"),
+    [
+        (Frequency.MONTHLY, [(2008, 6), (2010, 12), (2019, 12)]),
+        (Frequency.QUARTERLY, [(2008, 4), (2010, 10), (2019, 10)]),
+    ],
+)
+def test_period_of_the_reference_point(
+    frequency: Frequency, expected: list[tuple[int, int]]
+) -> None:
+    assert [e.reference_point(frequency) for e in EPISODES] == [
+        date(year, month, 1) for year, month in expected
+    ]
+
+
 def test_quarterly_uses_four_quarters_and_the_peak_quarter() -> None:
     series = consecutive(Q, START, ["1", "2", "3", "4", "5", "6", "7", "8"])
     assert compare_averages(series, CRISIS_2008, ChangeUnit.POINTS) == Comparison(
