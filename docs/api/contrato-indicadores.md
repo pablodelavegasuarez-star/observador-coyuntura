@@ -33,19 +33,19 @@ Quince indicadores del cuadro y tres desgloses de la tasa de paro, en el orden e
 |---|---|---|---|---|---|
 | 1 | `gdp` | PIB | Actividad | `Q` | null |
 | 2 | `industrial-production` | Producción industrial | Actividad | `M` | null |
-| 3 | `capital-goods-production` | Producción de bienes de equipo | Actividad | `M` | null |
+| 3 | `capital-goods-production` | Bienes de equipo | Actividad | `M` | null |
 | 4 | `household-consumption` | Consumo de los hogares | Actividad | `Q` | null |
 | 5 | `unemployment-rate` | Tasa de paro | Empleo | `M` | null |
-| 6 | `construction-employment-expectations` | Expectativas de empleo en la construcción | Empleo | `M` | null |
+| 6 | `construction-employment-expectations` | Empleo previsto en la construcción | Empleo | `M` | null |
 | 7 | `consumer-confidence` | Confianza del consumidor | Confianza | `M` | null |
-| 8 | `capacity-utilisation` | Utilización de la capacidad productiva | Confianza | `Q` | null |
+| 8 | `capacity-utilisation` | Uso de la capacidad productiva | Confianza | `Q` | null |
 | 9 | `household-debt` | Deuda de los hogares | Hogares y crédito | `Q` | null |
-| 10 | `household-financing-growth` | Crecimiento de la financiación a los hogares | Hogares y crédito | `M` | null |
-| 11 | `household-saving-rate` | Tasa de ahorro de los hogares | Hogares y crédito | `Q` | null |
-| 12 | `doubtful-loans-ratio` | Ratio de créditos dudosos | Hogares y crédito | `M` | null |
+| 10 | `household-financing-growth` | Financiación a los hogares | Hogares y crédito | `M` | null |
+| 11 | `household-saving-rate` | Tasa de ahorro | Hogares y crédito | `Q` | null |
+| 12 | `doubtful-loans-ratio` | Créditos dudosos | Hogares y crédito | `M` | null |
 | 13 | `home-sales` | Compraventa de viviendas | Vivienda | `M` | null |
 | 14 | `ten-year-bond-yield` | Bono a 10 años | Mercados y precios | `M` | null |
-| 15 | `inflation` | Inflación (IPCA) | Mercados y precios | `M` | null |
+| 15 | `inflation` | Inflación | Mercados y precios | `M` | null |
 | 16 | `unemployment-rate-men` | Tasa de paro de hombres | Empleo | `M` | `unemployment-rate` |
 | 17 | `unemployment-rate-women` | Tasa de paro de mujeres | Empleo | `M` | `unemployment-rate` |
 | 18 | `unemployment-rate-under-25` | Tasa de paro de menores de 25 años | Empleo | `M` | `unemployment-rate` |

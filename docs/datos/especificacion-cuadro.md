@@ -57,7 +57,7 @@ La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y 
 
 Son los que ve el usuario, en este orden. 2026-12-28. **Decide: Pablo.** Los identificadores de la API están en su [contrato](../api/contrato-indicadores.md).
 
-Siete se acortaron en el bloque 6 ([nombres públicos](../diseno/especificacion-pantallas.md#nombres-públicos)). 2026-12-28. **Decide: Pablo.** La API y su contrato conservan los anteriores hasta el pull request que cambia el contrato. Las fichas (§3) mantienen el nombre técnico.
+Siete se acortaron en el bloque 6 ([nombres públicos](../diseno/especificacion-pantallas.md#nombres-públicos)). 2026-12-28. **Decide: Pablo.** Las fichas (§3) mantienen el nombre técnico.
 
 | Bloque | Nombres públicos |
 |---|---|

@@ -107,7 +107,7 @@ def build_answer(
 
     common = _CommonFields(
         id=definition.id,
-        name=definition.name,
+        name=definition.texts.name,
         block=definition.block,
         breakdown_of=definition.breakdown_of,
         unit=definition.unit,
