@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#F5B795" />
-  <path d="M5 23 L12 12 L19 18 L27 8" fill="none" stroke="#1D3A66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- The line and the dot of the brand, simplified to be told apart at 16 px.
+       The square makes it look the same on light and dark tabs. -->
+  <rect width="32" height="32" rx="6" fill="#FFF1E6" />
+  <path d="M4 22 L9 25 L16 7 L22 19 L25 16" fill="none" stroke="#1D3A66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="25" cy="16" r="4.5" fill="#C2390E" />
 </svg>

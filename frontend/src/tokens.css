@@ -13,6 +13,7 @@
   --color-line-on-context: #c9c4c0;
   --color-line-on-header: rgba(140, 62, 32, 0.28);
   --color-crisis-on-header: rgba(178, 58, 22, 0.17);
+  --color-brand-band: rgba(178, 58, 22, 0.2);
 
   --header-start: #fff1e6;
   --header-middle: #fcddca;
@@ -30,6 +31,8 @@
     "Libre Franklin Variable", "Libre Franklin Fallback", system-ui, sans-serif;
 
   --size-small: 0.875rem;
+  --size-navigation: 0.9375rem;
+  --size-brand: 1.5625rem;
   --size-body: 1rem;
   --size-subtitle: 1.25rem;
   --size-title: 1.75rem;
@@ -45,11 +48,14 @@
   --space-m: 1rem;
   --space-l: 1.5rem;
   --space-xl: 2.5rem;
+  /* On each side of the page. */
+  --space-page: 1rem;
   /* Front page: above and below each section, and between columns. */
   --space-section: 2.5rem;
   --space-columns: 1.5rem;
 
-  --width-content: 64rem;
+  /* 1216 px of contents and the two margins. */
+  --width-content: 80rem;
   --width-text: 42rem;
   --height-chart: 22rem;
   --height-small-chart: 3.5rem;
@@ -81,6 +87,8 @@
 /* The headlines of the updates fit in one line. */
 @media (min-width: 40rem) {
   :root {
+    --space-page: 2rem;
+    --size-brand: 1.875rem;
     --height-update: 2.5625rem;
     --height-fixed: 9.5rem;
   }
@@ -109,6 +117,7 @@
 /* On the narrowest phones, the longest texts take one line more. */
 @media (max-width: 22rem) {
   :root {
+    --size-brand: 1.3125rem;
     --height-figures: 12rem;
     --width-small-chart: 5rem;
     --height-unusual: 9.75rem;
