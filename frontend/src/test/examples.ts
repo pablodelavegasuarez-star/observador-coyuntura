@@ -1,13 +1,50 @@
-// Fictitious data of the API contract. Only tests may import this file.
-import complete from "../../../docs/api/examples/unemployment-rate.fictitious.json";
-import noData from "../../../docs/api/examples/unemployment-rate-no-data.fictitious.json";
-import type { UnemploymentRate } from "../api/unemploymentRate";
+// Fictitious data of the API contract, for the tests and the local examples.
+import homeSales from "../../../docs/api/examples/indicator-change-not-calculated.fictitious.json";
+import list from "../../../docs/api/examples/indicator-list.fictitious.json";
+import monthly from "../../../docs/api/examples/indicator-monthly.fictitious.json";
+import quarterly from "../../../docs/api/examples/indicator-quarterly.fictitious.json";
+import type { Indicator, IndicatorList } from "../api/indicator";
 
-// The import types text fields as plain strings; the contract check in
-// unemploymentRate.test.ts proves that both examples have this shape.
-export const completeExample = complete as UnemploymentRate;
-export const noDataExample = noData as UnemploymentRate;
+// The import types text fields as plain strings; indicator.test.ts proves that
+// the examples have these shapes.
+export const listExample = list as IndicatorList;
+export const monthlyExample = monthly as Extract<Indicator, { frequency: "M" }>;
+export const quarterlyExample = quarterly as Extract<
+  Indicator,
+  { frequency: "Q" }
+>;
+export const homeSalesExample = homeSales as typeof monthlyExample;
 
-export function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status });
+const empty = { ...monthlyExample.latest, value: null, flag: null };
+
+/** The same answer when the last month and May 2014 have no figure. */
+export const noDataExample: typeof monthlyExample = {
+  ...monthlyExample,
+  latest: empty,
+  percentile: null,
+  monthly_change: { ...monthlyExample.monthly_change!, value: null },
+  yearly_change: { ...monthlyExample.yearly_change!, value: null },
+  comparisons: monthlyExample.comparisons.map((item) => ({
+    ...item,
+    average: { ...item.average, current: null, difference: null },
+    point: { ...item.point, current: null, difference: null },
+  })),
+  series: monthlyExample.series.map((item) =>
+    item.period === empty.period
+      ? empty
+      : item.period === "2014-05"
+        ? { ...item, value: null, flag: null }
+        : item,
+  ),
+  source: { ...monthlyExample.source, updated_on: null },
+};
+
+/** Answer of the contract with the identity of any of the 18 indicators. */
+export function exampleOf(id: string): Indicator | undefined {
+  const summary = listExample.indicators.find((item) => item.id === id);
+  if (summary === undefined || id === homeSalesExample.id) {
+    return summary && homeSalesExample;
+  }
+  const example = summary.frequency === "Q" ? quarterlyExample : monthlyExample;
+  return { ...example, ...summary } as Indicator;
 }

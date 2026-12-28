@@ -45,6 +45,14 @@ Los valores se guardan en el panel de Render, nunca en el repositorio.
 
 El formato de las dos últimas está en el [contrato](docs/api/contrato-indicadores.md#conexión-entre-la-pantalla-y-la-api). La web tiene además `SKIP_INSTALL_DEPS` ([ADR-008](docs/adr/ADR-008-frontend.md#una-sola-instalación-de-dependencias)).
 
+### Regla de rutas de la web
+
+Las fichas tienen dirección propia (`/indicadores/pib`), pero la web publicada es un solo `index.html`. Sin esta regla, recargar una ficha da 404. Se configura en el panel de Render, en el sitio estático, pestaña **Redirects/Rewrites** ([ADR-017](docs/adr/ADR-017-rutas-del-frontend.md#configuración-en-render)):
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/*` | `/index.html` | Rewrite |
+
 ## API en local
 
 Necesita [uv](https://docs.astral.sh/uv/) y PostgreSQL 18 ([ADR-009](docs/adr/ADR-009-base-de-datos.md)), con una base `observatorio_dev` cuyo dueño sea el rol `observatorio`.
@@ -95,12 +103,12 @@ Sin esa variable, la pantalla muestra «Datos no disponibles». Los comandos se 
 
 ### Ejemplos con datos ficticios
 
-Enseñan la pantalla sin API ni base de datos. Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
+Enseñan la web sin API ni base de datos. Solo tienen datos la tasa de paro (sin sus grupos), el PIB y las compraventas; los demás salen como «no disponibles». Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
 
 | Ejemplo | Comando | Dirección |
 | --- | --- | --- |
 | Respuesta completa, con avisos | `npm run dev:example` | <http://localhost:5174> |
-| Último mes sin dato | `npm run dev:example-no-data` | <http://localhost:5175> |
+| Último mes del paro sin dato | `npm run dev:example-no-data` | <http://localhost:5175> |
 
 Se pueden abrir los dos a la vez. Cada uno usa siempre su puerto: si está ocupado, el comando falla.
 

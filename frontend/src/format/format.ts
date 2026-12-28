@@ -1,5 +1,6 @@
 // Spanish formatting only: nothing here calculates or rounds. The API sends
-// numbers already rounded to one decimal, and the contract check enforces it.
+// numbers already rounded, and the check on arrival enforces it.
+import type { Difference, Frequency, IndicatorChange } from "../api/indicator";
 
 const MONTH_NAMES = [
   "enero",
@@ -15,8 +16,9 @@ const MONTH_NAMES = [
   "noviembre",
   "diciembre",
 ] as const;
+const QUARTER_NAMES = ["primer", "segundo", "tercer", "cuarto"] as const;
 
-// Eurostat codes, from the table in docs/api/contrato-indicadores.md.
+// Codes of the sources, from the table in docs/api/contrato-indicadores.md.
 const FLAG_MEANINGS: ReadonlyMap<string, string> = new Map([
   ["b", "Ruptura de la serie"],
   ["c", "Confidencial"],
@@ -29,44 +31,105 @@ const FLAG_MEANINGS: ReadonlyMap<string, string> = new Map([
   ["z", "No aplicable"],
 ]);
 
-export const NO_DATA = "Sin dato";
+export const NO_DATA = "sin dato";
 
-const plain = new Intl.NumberFormat("es-ES", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-const signed = new Intl.NumberFormat("es-ES", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  signDisplay: "exceptZero",
-});
+/** Singular and plural of the periods of a series. */
+export const PERIOD_WORDS = {
+  M: { one: "mes", many: "meses", inAYear: 12 },
+  Q: { one: "trimestre", many: "trimestres", inAYear: 4 },
+} as const satisfies Record<Frequency, unknown>;
 
 function withMinusSign(text: string): string {
   return text.replace("-", "−");
 }
 
-/** 10 -> "10,0" */
-export function formatNumber(value: number): string {
-  return withMinusSign(plain.format(value));
+/** 10 with one decimal -> "10,0" */
+export function formatNumber(value: number, decimals: number): string {
+  return withMinusSign(
+    value.toLocaleString("es-ES", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }),
+  );
 }
 
 /** 0.3 -> "+0,3"; -0.3 -> "−0,3"; 0 -> "0,0" */
-export function formatChange(value: number): string {
-  return withMinusSign(signed.format(value));
+export function formatSigned(value: number, decimals: number): string {
+  const text = formatNumber(value, decimals);
+  return value > 0 ? `+${text}` : text;
 }
 
-/** "2026-10" -> "octubre de 2026" */
-export function formatMonth(period: string): string {
-  const name = MONTH_NAMES[Number(period.slice(5, 7)) - 1] ?? "";
-  return `${name} de ${period.slice(0, 4)}`;
+/** On screen, percentage points are just "puntos" (rule P13). */
+export function formatUnit(unit: IndicatorChange["unit"]): string {
+  return unit === "p. p." ? "puntos" : unit;
+}
+
+/** "% del PIB" -> the "%" goes with the figure and "del PIB" below it. */
+export function splitUnit(unit: string): { symbol: string; rest: string } {
+  if (!unit.startsWith("%")) {
+    return { symbol: "", rest: unit };
+  }
+  const rest = unit.slice(1).trim();
+  return { symbol: "%", rest: /^\((.*)\)$/.exec(rest)?.[1] ?? rest };
+}
+
+/** A level with its "%" if it has one: "10,3 %", "359.294". */
+export function formatLevel(
+  value: number | null,
+  data: { readonly unit: string; readonly level_decimals: number },
+): string {
+  if (value === null) {
+    return NO_DATA;
+  }
+  const { symbol } = splitUnit(data.unit);
+  return `${formatNumber(value, data.level_decimals)}${symbol && ` ${symbol}`}`;
+}
+
+/** Amount without sign and its direction: "0,5 puntos menos". */
+export function formatDifference(
+  { unit }: Difference,
+  difference: number,
+  decimals: number,
+): string {
+  if (difference === 0) {
+    return "igual";
+  }
+  const amount = formatNumber(difference, decimals).replace("−", "");
+  return `${amount} ${formatUnit(unit)} ${difference > 0 ? "más" : "menos"}`;
+}
+
+/** "2026-10" -> "octubre de 2026"; "2026-Q3" -> "tercer trimestre de 2026" */
+export function formatPeriod(period: string): string {
+  const year = period.slice(0, 4);
+  if (period[5] === "Q") {
+    const name = QUARTER_NAMES[Number(period[6]) - 1] ?? "";
+    return `${name} trimestre de ${year}`;
+  }
+  return `${MONTH_NAMES[Number(period.slice(5, 7)) - 1] ?? ""} de ${year}`;
+}
+
+/** "de enero de 2020 a junio de 2020"; quarters take the article: "del primer
+    trimestre de 2020 al segundo trimestre de 2020". */
+export function formatRange(first: string, last: string): string {
+  const [from, to] = first[5] === "Q" ? ["del", "al"] : ["de", "a"];
+  return `${from} ${formatPeriod(first)} ${to} ${formatPeriod(last)}`;
 }
 
 /** "2026-12-02" -> "2 de diciembre de 2026" */
 export function formatDay(day: string): string {
-  return `${String(Number(day.slice(8)))} de ${formatMonth(day)}`;
+  return `${String(Number(day.slice(8)))} de ${formatPeriod(day)}`;
 }
 
-/** Meaning of a Eurostat flag; an unknown code is shown untranslated. */
+export function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Meaning of a flag; an unknown code is shown untranslated. */
 export function describeFlag(flag: string): string {
   return FLAG_MEANINGS.get(flag) ?? flag;
+}
+
+/** Eurostat writes "p" and the INE writes the whole word (rule P4). */
+export function isProvisional(flag: string | null): boolean {
+  return flag === "p" || flag === "Provisional";
 }

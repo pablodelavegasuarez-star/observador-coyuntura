@@ -15,7 +15,7 @@ export default function Loading(): JSX.Element {
   }, []);
 
   return (
-    <section role="status">
+    <div role="status">
       <p>Cargando los datos…</p>
       {slow && (
         <p>
@@ -23,6 +23,6 @@ export default function Loading(): JSX.Element {
           un minuto en arrancar. No hace falta que recargues la página.
         </p>
       )}
-    </section>
+    </div>
   );
 }

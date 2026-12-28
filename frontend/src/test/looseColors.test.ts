@@ -47,7 +47,7 @@ const code = import.meta.glob<string>(
 
 test("no colour is written outside tokens.css", () => {
   expect(styles["../index.css"]).toContain("var(--color-text)");
-  expect(Object.keys(code)).toContain("../components/UnemploymentChart.tsx");
+  expect(Object.keys(code)).toContain("../components/HistoryChart.tsx");
   const loose = [
     ...Object.entries(styles).map(([file, text]) => [file, findInCss(text)]),
     ...Object.entries(code).map(([file, text]) => [file, findInCode(text)]),

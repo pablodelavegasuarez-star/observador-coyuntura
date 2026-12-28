@@ -53,6 +53,33 @@ La ficha dice, en «Cómo leer este dato», el nombre técnico: el que había an
 
 Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Radiografía** y **Metodología**. Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
 
+### Direcciones
+
+2026-12-28. **Decide: Pablo.**
+
+| Ficha | Dirección |
+|---|---|
+| PIB | `/indicadores/pib` |
+| Producción industrial | `/indicadores/produccion-industrial` |
+| Bienes de equipo | `/indicadores/bienes-de-equipo` |
+| Consumo de los hogares | `/indicadores/consumo-de-los-hogares` |
+| Tasa de paro | `/indicadores/tasa-de-paro` |
+| Empleo previsto en la construcción | `/indicadores/empleo-previsto-en-la-construccion` |
+| Confianza del consumidor | `/indicadores/confianza-del-consumidor` |
+| Uso de la capacidad productiva | `/indicadores/uso-de-la-capacidad-productiva` |
+| Deuda de los hogares | `/indicadores/deuda-de-los-hogares` |
+| Financiación a los hogares | `/indicadores/financiacion-a-los-hogares` |
+| Tasa de ahorro | `/indicadores/tasa-de-ahorro` |
+| Créditos dudosos | `/indicadores/creditos-dudosos` |
+| Compraventa de viviendas | `/indicadores/compraventa-de-viviendas` |
+| Bono a 10 años | `/indicadores/bono-del-estado` |
+| Inflación | `/indicadores/inflacion` |
+
+- `/indicadores` es el índice, por bloques. Hasta que haya portada, `/` muestra la ficha del paro.
+- Los grupos del paro van en `?grupo=`: `hombres`, `mujeres` o `menores-de-25`. Total no lleva parámetro, y un grupo desconocido muestra Total.
+- Una dirección que no existe muestra «Página no encontrada», con un enlace a los indicadores.
+- Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo no se pierden ni el foco ni la posición.
+
 ## 4. Portada
 
 De arriba abajo:
@@ -212,10 +239,24 @@ La misma para los 15. De arriba abajo:
 - Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto da menos y la media, más.
 - Textos: «más», «menos» o «igual que», según la diferencia redondeada.
 - Aviso fijo: la referencia de 2011 ya estaba afectada por la crisis de 2008.
+- Las comparaciones no llevan `(p)`, aunque el último dato sea provisional: la marca ya va junto a ese dato y a sus variaciones (P4). 2026-12-28. **Decide: Pablo.**
 
 ### 5.3 Avisos propios de cada indicador
 
 Salen de la lista del §9 de la especificación del cuadro. Texto breve en la ficha y explicación completa en Metodología. Por ejemplo, la producción industrial: toda la serie es provisional porque se recalcula con cada actualización.
+
+**Excepción a P12:** estos textos viven en un único fichero del frontend, [`notices.ts`](../../frontend/src/notices.ts), y no en la API, porque su explicación completa irá en Metodología, también en el frontend. Es la solución definitiva. 2026-12-28. **Decide: Pablo.**
+
+| Ficha | Aviso |
+|---|---|
+| Tasa de paro y sus grupos | Los últimos meses son estimaciones provisionales: Eurostat las calcula mientras no tiene la encuesta trimestral. No llevan (p) porque Eurostat no los marca en los datos. |
+| Producción industrial y bienes de equipo | Toda la serie es provisional, no solo el último dato: se recalcula entera con cada actualización del ajuste estacional. |
+| Confianza del consumidor | De octubre de 2024 a abril de 2025, los datos son estimaciones de la Comisión Europea, por un cambio de proveedor de la encuesta. La Comisión también ajustó los datos anteriores para que la serie sea coherente. |
+| Compraventa de viviendas | Los datos empiezan en 2007. La serie no está desestacionalizada, así que solo mostramos la variación frente al mismo mes del año anterior. |
+| Bono a 10 años | En 2011 y 2012 reflejó la crisis de deuda (la prima de riesgo), más que adelantarse a ella. |
+| Inflación | Es la subida de los precios en un año. La variación compara esa cifra con la del mes anterior; no es lo que subieron los precios en el mes. |
+
+Los otros ocho no llevan aviso propio: el §9 no recoge ninguno. Textos validados: 2026-12-28. **Decide: Pablo.**
 
 ## 6. Qué le falta a la API
 
@@ -258,7 +299,6 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 
 ## 9. Pendiente
 
-- Textos de los avisos propios de cada indicador (5.3).
 - Diseño de Indicadores, Hoy frente a las crisis, Radiografía y Metodología.
 - Comentarios de las personas que han visto el boceto.
 
