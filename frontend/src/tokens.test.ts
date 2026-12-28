@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import styles from "./index.css?raw";
+import frontStyles from "./frontPage.css?raw";
 import tokens from "./tokens.css?raw";
 
 type Rgb = readonly [number, number, number];
@@ -48,6 +49,7 @@ const TEXT = 4.5;
 const GRAPHIC = 3;
 
 const page = hex("--color-page");
+const context = hex("--color-context");
 const stops = ["--header-start", "--header-middle", "--header-end"].map(hex);
 const darkest = stops.reduce((a, b) => (luminance(a) < luminance(b) ? a : b));
 const darkestBand = over("--color-crisis-on-header", darkest);
@@ -70,6 +72,20 @@ test("the main text can also be read on a crisis band of the header", () => {
   );
 });
 
+test.each(["--color-text", "--color-text-secondary", "--color-accent"])(
+  "%s can be read on the grey of the notes",
+  (name) => {
+    expect(contrast(hex(name), context)).toBeGreaterThanOrEqual(TEXT);
+  },
+);
+
+test("the small charts stand out on white and on a crisis", () => {
+  const band = hex("--color-crisis");
+  expect(contrast(hex("--color-accent"), band)).toBeGreaterThanOrEqual(GRAPHIC);
+  expect(contrast(hex("--color-today"), page)).toBeGreaterThanOrEqual(GRAPHIC);
+  expect(contrast(hex("--color-today"), band)).toBeGreaterThanOrEqual(GRAPHIC);
+});
+
 test("white text can be read on the buttons", () => {
   expect(contrast(page, hex("--color-accent"))).toBeGreaterThanOrEqual(TEXT);
 });
@@ -86,7 +102,7 @@ test("the line and the latest point stand out as graphics", () => {
 // Rule P7 of docs/diseno/especificacion-pantallas.md: 3.1:1 is not enough.
 test("the dark orange is never a text colour", () => {
   expect(contrast(hex("--color-today"), darkest)).toBeLessThan(TEXT);
-  expect(styles).not.toMatch(/[^-]color:\s*var\(--color-today\)/);
+  expect(styles + frontStyles).not.toMatch(/[^-]color:\s*var\(--color-today\)/);
 });
 
 test("the fonts have their adjusted fallback next to them", () => {

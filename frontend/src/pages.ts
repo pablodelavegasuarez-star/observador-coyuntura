@@ -209,6 +209,7 @@ export const INDEX_PATH = "/indicadores";
 
 export type Page =
   | { readonly kind: "indicator"; readonly key: string; page: IndicatorPage }
+  | { readonly kind: "front"; readonly key: string }
   | { readonly kind: "index"; readonly key: string }
   | { readonly kind: "not-found"; readonly key: string };
 
@@ -221,7 +222,7 @@ export function pageOf(id: IndicatorId): IndicatorPage | undefined {
 export function findPage(path: string): Page {
   const clean = path.replace(/\/+$/, "");
   if (clean === "") {
-    return { kind: "indicator", key: UNEMPLOYMENT.id, page: UNEMPLOYMENT };
+    return { kind: "front", key: "front" };
   }
   if (clean === INDEX_PATH) {
     return { kind: "index", key: "index" };

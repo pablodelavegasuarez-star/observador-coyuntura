@@ -38,8 +38,8 @@ test("every page is found at its own address, with or without final bar", () => 
 });
 
 test.each<[string, Page["kind"]]>([
-  ["/", "indicator"],
-  ["", "indicator"],
+  ["/", "front"],
+  ["", "front"],
   ["/indicadores", "index"],
   ["/indicadores/", "index"],
   ["/indicadores/bono-a-10-anos", "not-found"],

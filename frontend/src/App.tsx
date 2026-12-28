@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { useLocation, useSearch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import FrontPageScreen from "./components/FrontPageScreen";
 import IndexScreen from "./components/IndexScreen";
 import IndicatorScreen from "./components/IndicatorScreen";
 import NotFoundScreen from "./components/NotFoundScreen";
 import PageHeading from "./components/PageHeading";
 import PageLayout from "./components/PageLayout";
 import Unavailable from "./components/Unavailable";
-import { findPage } from "./pages";
+import { FRONT_NAME, findPage, type Page } from "./pages";
 
 /** On another page, move the focus to its heading, so that a screen reader
     reads it, and go to the top. Choosing a group is the same page: the focus
@@ -41,6 +42,14 @@ function usePageArrival(pageKey: string, address: string): void {
   }, [pageKey, address]);
 }
 
+/** Heading if the page cannot be drawn. */
+function headingOf(page: Page): string {
+  if (page.kind === "indicator") {
+    return page.page.name;
+  }
+  return page.kind === "front" ? FRONT_NAME : "Indicadores";
+}
+
 export default function App(): JSX.Element {
   const [path] = useLocation();
   const search = useSearch();
@@ -57,17 +66,12 @@ export default function App(): JSX.Element {
     <ErrorBoundary
       key={`${page.key} ${String(attempt)}`}
       fallback={
-        <PageLayout
-          header={
-            <PageHeading>
-              {page.kind === "indicator" ? page.page.name : "Indicadores"}
-            </PageHeading>
-          }
-        >
+        <PageLayout header={<PageHeading>{headingOf(page)}</PageHeading>}>
           <Unavailable onRetry={retry} />
         </PageLayout>
       }
     >
+      {page.kind === "front" && <FrontPageScreen />}
       {page.kind === "indicator" && <IndicatorScreen page={page.page} />}
       {page.kind === "index" && <IndexScreen onRetry={retry} />}
       {page.kind === "not-found" && <NotFoundScreen />}

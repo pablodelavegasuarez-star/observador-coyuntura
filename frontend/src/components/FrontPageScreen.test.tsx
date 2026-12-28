@@ -1,0 +1,235 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import App from "../App";
+import { FIXED_IDS, INDICATOR_PAGES, pagePath } from "../pages";
+import { jsonResponse, pretendApi } from "../test/api";
+import {
+  exampleOf,
+  frontPageExample,
+  homeSalesExample,
+  noDataExample,
+} from "../test/examples";
+import { SLOW_NOTICE_MS } from "./Loading";
+
+const { answers, open } = pretendApi();
+const HEADLINE = /^La inflación baja al 2,5\s%/;
+
+function region(name: string): HTMLElement {
+  return screen.getByRole("region", { name });
+}
+
+/** Opens the front page and waits until every piece has its answer. */
+async function visit(): Promise<void> {
+  open("/");
+  render(<App />);
+  // The first time, the file of the big chart takes longer.
+  await vi.waitFor(
+    () => {
+      expect(document.body.textContent).not.toContain("Cargando");
+    },
+    { timeout: 4_000 },
+  );
+}
+
+test("has its five parts in order, and the notes at the end", async () => {
+  await visit();
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "La economía española, hoy",
+  );
+  expect(document.title).toBe(
+    "La economía española, hoy · Observador de coyuntura",
+  );
+  const names = screen
+    .getAllByRole("region")
+    .map(
+      (item) =>
+        item.getAttribute("aria-label") ??
+        item.querySelector("h2")?.textContent.replace(/\s/g, " "),
+    );
+  expect(names).toEqual([
+    "La inflación baja al 2,5 % en noviembre de 2026",
+    "Cuatro cifras de la economía",
+    "Lo que se sale de lo normal",
+    "Últimas actualizaciones",
+    "Los 15 indicadores",
+    "Cómo leer estos datos",
+  ]);
+});
+
+test("the header has the period, the change and the three comparisons", async () => {
+  await visit();
+  const text = screen.getByRole("region", { name: HEADLINE }).textContent;
+  expect(text).toContain("Octubre de 2026, Eurostat");
+  expect(text).toContain("−0,3 puntos* (calculado por nosotros)");
+  expect(text).toContain("Frente al mes anterior");
+  expect(text).toContain(
+    "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
+  );
+  expect(text).toContain("que justo antes de la crisis de 2011-2013");
+  // The comparison of averages stays in the page of the indicator.
+  expect(text).not.toContain("Con la media");
+});
+
+test("shows the texts of the API and its order, without choosing", async () => {
+  await visit();
+  const unusual = region("Lo que se sale de lo normal");
+  const items = within(unusual).getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  expect(items[0]?.textContent).toContain("Compraventa de viviendas");
+  expect(items[0]?.textContent).toMatch(/\+11,7 % en un año\*/);
+  expect(items[0]?.textContent).toContain("Ninguna bajada mayor desde 2008");
+  expect(unusual.textContent).toContain(
+    "No significa que sean buenos ni malos.",
+  );
+  const links = within(region("Últimas actualizaciones")).getAllByRole("link");
+  expect(links.map((link) => link.textContent.replace(/\s/g, " "))).toEqual(
+    frontPageExample.latest_updates.map(({ headline }) => headline),
+  );
+  expect(region("Últimas actualizaciones").textContent).toContain(
+    "27 de diciembre de 2026",
+  );
+});
+
+test("every indicator leads to its page, by blocks", async () => {
+  await visit();
+  const cards = region("Los 15 indicadores");
+  const links = within(cards).getAllByRole("link");
+  expect(links.map((link) => link.getAttribute("href"))).toEqual(
+    INDICATOR_PAGES.map((page) => pagePath(page)),
+  );
+  expect(
+    within(cards)
+      .getAllByRole("heading", { level: 3 })
+      .map(({ textContent }) => textContent),
+  ).toEqual([...new Set(INDICATOR_PAGES.map(({ block }) => block))]);
+  expect(
+    within(region("Cuatro cifras de la economía"))
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href")),
+  ).toEqual(
+    FIXED_IDS.map((id) =>
+      pagePath(INDICATOR_PAGES.find((page) => page.id === id)!),
+    ),
+  );
+});
+
+test("each card has the figure and the change of the specification", async () => {
+  await visit();
+  const [gdp, , , , unemployment] = within(
+    region("Los 15 indicadores"),
+  ).getAllByRole("listitem");
+  // Yearly change, and then the short one.
+  expect(gdp?.textContent).toContain("−0,6 % (p)(dato provisional) en un año");
+  expect(gdp?.textContent).toContain("−0,9 % en un trimestre (p)");
+  // Level, and then the yearly change.
+  expect(unemployment?.textContent).toContain("21,2 %");
+  expect(unemployment?.textContent).toContain("−3,6 puntos en un año*");
+  expect(region("Los 15 indicadores").textContent).toContain(
+    `${homeSalesExample.source.name}. Datos desde 2007`,
+  );
+});
+
+test("if the front page fails, the figures and the 15 are still there", async () => {
+  answers["front-page"] = () => jsonResponse({}, 503);
+  await visit();
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  expect(screen.getByRole("alert").textContent).toContain(
+    "No hemos podido obtener el titular.",
+  );
+  expect(document.querySelectorAll(".small-chart")).toHaveLength(15);
+  expect(region("Cuatro cifras de la economía").textContent).toContain(
+    "21,2 %",
+  );
+
+  delete answers["front-page"];
+  fireEvent.click(
+    screen.getByRole("button", { name: "Reintentar: el titular" }),
+  );
+  await screen.findByRole("heading", { name: HEADLINE });
+  expect(region("Últimas actualizaciones").textContent).not.toContain(
+    "No disponible",
+  );
+});
+
+test("if an indicator fails, only its pieces do, and it can be retried", async () => {
+  answers.gdp = () => jsonResponse({}, 503);
+  await visit();
+  expect(screen.queryByRole("alert")).toBeNull();
+  const buttons = screen.getAllByRole("button", { name: "Reintentar: PIB" });
+  // In the four figures and in the cards.
+  expect(buttons).toHaveLength(2);
+  expect(document.querySelectorAll(".small-chart")).toHaveLength(14);
+  delete answers.gdp;
+  fireEvent.click(buttons[0]!);
+  await vi.waitFor(() => {
+    expect(document.querySelectorAll(".small-chart")).toHaveLength(15);
+  });
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("if the one that opens fails, its headline is still there", async () => {
+  answers.inflation = () => jsonResponse({}, 503);
+  await visit();
+  const lead = screen.getByRole("region", { name: HEADLINE });
+  expect(lead.textContent).toContain("No disponible.");
+  expect(lead.textContent).not.toMatch(/undefined|null/);
+});
+
+test("says «sin dato» instead of zero", async () => {
+  answers["unemployment-rate"] = () => jsonResponse(noDataExample);
+  answers.inflation = () =>
+    jsonResponse({ ...exampleOf("inflation"), ...dataOf(noDataExample) });
+  await visit();
+  const lead = screen.getByRole("region", { name: HEADLINE }).textContent;
+  expect(lead).toContain("sin dato Frente al mes anterior");
+  expect(lead).toContain("Frente a justo antes de la crisis de 2008: sin dato");
+  const card = within(region("Los 15 indicadores")).getAllByRole(
+    "listitem",
+  )[4]!;
+  expect(card.textContent).toContain("sin dato de la población activa");
+  expect(card.textContent).toContain("sin dato en un año");
+  // Without today's value there is no dot of today.
+  expect(card.querySelector(".today-dot")).toBeNull();
+  expect(document.body.textContent).not.toMatch(/null|NaN/);
+});
+
+function dataOf(example: typeof noDataExample): object {
+  const { latest, series, monthly_change, yearly_change, comparisons } =
+    example;
+  return { latest, series, monthly_change, yearly_change, comparisons };
+}
+
+test("without anything to highlight, says so", async () => {
+  answers["front-page"] = () =>
+    jsonResponse({ lead: null, unusual: [], latest_updates: [] });
+  await visit();
+  expect(document.body.textContent).toContain("Titular: sin dato.");
+  expect(region("Últimas actualizaciones").textContent).toContain("Sin dato.");
+});
+
+test("while it loads, the names are there and one notice explains why", async () => {
+  vi.useFakeTimers();
+  for (const id of ["front-page", ...INDICATOR_PAGES.map((page) => page.id)]) {
+    answers[id] = () => new Promise(() => undefined);
+  }
+  open("/");
+  render(<App />);
+  expect(
+    within(region("Los 15 indicadores")).getAllByRole("link"),
+  ).toHaveLength(15);
+  await act(() => vi.advanceTimersByTimeAsync(SLOW_NOTICE_MS));
+  expect(screen.getAllByRole("status")).toHaveLength(1);
+  expect(screen.getByRole("status").textContent).toContain(
+    "alrededor de un minuto",
+  );
+});
+
+test("the navigation goes to the front page and back", async () => {
+  open("/indicadores");
+  render(<App />);
+  fireEvent.click(screen.getByRole("link", { name: "Portada" }));
+  const heading = screen.getByRole("heading", { level: 1 });
+  expect(heading.textContent).toBe("La economía española, hoy");
+  expect(document.activeElement).toBe(heading);
+  await screen.findByRole("heading", { name: HEADLINE });
+});

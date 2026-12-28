@@ -11,10 +11,11 @@ vi.mock("./HistoryChart", () => {
 });
 vi.mock("../reloadPage", () => ({ reloadPage: vi.fn() }));
 
-pretendApi();
+const { open } = pretendApi();
 
 test("keeps the page and offers to reload if the chart file cannot be downloaded", async () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
+  open("/indicadores/tasa-de-paro");
   render(<App />);
   const button = await screen.findByRole("button", {
     name: "Recargar la página",
