@@ -1,7 +1,9 @@
-// The two questions the site asks the API.
+// The three questions the site asks the API.
+import { isFrontPage } from "./frontPage";
 import {
   isIndicator,
   isIndicatorList,
+  type FrontPage,
   type Indicator,
   type IndicatorId,
   type IndicatorList,
@@ -30,6 +32,17 @@ export function loadIndicatorList(
     import.meta.env.VITE_API_BASE_URL,
     "/indicators",
     isIndicatorList,
+    cancelled,
+  );
+}
+
+export function loadFrontPage(
+  cancelled: AbortSignal,
+): Promise<FrontPage | null> {
+  return loadAnswer(
+    import.meta.env.VITE_API_BASE_URL,
+    "/front-page",
+    isFrontPage,
     cancelled,
   );
 }

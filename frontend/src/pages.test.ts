@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import contract from "../../docs/api/contrato-indicadores.md?raw";
+import screens from "../../docs/diseno/especificacion-pantallas.md?raw";
 import {
   INDICATOR_PAGES,
   findGroup,
@@ -38,6 +39,7 @@ test("every page is found at its own address, with or without final bar", () => 
 
 test.each<[string, Page["kind"]]>([
   ["/", "indicator"],
+  ["", "indicator"],
   ["/indicadores", "index"],
   ["/indicadores/", "index"],
   ["/indicadores/bono-a-10-anos", "not-found"],
@@ -73,5 +75,30 @@ test.each(INDICATOR_PAGES)(
     expect(own.length + missing.length).toBe(2);
     expect(changes).toBe(own.length);
     expect(unitLines === 0).toBe(unit === "%");
+  },
+);
+
+test("the blocks are those of the API, and each one goes together", () => {
+  const blocks = INDICATOR_PAGES.map(({ block }) => block);
+  expect(blocks).toEqual(
+    listExample.indicators
+      .filter((item) => item.breakdown_of === null)
+      .map(({ block }) => block),
+  );
+  const changes = blocks.filter((block, index) => block !== blocks[index - 1]);
+  expect(changes).toHaveLength(6);
+  expect(new Set(changes).size).toBe(6);
+});
+
+test.each(INDICATOR_PAGES)(
+  "the main figure of $slug is that of the specification",
+  ({ name, figure }) => {
+    const table = screens.slice(screens.indexOf("| Indicador en pantalla |"));
+    const row = table
+      .split("\n")
+      .find((line) => line.startsWith(`| ${name} |`));
+    expect(row?.split(" | ")[1]).toBe(
+      figure === "level" ? "Nivel" : "Variación anual",
+    );
   },
 );

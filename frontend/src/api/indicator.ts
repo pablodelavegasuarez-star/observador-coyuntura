@@ -5,6 +5,7 @@
 import type {
   Change,
   ComparisonResult,
+  FrontPageResponse,
   IndicatorListResponse,
   IndicatorSource,
   IndicatorSummary,
@@ -15,12 +16,13 @@ import type {
 } from "./schema";
 
 /** The generator cannot write "readonly"; this adds it at every level. */
-type Immutable<T> = { readonly [Key in keyof T]: Immutable<T[Key]> };
+export type Immutable<T> = { readonly [Key in keyof T]: Immutable<T[Key]> };
 
 export type IndicatorId = IndicatorSummary["id"];
 export type Frequency = IndicatorSummary["frequency"];
 export type Indicator =
   Immutable<MonthlyIndicatorResponse> | Immutable<QuarterlyIndicatorResponse>;
+export type FrontPage = Immutable<FrontPageResponse>;
 export type IndicatorList = Immutable<IndicatorListResponse>;
 /** A month or a quarter: both have the same fields. */
 export type Observation = Immutable<MonthlyObservation>;
@@ -67,22 +69,22 @@ const PERIOD = {
 } as const;
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-type Fields = Record<string, unknown>;
-type Check = (data: unknown) => boolean;
+export type Fields = Record<string, unknown>;
+export type Check = (data: unknown) => boolean;
 
-function isObject(data: unknown): data is Fields {
+export function isObject(data: unknown): data is Fields {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 
-function isText(data: unknown): data is string {
+export function isText(data: unknown): data is string {
   return typeof data === "string" && data.trim() !== "";
 }
 
-function isDay(data: unknown): boolean {
+export function isDay(data: unknown): boolean {
   return typeof data === "string" && DAY.test(data);
 }
 
-function isListOf(data: unknown, check: Check): data is unknown[] {
+export function isListOf(data: unknown, check: Check): data is unknown[] {
   return Array.isArray(data) && data.every(check);
 }
 

@@ -16,6 +16,10 @@ export interface IndicatorPage {
   readonly id: IndicatorId;
   readonly slug: string;
   readonly name: string;
+  readonly block: string;
+  /** Main figure of its card on the front page (section 4.5 of the
+      specification of the screens). */
+  readonly figure: "level" | "yearly_change";
   /** Lines that its unit takes under the figure, without the "%". */
   readonly unitLines: 0 | 1 | 2;
   /** Changes that it has (rule R2). With the lines of the unit, it keeps the
@@ -29,6 +33,8 @@ const UNEMPLOYMENT: IndicatorPage = {
   id: "unemployment-rate",
   slug: "tasa-de-paro",
   name: "Tasa de paro",
+  block: "Empleo",
+  figure: "level",
   unitLines: 1,
   changes: 2,
   groups: [
@@ -60,11 +66,21 @@ const UNEMPLOYMENT: IndicatorPage = {
 };
 
 export const INDICATOR_PAGES: readonly IndicatorPage[] = [
-  { id: "gdp", slug: "pib", name: "PIB", unitLines: 2, changes: 2 },
+  {
+    id: "gdp",
+    slug: "pib",
+    name: "PIB",
+    block: "Actividad",
+    figure: "yearly_change",
+    unitLines: 2,
+    changes: 2,
+  },
   {
     id: "industrial-production",
     slug: "produccion-industrial",
     name: "Producción industrial",
+    block: "Actividad",
+    figure: "yearly_change",
     unitLines: 1,
     changes: 2,
   },
@@ -72,6 +88,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "capital-goods-production",
     slug: "bienes-de-equipo",
     name: "Bienes de equipo",
+    block: "Actividad",
+    figure: "yearly_change",
     unitLines: 1,
     changes: 2,
   },
@@ -79,6 +97,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "household-consumption",
     slug: "consumo-de-los-hogares",
     name: "Consumo de los hogares",
+    block: "Actividad",
+    figure: "yearly_change",
     unitLines: 2,
     changes: 2,
   },
@@ -87,6 +107,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "construction-employment-expectations",
     slug: "empleo-previsto-en-la-construccion",
     name: "Empleo previsto en la construcción",
+    block: "Empleo",
+    figure: "level",
     unitLines: 1,
     changes: 2,
   },
@@ -94,6 +116,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "consumer-confidence",
     slug: "confianza-del-consumidor",
     name: "Confianza del consumidor",
+    block: "Confianza",
+    figure: "level",
     unitLines: 1,
     changes: 2,
   },
@@ -101,6 +125,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "capacity-utilisation",
     slug: "uso-de-la-capacidad-productiva",
     name: "Uso de la capacidad productiva",
+    block: "Confianza",
+    figure: "level",
     unitLines: 1,
     changes: 2,
   },
@@ -108,6 +134,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "household-debt",
     slug: "deuda-de-los-hogares",
     name: "Deuda de los hogares",
+    block: "Hogares y crédito",
+    figure: "level",
     unitLines: 1,
     changes: 1,
   },
@@ -115,6 +143,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "household-financing-growth",
     slug: "financiacion-a-los-hogares",
     name: "Financiación a los hogares",
+    block: "Hogares y crédito",
+    figure: "level",
     unitLines: 1,
     changes: 1,
   },
@@ -122,6 +152,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "household-saving-rate",
     slug: "tasa-de-ahorro",
     name: "Tasa de ahorro",
+    block: "Hogares y crédito",
+    figure: "level",
     unitLines: 1,
     changes: 2,
   },
@@ -129,6 +161,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "doubtful-loans-ratio",
     slug: "creditos-dudosos",
     name: "Créditos dudosos",
+    block: "Hogares y crédito",
+    figure: "level",
     unitLines: 0,
     changes: 1,
   },
@@ -136,6 +170,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "home-sales",
     slug: "compraventa-de-viviendas",
     name: "Compraventa de viviendas",
+    block: "Vivienda",
+    figure: "level",
     unitLines: 1,
     changes: 1,
   },
@@ -143,6 +179,8 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "ten-year-bond-yield",
     slug: "bono-del-estado",
     name: "Bono a 10 años",
+    block: "Mercados y precios",
+    figure: "level",
     unitLines: 0,
     changes: 1,
   },
@@ -150,11 +188,23 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
     id: "inflation",
     slug: "inflacion",
     name: "Inflación",
+    block: "Mercados y precios",
+    figure: "level",
     unitLines: 1,
     changes: 1,
   },
 ];
 
+/** The four fixed figures of the front page, in their order. */
+export const FIXED_IDS = [
+  "gdp",
+  "unemployment-rate",
+  "inflation",
+  "household-debt",
+] as const satisfies readonly IndicatorId[];
+
+export const FRONT_PATH = "/";
+export const FRONT_NAME = "La economía española, hoy";
 export const INDEX_PATH = "/indicadores";
 
 export type Page =
@@ -162,16 +212,23 @@ export type Page =
   | { readonly kind: "index"; readonly key: string }
   | { readonly kind: "not-found"; readonly key: string };
 
-/** What each address shows. Until there is a front page, "/" is unemployment. */
+/** The page of an indicator; the groups of the unemployment rate have none. */
+export function pageOf(id: IndicatorId): IndicatorPage | undefined {
+  return INDICATOR_PAGES.find((page) => page.id === id);
+}
+
+/** What each address shows. */
 export function findPage(path: string): Page {
   const clean = path.replace(/\/+$/, "");
+  if (clean === "") {
+    return { kind: "indicator", key: UNEMPLOYMENT.id, page: UNEMPLOYMENT };
+  }
   if (clean === INDEX_PATH) {
     return { kind: "index", key: "index" };
   }
-  const page =
-    clean === ""
-      ? UNEMPLOYMENT
-      : INDICATOR_PAGES.find(({ slug }) => clean === `${INDEX_PATH}/${slug}`);
+  const page = INDICATOR_PAGES.find(
+    ({ slug }) => clean === `${INDEX_PATH}/${slug}`,
+  );
   return page === undefined
     ? { kind: "not-found", key: `not-found ${clean}` }
     : { kind: "indicator", key: page.id, page };
