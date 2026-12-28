@@ -15,7 +15,7 @@ En construcción. Es un proyecto de aprendizaje. La web publicada muestra un pri
 - un gráfico desde 2000 con las crisis de 2008, 2011-2013 y 2020 señaladas;
 - los avisos sobre los datos, una tabla con todos los meses y la fuente (Eurostat).
 
-Qué significa cada dato está en el [contrato de la API](docs/api/contrato-tasa-de-paro.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
+Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
 
 ## API publicada
 
@@ -23,6 +23,7 @@ La API está desplegada en Render, en el plan gratuito (ver [ADR-001](docs/adr/A
 
 - Estado del servicio: <https://observatorio-pensiones-api.onrender.com/health>
 - Documentación interactiva: <https://observatorio-pensiones-api.onrender.com/docs>
+- Indicadores: `GET /indicators` (la lista de los 18) y `GET /indicators/{id}`, según el [contrato](docs/api/contrato-indicadores.md)
 
 La URL conserva el nombre anterior del proyecto (ver [ADR-005](docs/adr/ADR-005-cambio-de-producto.md)).
 
@@ -42,7 +43,7 @@ Los valores se guardan en el panel de Render, nunca en el repositorio.
 | API | `CORS_ALLOWED_ORIGINS` | Direcciones web que pueden llamar a la API desde el navegador |
 | Web | `VITE_API_BASE_URL` | Dirección de la API. Queda escrita en la web al compilarla: es pública, y cambiarla exige volver a compilar |
 
-El formato de las dos últimas está en el [contrato](docs/api/contrato-tasa-de-paro.md#conexión-entre-la-pantalla-y-la-api). La web tiene además `SKIP_INSTALL_DEPS` ([ADR-008](docs/adr/ADR-008-frontend.md#una-sola-instalación-de-dependencias)).
+El formato de las dos últimas está en el [contrato](docs/api/contrato-indicadores.md#conexión-entre-la-pantalla-y-la-api). La web tiene además `SKIP_INSTALL_DEPS` ([ADR-008](docs/adr/ADR-008-frontend.md#una-sola-instalación-de-dependencias)).
 
 ## API en local
 

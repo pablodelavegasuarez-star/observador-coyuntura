@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException
 
 from observatorio.api import indicators
 from observatorio.api.settings import (
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     )
     app.get("/health")(health)
     app.include_router(indicators.router)
+    app.add_exception_handler(HTTPException, indicators.contract_errors)
     return app
 
 

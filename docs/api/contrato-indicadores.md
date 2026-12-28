@@ -1,10 +1,10 @@
 # Contrato de la API · Indicadores
 
-- **Estado:** aceptado, sin construir. Los endpoints se construyen en el siguiente pull request. Hasta entonces, el endpoint del paro que está en producción sigue el [contrato de la tasa de paro](contrato-tasa-de-paro.md), que continúa vigente; después, este lo sustituye.
+- **Estado:** aceptado y construido. Sustituye al contrato de la tasa de paro (2026-12-23), que se retiró con el pull request de los endpoints. La pantalla publicada, que solo muestra el paro, sigue funcionando sin cambios.
 - **Fecha:** 2026-12-28
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12 y §3 a §9.
-- **Modelos:** [`backend/src/observatorio/api/indicator_models.py`](../../backend/src/observatorio/api/indicator_models.py).
+- **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
 
 ## Peticiones
 
@@ -77,8 +77,6 @@ Quince indicadores del cuadro y tres desgloses de la tasa de paro, en el orden e
 En `household-financing-growth` y en `inflation` el nivel ya es una tasa interanual publicada por la fuente. Por eso su única variación es la diferencia frente al mes anterior (§5, N1).
 
 ## Reglas generales
-
-Son las del contrato del paro, ampliadas:
 
 1. **Todos los campos están siempre.** «Sin dato» es `null`; nunca se omite el campo.
 2. **Los periodos van como `"2026-10"` o `"2026-Q3"`**, no como fecha completa: el navegador puede cambiar de mes una fecha completa según la zona horaria. El frontend no los convierte a un instante con hora.
@@ -260,23 +258,25 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 - Un año `0000` es un periodo imposible.
 - La pantalla se guía por el código HTTP, no por el texto.
 
-## Requisitos para el pull request de los endpoints
+## Conexión entre la pantalla y la API
 
-Puntos encontrados al preparar este contrato. Lo que hoy hacen FastAPI o nuestro código **no** lo cumple. Los tres primeros se comprobaron el 2026-12-28 con FastAPI 0.165.2, en una prueba fuera del repositorio. Cada uno debe llevar su prueba.
+Están en direcciones distintas, y el navegador bloquea la llamada si la API no autoriza a la pantalla ([CORS](https://fastapi.tiangolo.com/tutorial/cors/)).
 
-1. **404 antes que 422.** FastAPI valida los parámetros antes de entrar en la función: un indicador inexistente con un parámetro desconocido da 422. Debe dar 404.
-2. **`detail` como texto.** En los 422 automáticos de FastAPI, `detail` es una lista de objetos en inglés que repite lo enviado. Debe ser el texto de la tabla, también en el esquema OpenAPI ([FastAPI · Handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/)).
-3. **Parámetro repetido o vacío.** `?from=2008-01&from=2009-01` y `?from=` se aceptan sin aviso. Deben dar 422.
-4. **No rellenar antes del inicio real.** `every_period_since_2000` (`analytics/series.py`) rellena desde 2000-01. En las compraventas añadiría 84 meses vacíos, de 2000-01 a 2006-12, contra R5.
-5. **Redondeo a 0 y 2 decimales.** `analytics/rounding.py` solo redondea a uno.
+| Variable | La lee | Contenido | Ejemplo en local |
+|---|---|---|---|
+| `CORS_ALLOWED_ORIGINS` | API | Orígenes autorizados, separados por comas y sin barra final | `http://localhost:5173` |
+| `VITE_API_BASE_URL` | Frontend, [al compilar](https://vite.dev/guide/env-and-mode) | Dirección de la API, sin barra final | `http://127.0.0.1:8000` |
 
-## Conexión y versiones
+- La API autoriza solo esos orígenes, solo el método GET y sin credenciales. Nunca `*`. Sin la variable, no autoriza ninguno. Un origen con `*` o con barra final se ignora, con un aviso en el registro.
+- `VITE_API_BASE_URL` queda visible en la web publicada: no puede contener secretos. Sin ella, la pantalla muestra «datos no disponibles» y la compilación no falla.
 
-- **CORS y variables de entorno:** no cambian. Ver el [contrato del paro](contrato-tasa-de-paro.md#conexión-entre-la-pantalla-y-la-api); al sustituirlo, esa sección pasa a este documento.
+## Evolución y versiones
+
 - **Añadir un campo es compatible.** La pantalla ignora los campos que no conoce.
 - **Quitar un campo, renombrarlo o cambiar su tipo** exige cambiar este contrato, la API y la pantalla en el mismo pull request.
 - **Sin `/v1` en la dirección:** el único cliente es nuestra pantalla y se cambia a la vez que la API. Haría falta versionar cuando haya un cliente que no controlemos (otra persona, una aplicación instalada o una API anunciada como pública) y un cambio incompatible pueda romperlo.
-- **Respecto al contrato del paro:** se conservan todos sus campos y reglas; solo se añaden campos. Cambia una cosa en las peticiones: hoy un parámetro desconocido se ignora, y con este contrato dará 422.
+- **Respecto al contrato del paro:** se conservan todos sus campos y reglas; solo se añaden campos. Cambia una cosa en las peticiones: antes un parámetro desconocido se ignoraba, y ahora da 422.
+- **Los modelos comprueban lo que envía la API, no lo que acepta la pantalla.** Que rechacen un campo de más no autoriza a la pantalla a hacerlo.
 
 ## Ejemplos
 
@@ -288,8 +288,12 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`indicator-quarterly.fictitious.json`](examples/indicator-quarterly.fictitious.json) | Trimestral: el PIB, con las dos variaciones publicadas y su bandera |
 | [`indicator-change-not-calculated.fictitious.json`](examples/indicator-change-not-calculated.fictitious.json) | Compraventa de viviendas: `monthly_change` null, historia desde 2007-01 y bandera del INE |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
+| [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | La tasa de paro solo con los campos que lee la pantalla actual, con tres banderas |
+| [`unemployment-rate-no-data.fictitious.json`](examples/unemployment-rate-no-data.fictitious.json) | Lo mismo, sin dato en 2014-05 y en el último mes, y sin fecha de actualización |
 
-[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
+Los dos últimos son del contrato anterior. Se conservan porque los usan las pruebas del frontend y su [vista en local](../../README.md#ejemplos-con-datos-ficticios).
+
+[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py) comprueba que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
 
 ## Fuera del contrato
 

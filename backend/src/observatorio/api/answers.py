@@ -1,0 +1,269 @@
+"""Build the answer of any indicator from its definition and its stored series.
+
+The same code for the 18: what changes from one to another is in
+definitions.py. Every calculation is done by analytics with exact values;
+numbers are rounded here at the end, when they are written in the answer.
+"""
+
+from collections.abc import Callable, Mapping
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal, TypedDict
+from zoneinfo import ZoneInfo
+
+from observatorio.analytics.changes import (
+    ChangeUnit,
+    monthly_change,
+    quarterly_change,
+    yearly_change,
+)
+from observatorio.analytics.episodes import (
+    EPISODES,
+    Comparison,
+    compare_averages,
+    compare_points,
+)
+from observatorio.analytics.percentiles import percentile
+from observatorio.analytics.rounding import round_half_away
+from observatorio.analytics.series import (
+    HISTORY_START,
+    Frequency,
+    Observation,
+    Series,
+    between,
+    ending_at,
+    every_period_since_2000,
+)
+from observatorio.api.definitions import (
+    ChangeOrigin,
+    Definition,
+    Published,
+)
+from observatorio.api.indicator_models import (
+    Adjustment,
+    Block,
+    Change,
+    ComparisonResult,
+    CrisisComparison,
+    IndicatorId,
+    IndicatorSource,
+    MonthlyEpisode,
+    MonthlyIndicatorResponse,
+    MonthlyObservation,
+    QuarterlyEpisode,
+    QuarterlyIndicatorResponse,
+    QuarterlyObservation,
+)
+from observatorio.api.periods import period_text
+from observatorio.storage.queries import StoredSeries
+
+PERCENTILE_DECIMALS = 1
+
+
+class NotLoadedError(Exception):
+    """A series that the indicator needs has no data yet."""
+
+
+Stored = Mapping[str, StoredSeries]
+
+
+class _CommonFields(TypedDict):
+    """Fields with the same type in the monthly and the quarterly answers."""
+
+    id: IndicatorId
+    name: str
+    block: Block
+    breakdown_of: Literal["unemployment-rate"] | None
+    unit: str
+    adjustment: Adjustment
+    level_decimals: int
+    change_decimals: int
+    yearly_change: Change | None
+    percentile: float | None
+    comparisons: list[CrisisComparison]
+    source: IndicatorSource
+
+
+def build_answer(
+    definition: Definition,
+    stored: Stored,
+    first: date | None,
+    last: date | None,
+) -> MonthlyIndicatorResponse | QuarterlyIndicatorResponse:
+    """The answer of the contract; first and last only cut the "series" field.
+
+    NotLoadedError if a series is missing, and UndefinedChangeError if a
+    percent change has a zero or negative base (rule R4).
+    """
+    for code in definition.series_codes:
+        _check_loaded(code, stored.get(code), definition.frequency)
+    level = stored[definition.series_code]
+    # From before 2000 too: the changes of the year 2000 need it (rule R5).
+    history = _series(level, definition.frequency)
+    shown = every_period_since_2000(history)
+    start, latest = shown.observations[0].period, shown.observations[-1]
+    filtered = between(shown, first, last).observations
+    flags = {o.period: o.flag for o in level.observations}
+
+    common = _CommonFields(
+        id=definition.id,
+        name=definition.name,
+        block=definition.block,
+        breakdown_of=definition.breakdown_of,
+        unit=definition.unit,
+        adjustment=definition.adjustment,
+        level_decimals=definition.level_decimals,
+        change_decimals=definition.change_decimals,
+        yearly_change=_change(
+            definition, definition.yearly_change, yearly_change, history, stored
+        ),
+        percentile=_number(percentile(history), PERCENTILE_DECIMALS),
+        comparisons=_comparisons(definition, history),
+        source=_source(definition, level),
+    )
+
+    def text(period: date) -> str:
+        return period_text(period, definition.frequency)
+
+    late_start = text(start) if start > HISTORY_START else None
+    episodes = [
+        (e.label, text(periods[0]), text(periods[-1]))
+        for e in EPISODES
+        if (periods := e.recession_periods(definition.frequency))
+    ]
+
+    if definition.frequency is Frequency.MONTHLY:
+
+        def month(o: Observation) -> MonthlyObservation:
+            return MonthlyObservation(
+                period=text(o.period),
+                value=_number(o.value, definition.level_decimals),
+                flag=flags.get(o.period),
+            )
+
+        return MonthlyIndicatorResponse(
+            **common,
+            frequency="M",
+            late_start=late_start,
+            latest=month(latest),
+            monthly_change=_change(
+                definition, definition.short_change, monthly_change, history, stored
+            ),
+            series=[month(o) for o in filtered],
+            episodes=[
+                MonthlyEpisode(label=label, first_month=start, last_month=end)
+                for label, start, end in episodes
+            ],
+        )
+
+    def quarter(o: Observation) -> QuarterlyObservation:
+        return QuarterlyObservation(
+            period=text(o.period),
+            value=_number(o.value, definition.level_decimals),
+            flag=flags.get(o.period),
+        )
+
+    return QuarterlyIndicatorResponse(
+        **common,
+        frequency="Q",
+        late_start=late_start,
+        latest=quarter(latest),
+        quarterly_change=_change(
+            definition, definition.short_change, quarterly_change, history, stored
+        ),
+        series=[quarter(o) for o in filtered],
+        episodes=[
+            QuarterlyEpisode(label=label, first_quarter=start, last_quarter=end)
+            for label, start, end in episodes
+        ],
+    )
+
+
+def _check_loaded(code: str, stored: StoredSeries | None, frequency: Frequency) -> None:
+    if stored is None:
+        raise NotLoadedError(f"series {code} is not in the database")
+    if stored.last_fetched_at is None:
+        raise NotLoadedError(f"series {code} has never been downloaded")
+    if not every_period_since_2000(_series(stored, frequency)).observations:
+        raise NotLoadedError(f"series {code} has no period since 2000")
+
+
+def _series(stored: StoredSeries, frequency: Frequency) -> Series:
+    return Series(
+        frequency, tuple(Observation(o.period, o.value) for o in stored.observations)
+    )
+
+
+def _change(
+    definition: Definition,
+    origin: ChangeOrigin,
+    calculate: Callable[[Series, ChangeUnit], Series],
+    history: Series,
+    stored: Stored,
+) -> Change | None:
+    """The change of the last period of the level, published or calculated."""
+    if origin is None:
+        return None
+    flag = None
+    if isinstance(origin, Published):
+        published = stored[origin.series_code]
+        latest = history.observations[-1].period
+        # The ingestion stores each series on its own, so the published one
+        # may end before or after the level: only this period counts.
+        changes = ending_at(_series(published, definition.frequency), latest)
+        flag = next(
+            (o.flag for o in published.observations if o.period == latest), None
+        )
+    else:
+        changes = calculate(history, definition.calculation_unit)
+    return Change(
+        value=_number(changes.observations[-1].value, definition.change_decimals),
+        unit=definition.change_unit,
+        calculated=not isinstance(origin, Published),
+        flag=flag,
+        percentile=_number(percentile(changes), PERCENTILE_DECIMALS),
+    )
+
+
+def _comparisons(definition: Definition, history: Series) -> list[CrisisComparison]:
+    unit = definition.calculation_unit
+
+    def result(comparison: Comparison) -> ComparisonResult:
+        return ComparisonResult(
+            reference=_number(comparison.reference, definition.level_decimals),
+            current=_number(comparison.current, definition.level_decimals),
+            difference=_number(comparison.difference, definition.change_decimals),
+            unit=definition.change_unit,
+        )
+
+    return [
+        CrisisComparison(
+            label=episode.label,
+            average=result(compare_averages(history, episode, unit)),
+            point=result(compare_points(history, episode, unit)),
+        )
+        for episode in EPISODES
+    ]
+
+
+def _source(definition: Definition, level: StoredSeries) -> IndicatorSource:
+    updated, fetched = level.source_updated_at, level.last_fetched_at
+    if fetched is None:
+        raise NotLoadedError("the level has never been downloaded")
+    return IndicatorSource(
+        name=definition.source.name,
+        series_code=definition.series_code,
+        url=definition.url,
+        updated_on=None if updated is None else _day_in_madrid(updated),
+        fetched_on=_day_in_madrid(fetched),
+    )
+
+
+def _number(value: Decimal | None, decimals: int) -> float | None:
+    return None if value is None else float(round_half_away(value, decimals))
+
+
+def _day_in_madrid(instant: datetime) -> date:
+    # Loaded here, not on import: without a time zone database on the server,
+    # the indicators would fail but /health would not.
+    return instant.astimezone(ZoneInfo("Europe/Madrid")).date()
