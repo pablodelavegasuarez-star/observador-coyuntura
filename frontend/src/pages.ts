@@ -16,6 +16,11 @@ export interface IndicatorPage {
   readonly id: IndicatorId;
   readonly slug: string;
   readonly name: string;
+  /** Lines that its unit takes under the figure, without the "%". */
+  readonly unitLines: 0 | 1 | 2;
+  /** Changes that it has (rule R2). With the lines of the unit, it keeps the
+      place of the data while it loads. */
+  readonly changes: 1 | 2;
   /** Only the unemployment rate has groups. */
   readonly groups?: readonly Group[];
 }
@@ -24,6 +29,8 @@ const UNEMPLOYMENT: IndicatorPage = {
   id: "unemployment-rate",
   slug: "tasa-de-paro",
   name: "Tasa de paro",
+  unitLines: 1,
+  changes: 2,
   groups: [
     {
       id: "unemployment-rate",
@@ -53,69 +60,99 @@ const UNEMPLOYMENT: IndicatorPage = {
 };
 
 export const INDICATOR_PAGES: readonly IndicatorPage[] = [
-  { id: "gdp", slug: "pib", name: "PIB" },
+  { id: "gdp", slug: "pib", name: "PIB", unitLines: 2, changes: 2 },
   {
     id: "industrial-production",
     slug: "produccion-industrial",
     name: "Producción industrial",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "capital-goods-production",
     slug: "bienes-de-equipo",
     name: "Bienes de equipo",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "household-consumption",
     slug: "consumo-de-los-hogares",
     name: "Consumo de los hogares",
+    unitLines: 2,
+    changes: 2,
   },
   UNEMPLOYMENT,
   {
     id: "construction-employment-expectations",
     slug: "empleo-previsto-en-la-construccion",
     name: "Empleo previsto en la construcción",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "consumer-confidence",
     slug: "confianza-del-consumidor",
     name: "Confianza del consumidor",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "capacity-utilisation",
     slug: "uso-de-la-capacidad-productiva",
     name: "Uso de la capacidad productiva",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "household-debt",
     slug: "deuda-de-los-hogares",
     name: "Deuda de los hogares",
+    unitLines: 1,
+    changes: 1,
   },
   {
     id: "household-financing-growth",
     slug: "financiacion-a-los-hogares",
     name: "Financiación a los hogares",
+    unitLines: 1,
+    changes: 1,
   },
   {
     id: "household-saving-rate",
     slug: "tasa-de-ahorro",
     name: "Tasa de ahorro",
+    unitLines: 1,
+    changes: 2,
   },
   {
     id: "doubtful-loans-ratio",
     slug: "creditos-dudosos",
     name: "Créditos dudosos",
+    unitLines: 0,
+    changes: 1,
   },
   {
     id: "home-sales",
     slug: "compraventa-de-viviendas",
     name: "Compraventa de viviendas",
+    unitLines: 1,
+    changes: 1,
   },
   {
     id: "ten-year-bond-yield",
     slug: "bono-del-estado",
     name: "Bono a 10 años",
+    unitLines: 0,
+    changes: 1,
   },
-  { id: "inflation", slug: "inflacion", name: "Inflación" },
+  {
+    id: "inflation",
+    slug: "inflacion",
+    name: "Inflación",
+    unitLines: 1,
+    changes: 1,
+  },
 ];
 
 export const INDEX_PATH = "/indicadores";

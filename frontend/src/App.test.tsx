@@ -45,9 +45,8 @@ test("shows a monthly indicator whole", async () => {
   expect(text).toContain("Mínimo: 20,0 %");
   expect(text).toContain("Máximo: 26,5 %");
   expect(text).toContain("Hoy: 21,2 %");
-  expect(text).toContain("Antes de 2008: 22,2 %");
   expect(text).toContain(
-    "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
+    "Antes de 2008: 22,2 %Hoy, 1,0 puntos menos* (calculado por nosotros)",
   );
   expect(text).toContain("Con la media de 12 meses: 1,4 puntos más*");
   expect(text).toContain("Los últimos meses son estimaciones provisionales");
@@ -88,7 +87,7 @@ test("says «sin dato» instead of zero, and does not go back a month", async ()
   expect(text).toContain("Frente al mes anteriorsin dato");
   expect(text).toContain("Posición en su historia: sin dato.");
   expect(text).toContain("Hoy: sin dato");
-  expect(text).toContain("Frente a justo antes de la crisis de 2008: sin dato");
+  expect(text).toContain("Antes de 2008: 22,2 %Hoy: sin dato");
   expect(text).toContain("Sin dato: mayo de 2014, octubre de 2026");
   expect(text).toContain("Última actualización de la fuente: sin dato.");
   expect(text).not.toMatch(/null|NaN/);

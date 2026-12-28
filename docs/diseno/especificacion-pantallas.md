@@ -234,12 +234,13 @@ La misma para los 15. De arriba abajo:
 
 ### 5.2 Comparación con las crisis
 
-- **Barra:** del mínimo al máximo desde el inicio de la historia, con el dato de hoy y el de justo antes de cada crisis.
-- **Principal, punto contra punto:** «0,5 puntos menos* que justo antes de la crisis de 2008». Coincide con los círculos del gráfico.
-- **Debajo, en una línea, media contra media:** «Con la media de 12 meses: 1,1 puntos más*» (4 trimestres si es trimestral).
+- **Barra:** del mínimo al máximo desde el inicio de la historia, en una línea por valor y todas con la misma escala. Arriba, «Hoy: 10,3 %»; después, una por crisis, «Antes de 2008: 10,8 %». Dos valores casi iguales no se pisan. 2026-12-28. **Decide: Pablo.**
+- **Cada comparación va debajo de la línea de su crisis**, con la misma estructura en móvil y en ordenador. El lector de pantalla oye juntos el valor de antes de la crisis y su comparación. 2026-12-28. **Decide: Pablo.**
+- **Principal, punto contra punto:** «Hoy, 0,5 puntos menos*». Coincide con los círculos del gráfico.
+- **Debajo, en pequeño, media contra media:** «Con la media de 12 meses: 1,1 puntos más*» (4 trimestres si es trimestral).
 - Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto da menos y la media, más.
-- Textos: «más», «menos» o «igual que», según la diferencia redondeada.
-- Aviso fijo: la referencia de 2011 ya estaba afectada por la crisis de 2008.
+- Textos, según la diferencia redondeada: «Hoy, {diferencia} más*», «Hoy, {diferencia} menos*» u «Hoy, igual*». Si falta: «Hoy: sin dato». 2026-12-28. **Decide: Pablo.**
+- Aviso fijo, al final: la referencia de 2011 ya estaba afectada por la crisis de 2008.
 - Las comparaciones no llevan `(p)`, aunque el último dato sea provisional: la marca ya va junto a ese dato y a sus variaciones (P4). 2026-12-28. **Decide: Pablo.**
 
 ### 5.3 Avisos propios de cada indicador

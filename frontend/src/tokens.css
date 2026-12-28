@@ -40,7 +40,11 @@
   --width-content: 64rem;
   --width-text: 42rem;
   --height-chart: 22rem;
-  --height-figures: 20.25rem;
+  --width-line-name: 15rem;
+  /* The figure, its period and its place in the history. */
+  --height-figures: 10.5rem;
+  --height-change: 3.375rem;
+  --height-text-line: 1.5rem;
   --height-control: 2.75rem;
   --width-line: 1px;
   --width-focus: 3px;
@@ -50,6 +54,6 @@
 /* On the narrowest phones, the longest texts take one line more. */
 @media (max-width: 22rem) {
   :root {
-    --height-figures: 21.75rem;
+    --height-figures: 12rem;
   }
 }

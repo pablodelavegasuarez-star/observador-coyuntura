@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import contract from "../../docs/api/contrato-indicadores.md?raw";
 import {
   INDICATOR_PAGES,
   findGroup,
@@ -55,3 +56,22 @@ test("the group travels in the address, and an unknown one shows the total", () 
   }
   expect(findGroup(groups, "grupo=otro")?.label).toBe("Total");
 });
+
+// The space kept while it loads comes from what the contract says of each
+// indicator: "Null" in a change that it does not have, and its unit.
+test.each(INDICATOR_PAGES)(
+  "keeps the place of the changes and the unit of $slug",
+  ({ id, changes, unitLines }) => {
+    const row = contract
+      .split("\n")
+      .find((line) => line.startsWith(`| \`${id}\` | \``));
+    const [, , unit, , short, yearly] = (row ?? "").split(" | ");
+    const own = [short, yearly].filter((cell) =>
+      /^(Publicada|Calculada)/.test(cell ?? ""),
+    );
+    const missing = [short, yearly].filter((cell) => cell?.startsWith("Null"));
+    expect(own.length + missing.length).toBe(2);
+    expect(changes).toBe(own.length);
+    expect(unitLines === 0).toBe(unit === "%");
+  },
+);
