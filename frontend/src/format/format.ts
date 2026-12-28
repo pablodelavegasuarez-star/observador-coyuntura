@@ -16,7 +16,7 @@ const MONTH_NAMES = [
   "diciembre",
 ] as const;
 
-// Eurostat codes, from the table in docs/api/contrato-tasa-de-paro.md.
+// Eurostat codes, from the table in docs/api/contrato-indicadores.md.
 const FLAG_MEANINGS: ReadonlyMap<string, string> = new Map([
   ["b", "Ruptura de la serie"],
   ["c", "Confidencial"],

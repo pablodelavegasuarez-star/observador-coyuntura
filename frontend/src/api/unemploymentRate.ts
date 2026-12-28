@@ -1,5 +1,5 @@
 // Shape of GET /indicators/unemployment-rate and its check on arrival.
-// Contract: docs/api/contrato-tasa-de-paro.md. Unknown fields are ignored.
+// Contract: docs/api/contrato-indicadores.md. Unknown fields are ignored.
 
 export interface MonthlyValue {
   /** Month as text, "2026-10". Never turned into an instant with a time zone. */
