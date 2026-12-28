@@ -1,0 +1,220 @@
+# Especificación de las pantallas · Portada y ficha
+
+- **Estado:** decidida, salvo lo que figura en «Pendiente».
+- **Versión:** 3 (con la revisión de contradicciones y huecos)
+- **Fecha:** 2026-12-28 · **Decide:** Pablo
+- **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
+- **Boceto de referencia:** portada A4 y ficha con selector (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
+
+## 1. Para quién y para qué
+
+- La lee cualquiera, aunque la buscarán sobre todo aficionados a la economía. Todo se entiende sin formación económica.
+- En diez segundos: cómo está hoy la economía y cómo se compara con las crisis.
+- Debe transmitir formalidad y criterio, y ser amigable. Nunca debe parecer un juguete.
+- Se diseña primero para ordenador. Es una sola web que se recoloca según el ancho, también en móvil.
+- **La web compara, no juzga.** No dice si un dato es bueno o malo hasta que exista el semáforo (bloque 7).
+
+## 2. Reglas comunes
+
+| # | Regla |
+|---|---|
+| P1 | El frontend no calcula: dibuja lo que manda la API. Escalar un gráfico no es calcular |
+| P2 | Cada dato lleva su periodo y su fuente. En las tarjetas basta el nombre: «Octubre de 2026, Eurostat» |
+| P3 | `*` = variación o diferencia calculada por nosotros (R8). Nota al pie: «Calculado por nosotros a partir de los datos de la fuente» |
+| P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
+| P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, su significado (tabla del contrato) va en «Cómo leer este dato» |
+| P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
+| P7 | Naranja oscuro: solo para el dato de hoy. Franjas salmón: solo para las crisis. No hay rojo ni verde de alarma |
+| P8 | Nada se mueve solo |
+| P9 | Contraste mínimo de texto 4,5:1, también en la zona más oscura del degradado. Todo se puede usar con teclado |
+| P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |
+| P11 | «Sin dato» no es cero: se escribe «sin dato» |
+| P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla |
+| P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.` |
+| P14 | Si la historia empieza después de 2000, se indica junto al gráfico, en la tarjeta y en la ficha: «Datos desde 2007» |
+
+### Nombres públicos
+
+Un solo nombre por indicador en toda la web. Siete cambian respecto a la especificación del cuadro y a la API, que se actualizan:
+
+| Antes | Ahora |
+|---|---|
+| Producción de bienes de equipo | Bienes de equipo |
+| Expectativas de empleo en la construcción | Empleo previsto en la construcción |
+| Utilización de la capacidad productiva | Uso de la capacidad productiva |
+| Crecimiento de la financiación a los hogares | Financiación a los hogares |
+| Tasa de ahorro de los hogares | Tasa de ahorro |
+| Ratio de créditos dudosos | Créditos dudosos |
+| Inflación (IPCA) | Inflación |
+
+La ficha dice, en «Cómo leer este dato», el nombre técnico: el que había antes.
+
+## 3. Navegación
+
+Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Radiografía** y **Metodología**. Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
+
+## 4. Portada
+
+De arriba abajo:
+
+1. **Cabecera** (salmón con degradado suave): el indicador que abre.
+2. **Cuatro cifras fijas:** crecimiento anual del PIB, tasa de paro, inflación y deuda de los hogares.
+3. **Lo que se sale de lo normal:** tres indicadores.
+4. **Últimas actualizaciones:** los cinco datos más recientes.
+5. **Los 15 indicadores**, agrupados en los seis bloques.
+
+### 4.1 Qué indicador abre
+
+1. Abre el **último dato nuevo**. Dato nuevo es un periodo que no teníamos; una revisión no cuenta. La fecha es la de nuestra primera captura de ese periodo.
+2. Si varios coinciden en el mismo día, van delante **PIB, paro e inflación**.
+3. Si aún hay empate, abre el **más raro** (4.2).
+4. Si persiste, el orden del contrato.
+
+**Últimas actualizaciones** sigue el mismo orden. Los desgloses del paro no tienen línea propia: van con la tasa de paro.
+
+**Caso aceptado:** si la fuente retira un periodo y luego lo repone, se pierde su primera captura (R9) y cuenta como nuevo.
+
+Los tres desgloses del paro no compiten. Un indicador sin último dato tampoco.
+
+### 4.2 Rareza
+
+- Se mide con el percentil de las variaciones del último periodo, la corta y la anual: cuánto se aleja de 50. Cuenta la que más se aleja.
+- El percentil del **nivel** no se usa: el PIB está casi siempre en máximos y saldría siempre.
+- Una variación sin percentil no cuenta.
+- **Lo que se sale de lo normal:** los tres más raros, sin contar el que abre la portada; si empatan, el orden del contrato. Con el aviso: «No significa que sean buenos ni malos».
+
+### 4.3 Frase de rareza
+
+La frase acompaña siempre a la variación que decide, que se muestra delante con su plazo: «−0,8 puntos en un mes*». Así se sabe si habla de la corta o de la anual. El percentil dice en qué parte de los periodos esa variación fue menor.
+
+| Variación | Percentil | Frase |
+|---|---|---|
+| Positiva | 50 o más | Subió más que en el {p} % de los {meses/trimestres} desde {año} |
+| Negativa | Menos de 50 | Desde {año}, solo en el {p} % de los {meses/trimestres} bajó más |
+| Cualquier otro caso | | La variación fue mayor que en el {p} % de los {meses/trimestres} desde {año} |
+
+{año} es el primero en el que existe **esa variación** desde 2000. En las compraventas, la anual empieza en 2008, aunque los datos empiecen en 2007.
+
+### 4.4 Titular de la cabecera
+
+{X} es la variación sin signo; {N}, el nivel; {P}, el periodo. El verbo lo decide el valor redondeado que se muestra: si es 0,0, se usa «Igual».
+
+| Indicador | Variación | Sube | Baja | Igual |
+|---|---|---|---|---|
+| PIB | corta | El PIB crece un {X} % en el {P} | El PIB cae un {X} % en el {P} | El PIB no varía en el {P} |
+| Producción industrial | corta | La producción industrial sube un {X} % en {P} | …baja un {X} % en {P} | …no varía en {P} |
+| Bienes de equipo | corta | La producción de bienes de equipo sube un {X} % en {P} | …baja un {X} % en {P} | …no varía en {P} |
+| Consumo de los hogares | corta | El consumo de los hogares crece un {X} % en el {P} | …cae un {X} % en el {P} | …no varía en el {P} |
+| Tasa de paro | corta | El paro sube al {N} % en {P} | El paro baja al {N} % en {P} | El paro se mantiene en el {N} % en {P} |
+| Empleo previsto en la construcción | corta | Mejoran las expectativas de empleo en la construcción en {P} | Empeoran las… | No cambian las… |
+| Confianza del consumidor | corta | La confianza del consumidor mejora en {P} | …empeora en {P} | …no cambia en {P} |
+| Uso de la capacidad productiva | corta | La industria usa el {N} % de su capacidad, más que el trimestre anterior | …menos que el trimestre anterior | …igual que el trimestre anterior |
+| Deuda de los hogares | anual | La deuda de los hogares sube en un año, hasta el {N} % del PIB | …baja en un año, hasta el {N} % del PIB | …se mantiene en el {N} % del PIB |
+| Financiación a los hogares | corta | La financiación a los hogares crece más que el mes anterior: {N} % anual | …crece menos que el mes anterior: {N} % anual | …crece igual que el mes anterior: {N} % anual |
+| Tasa de ahorro | corta | El ahorro de los hogares sube al {N} % de su renta | …baja al {N} % de su renta | …se mantiene en el {N} % de su renta |
+| Créditos dudosos | anual | Los créditos dudosos suben en un año, hasta el {N} % | …bajan en un año, hasta el {N} % | …se mantienen en el {N} % |
+| Compraventa de viviendas | anual | Las ventas de viviendas suben un {X} % en un año | …caen un {X} % en un año | …no varían en un año |
+| Bono a 10 años | anual | El interés del bono a 10 años sube en un año, hasta el {N} % | …baja en un año, hasta el {N} % | …se mantiene en el {N} % |
+| Inflación | corta | La inflación sube al {N} % en {P} | …baja al {N} % en {P} | …se mantiene en el {N} % en {P} |
+
+- Si el nivel de la financiación es negativo, se dice «cae un {N} % anual», sin comparar con el mes anterior.
+- Si la inflación es negativa: «Los precios bajan un {N} % anual en {P}». Si es 0,0: «Los precios no varían en un año, en {P}».
+- Sin la variación que toca: «{Nombre}: {N}, {P}».
+- Son frases fijas con huecos. No se redactan noticias ni se explican causas.
+
+Debajo del titular, las tres comparaciones con antes de cada crisis (5.2), y a la derecha el gráfico del **nivel** con las crisis marcadas.
+
+### 4.5 Tarjetas de los 15 indicadores
+
+Nombre, frase explicativa, cifra, variación, periodo y gráfico pequeño del nivel desde 2000.
+
+| Indicador en pantalla | Cifra principal | Qué mide |
+|---|---|---|
+| PIB | Variación anual | Lo que produce el país, descontada la subida de precios |
+| Producción industrial | Variación anual | Lo que producen las fábricas, las minas y la energía |
+| Bienes de equipo | Variación anual | Fabricación de maquinaria y equipos para empresas |
+| Consumo de los hogares | Variación anual | Lo que gastan las familias, descontada la subida de precios |
+| Tasa de paro | Nivel | Qué parte de quienes trabajan o buscan trabajo no lo encuentra |
+| Empleo previsto en la construcción | Nivel | Por encima de cero, más empresas piensan contratar que despedir |
+| Confianza del consumidor | Nivel | Por debajo de cero, pesan más las respuestas pesimistas |
+| Uso de la capacidad productiva | Nivel | Qué parte de lo que podría producir la industria se usa |
+| Deuda de los hogares | Nivel | Lo que deben las familias, comparado con el PIB |
+| Financiación a los hogares | Nivel | Cuánto crece en un año la financiación que reciben |
+| Tasa de ahorro | Nivel | Qué parte de su renta guardan las familias |
+| Créditos dudosos | Nivel | Qué parte de los créditos corre riesgo de no pagarse |
+| Compraventa de viviendas | Nivel | Viviendas vendidas en el mes |
+| Bono a 10 años | Nivel | El interés que paga el Estado por endeudarse a diez años |
+| Inflación | Nivel | Cuánto han subido los precios en un año |
+
+Qué variación acompaña a la cifra principal: si es el nivel, la anual, o la corta si el indicador no lleva anual; si es la variación anual, la corta.
+
+## 5. Ficha de un indicador
+
+La misma para los 15. De arriba abajo:
+
+1. **Cabecera:** bloque, nombre, último dato y periodo, variaciones que lleve, posición en su historia («Ha sido más bajo en el {percentil} % de los {meses/trimestres} desde {año}») y gráfico grande del nivel, con las crisis y un círculo en el punto de referencia de cada una.
+2. **Hoy frente a las crisis:** barra y comparaciones.
+3. **Cómo leer este dato:** qué mide, ajuste, avisos propios y nota `(p)` si toca.
+4. **Fuente:** enlace, fecha de actualización de la fuente (si la publica) y fecha de descarga.
+
+### 5.1 Selector de grupo (solo la tasa de paro)
+
+- Cuatro opciones: **Total**, **Hombres**, **Mujeres** y **Menores de 25**. Por defecto, Total.
+- Cada botón lleva su último dato, para comparar sin cambiar de grupo.
+- Al elegir, cambia toda la ficha: dato, variaciones, gráfico, barra y comparaciones.
+- El grupo elegido va en la dirección, para poder enlazarlo.
+- La escala del gráfico de menores de 25 es distinta, y se avisa.
+- Si falla un grupo, los otros siguen funcionando.
+
+### 5.2 Comparación con las crisis
+
+- **Barra:** del mínimo al máximo desde el inicio de la historia, con el dato de hoy y el de justo antes de cada crisis.
+- **Principal, punto contra punto:** «0,5 puntos menos* que justo antes de la crisis de 2008». Coincide con los círculos del gráfico.
+- **Debajo, en una línea, media contra media:** «Con la media de 12 meses: 1,1 puntos más*» (4 trimestres si es trimestral).
+- Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto da menos y la media, más.
+- Textos: «más», «menos» o «igual que», según la diferencia redondeada.
+- Aviso fijo: la referencia de 2011 ya estaba afectada por la crisis de 2008.
+
+### 5.3 Avisos propios de cada indicador
+
+Salen de la lista del §9 de la especificación del cuadro. Texto breve en la ficha y explicación completa en Metodología. Por ejemplo, la producción industrial: toda la serie es provisional porque se recalcula con cada actualización.
+
+## 6. Qué le falta a la API
+
+Hay que añadirlo al contrato antes de construir las pantallas. Todo son campos o respuestas nuevas: no rompe nada.
+
+- Mínimo y máximo de la historia, para la barra.
+- Periodo de cada punto de referencia de las comparaciones, para situar los círculos en el gráfico.
+- Fecha de primera captura del último periodo.
+- Qué indicador abre la portada, cuáles se salen de lo normal (con la variación que lo decide) y las últimas actualizaciones.
+- Los textos: titular, frase de rareza y «Qué mide» (P12).
+
+## 7. Efecto conocido al empezar
+
+La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos tengan esa fecha de primera captura (sin comprobar en producción). Hasta que lleguen periodos nuevos, todos empatan y, por la regla 4.1, abriría la inflación, el más raro de los tres prioritarios. Se corrige solo con los siguientes datos.
+
+## 8. Identidad visual
+
+| Uso | Valor |
+|---|---|
+| Texto principal | `#1C1A1E` |
+| Texto secundario | `#5C4B47` |
+| Azul: líneas de los gráficos, títulos de bloque, enlaces y botones | `#1D3A66` |
+| Dato de hoy | `#C2390E` |
+| Fondo de la página | `#FFFFFF` |
+| Cabecera | Degradado a 105°: `#FFF1E6` (0 %), `#FCDDCA` (42 %), `#F5B795` (100 %) |
+| Franjas de crisis | `#FBE7DB` sobre blanco; `rgba(178, 58, 22, .17)` sobre la cabecera |
+| Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera |
+
+- **Letra:** STIX Two Text para nombre, titulares y cifras grandes; Libre Franklin para todo lo demás. La primera nació para publicaciones científicas; la segunda viene de la tradición de la prensa.
+- **Las letras se sirven desde nuestra web**, no desde Google: ninguna visita se comunica a un tercero.
+- Un solo modo, claro.
+- Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
+
+## 9. Pendiente
+
+- Textos de los avisos propios de cada indicador (5.3).
+- Diseño de Indicadores, Hoy frente a las crisis, Radiografía y Metodología.
+- Comentarios de las personas que han visto el boceto.
+
+**Fuera de este proyecto:** las noticias automáticas. No se reserva hueco ni pestaña.

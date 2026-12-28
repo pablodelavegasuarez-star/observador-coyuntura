@@ -7,6 +7,7 @@
   - Reglas de cálculo R11 y R12 (§2): bloque 4, 2026-12-23. **Decide: Pablo.**
   - Precisiones de cálculo en R4, R11 (§2), récord (§4) y comparaciones (§7): bloque 4, 2026-12-23. **Decide: Pablo.**
   - Nombres públicos (§1), decimales al mostrar (§2) y redondeo de la diferencia (§7): bloque 5, 2026-12-28. **Decide: Pablo.**
+  - Nombres públicos cortos (§1), comparaciones que se muestran (§7) y bandera provisional (Q9): bloque 6, 2026-12-28, en la [especificación de las pantallas](../diseno/especificacion-pantallas.md). **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -56,14 +57,16 @@ La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y 
 
 Son los que ve el usuario, en este orden. 2026-12-28. **Decide: Pablo.** Los identificadores de la API están en su [contrato](../api/contrato-indicadores.md).
 
+Siete se acortaron en el bloque 6 ([nombres públicos](../diseno/especificacion-pantallas.md#nombres-públicos)). 2026-12-28. **Decide: Pablo.** La API y su contrato conservan los anteriores hasta el pull request que cambia el contrato. Las fichas (§3) mantienen el nombre técnico.
+
 | Bloque | Nombres públicos |
 |---|---|
-| Actividad | PIB (#4) · Producción industrial (#5) · Producción de bienes de equipo (#6) · Consumo de los hogares (#25) |
-| Empleo | Tasa de paro (#1) · Expectativas de empleo en la construcción (#16) |
-| Confianza | Confianza del consumidor (#11) · Utilización de la capacidad productiva (#15) |
-| Hogares y crédito | Deuda de los hogares (#17) · Crecimiento de la financiación a los hogares (#20) · Tasa de ahorro de los hogares (#26) · Ratio de créditos dudosos (#22) |
+| Actividad | PIB (#4) · Producción industrial (#5) · Bienes de equipo (#6) · Consumo de los hogares (#25) |
+| Empleo | Tasa de paro (#1) · Empleo previsto en la construcción (#16) |
+| Confianza | Confianza del consumidor (#11) · Uso de la capacidad productiva (#15) |
+| Hogares y crédito | Deuda de los hogares (#17) · Financiación a los hogares (#20) · Tasa de ahorro (#26) · Créditos dudosos (#22) |
 | Vivienda | Compraventa de viviendas (#29) |
-| Mercados y precios | Bono a 10 años (#19) · Inflación (IPCA) (#30) |
+| Mercados y precios | Bono a 10 años (#19) · Inflación (#30) |
 | Desgloses de la tasa de paro (bloque Empleo) | Tasa de paro de hombres · Tasa de paro de mujeres · Tasa de paro de menores de 25 años |
 
 Los desgloses no cuentan como indicadores: el cuadro sigue teniendo quince.
@@ -155,7 +158,7 @@ Las variaciones y percentiles se aplican sobre la serie con el ajuste elegido po
 | Transformaciones | Variación mensual publicada (`PCH_PRE`, R8). Variación interanual calculada sobre el índice SCA y marcada: Eurostat solo la publica en CA y NSA (N4). Percentil del nivel y de las dos variaciones (R6) |
 | Unidad de la variación | % (índice, R4) |
 | Inicio de la historia | 2000-01 (la serie SCA empieza en 1992-01) |
-| Avisos | **Toda la serie SCA lleva la bandera `p`** (1992-01 a 2026-09), porque se reestima con cada actualización del ajuste estacional. La bandera se guarda siempre (R7); cómo se muestra se decide en el bloque 6; la página de metodología lo explica una vez (Q9). Ruptura futura anunciada por el INE con CNAE-2025 (inventario #5) |
+| Avisos | **Toda la serie SCA lleva la bandera `p`** (1992-01 a 2026-09), porque se reestima con cada actualización del ajuste estacional. La bandera se guarda siempre (R7) y se muestra como `(p)` junto a la cifra afectada del último periodo ([P4](../diseno/especificacion-pantallas.md#2-reglas-comunes)); la página de metodología lo explica una vez (Q9). Ruptura futura anunciada por el INE con CNAE-2025 (inventario #5) |
 
 #### #6 · Producción de bienes de equipo
 
@@ -455,7 +458,7 @@ Fuente de las fechas: [archivo histórico del ciclo económico español](https:/
 
 ## 7. Comparación con antes de cada crisis
 
-Se calculan las dos comparaciones; qué se muestra se decide en el bloque 6.
+Se calculan y se muestran las dos comparaciones: **punto contra punto** como principal y, debajo, **media contra media** ([especificación de las pantallas, 5.2](../diseno/especificacion-pantallas.md#52-comparación-con-las-crisis)). 2026-12-28. **Decide: Pablo.**
 
 | Comparación | Referencia antes de la crisis | Frente a |
 |---|---|---|
@@ -521,7 +524,7 @@ Solo se anotan; se construyen en el bloque 6.
 - **Fecha de descarga** en los datos del Banco de España, porque su API no publica la de última actualización (V4, §11).
 - **Banco de España:** citarlo como fuente también cuando hay cálculos; sus enlaces se abren en ventana nueva ([aviso legal del BdE](https://www.bde.es/wbe/es/pie/aviso-legal/), inventario §2.2). Afecta a #19, #20 y #22.
 - **Marca en los datos calculados por nosotros** (R8).
-- **Bandera `p` del IPI:** se guarda siempre; cómo se muestra se decide en el bloque 6 (Q9).
+- **Bandera `p` del IPI:** se guarda siempre y se muestra como `(p)` junto a la cifra afectada del último periodo, con nota al pie, nunca en cada punto del gráfico ([P4](../diseno/especificacion-pantallas.md#2-reglas-comunes), Q9). 2026-12-28. **Decide: Pablo.**
 
 ## 10. Bono a 10 años
 
@@ -575,7 +578,7 @@ Todas respondidas. **Decide: Pablo · Fecha: 2026-11-24.**
 | Q6 | ¿Sobre qué se calcula el percentil en el resto de series? | Sobre el nivel y sobre cada variación que tenga la serie, como en el paro | R6; todas |
 | Q7 | ¿Qué medida se compara con antes de cada crisis? | El nivel; en el IPCA, la tasa interanual | §7 |
 | Q8 | ¿Se descargan datos anteriores a 2000 para las variaciones? | Para las variaciones que calculamos nosotros se descargan también los 12 meses (o 4 trimestres) anteriores a 2000; se muestra desde 2000-01 / 2000T1 | R5; todas |
-| Q9 | ¿Cómo se trata la bandera `p` de toda la serie SCA del IPI? | Se guarda siempre (R7); cómo se muestra se decide en el bloque 6; la página de metodología explica una vez que la serie SCA se reestima entera | #5, #6, §9 |
+| Q9 | ¿Cómo se trata la bandera `p` de toda la serie SCA del IPI? | Se guarda siempre (R7); la página de metodología explica una vez que la serie SCA se reestima entera. Cómo se muestra, decidido en el bloque 6: `(p)` junto a la cifra afectada del último periodo, con nota al pie ([P4](../diseno/especificacion-pantallas.md#2-reglas-comunes)), y un aviso en la ficha ([5.3](../diseno/especificacion-pantallas.md#53-avisos-propios-de-cada-indicador)). 2026-12-28. **Decide: Pablo.** | #5, #6, §9 |
 | Q10 | ¿Van a la página de metodología los meses estimados de la confianza del consumidor? | Sí: los 7 meses estimados (2024-10 a 2025-04) y el ajuste de nivel de la historia anterior | #11, §9 |
 | Q11 | Bono: ¿fuente con licencia clara y papel? | Entra con la serie del BdE `BE_2_10.10` (API `D_G2B1I0ZP`), bajo el aviso legal del BdE (citar al BdE, también cuando hay cálculos). Papel: adelantado (invertido), con la Conference Board como fuente. La página de metodología explica que en 2011-2012 el bono reflejó la crisis de deuda (prima de riesgo) más que anticiparla. Pendiente: consultar sus datos y su metodología en el BdE (datos consultados el 2026-11-24, §10; metodología: V5) | #19, §9, §10 |
 | N1 | #20 es ahora una tasa interanual: ¿su último dato y su nivel son la propia tasa?, ¿qué variación lleva? | Sí, la propia tasa. Se trata como el IPCA: variación = diferencia en p. p. frente a la tasa del mes anterior | #20, §7 |
