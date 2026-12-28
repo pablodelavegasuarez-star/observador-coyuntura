@@ -1,0 +1,36 @@
+{
+  "lead": {
+    "id": "inflation",
+    "headline": "La inflación baja al 2,5 % en noviembre de 2026",
+    "change": "monthly_change"
+  },
+  "unusual": [
+    {
+      "id": "home-sales",
+      "change": "yearly_change",
+      "phrase": "Ninguna bajada mayor desde 2008"
+    },
+    {
+      "id": "ten-year-bond-yield",
+      "change": "yearly_change",
+      "phrase": "Subió más que en el 63,5 % de los meses desde 2001"
+    }
+  ],
+  "latest_updates": [
+    {
+      "id": "inflation",
+      "headline": "La inflación baja al 2,5 % en noviembre de 2026",
+      "first_captured_on": "2026-12-28"
+    },
+    {
+      "id": "home-sales",
+      "headline": "Las ventas de viviendas caen un 19,6 % en un año",
+      "first_captured_on": "2026-12-27"
+    },
+    {
+      "id": "ten-year-bond-yield",
+      "headline": "El interés del bono a 10 años sube en un año, hasta el 3,24 %",
+      "first_captured_on": "2026-12-23"
+    }
+  ]
+}
