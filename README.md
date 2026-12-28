@@ -9,13 +9,13 @@ Observador de la coyuntura económica en España para seguir una posible recesi�
 
 ## Estado
 
-En construcción. Es un proyecto de aprendizaje. La web publicada muestra un primer indicador, la **tasa de paro**, desde el 2026-12-24:
+En construcción. Es un proyecto de aprendizaje. La web publicada tiene:
 
-- el último dato, su variación frente al mes anterior y al mismo mes del año anterior, y su posición frente a los demás meses desde 2000;
-- un gráfico desde 2000 con las crisis de 2008, 2011-2013 y 2020 señaladas;
-- los avisos sobre los datos, una tabla con todos los meses y la fuente (Eurostat).
+- **la portada**, con el último dato nuevo, cuatro cifras fijas, lo que se sale de lo normal, las últimas actualizaciones y los 15 indicadores;
+- **una ficha por indicador**, con su último dato, su gráfico desde 2000 y su comparación con las crisis de 2008, 2011-2013 y 2020;
+- los avisos sobre los datos, una tabla con todos los periodos y la fuente de cada uno.
 
-Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). Cómo serán la portada y la ficha de cada indicador está en la [especificación de las pantallas](docs/diseno/especificacion-pantallas.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
+Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). Cómo son la portada y la ficha de cada indicador está en la [especificación de las pantallas](docs/diseno/especificacion-pantallas.md). El semáforo y el panel con usuario aún no están en la web.
 
 ## API publicada
 
@@ -103,7 +103,7 @@ Sin esa variable, la pantalla muestra «Datos no disponibles». Los comandos se 
 
 ### Ejemplos con datos ficticios
 
-Enseñan la web sin API ni base de datos. Solo tienen datos la tasa de paro (sin sus grupos), el PIB y las compraventas; los demás salen como «no disponibles». Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
+Enseñan la web sin API ni base de datos. Solo tienen datos propios la tasa de paro, el PIB y las compraventas; los demás repiten los de uno de ellos, así que sus cifras y unidades no tienen sentido. Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
 
 | Ejemplo | Comando | Dirección |
 | --- | --- | --- |
