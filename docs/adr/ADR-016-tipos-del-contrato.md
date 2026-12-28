@@ -36,7 +36,7 @@ Cómo funciona:
 | --- | --- | --- |
 | `docs/api/openapi.json` | La API, con `python -m observatorio.api.openapi`. No necesita base de datos ni red | `backend-checks`: `test_openapi_document.py` |
 | `frontend/src/api/schema.ts` | El fichero anterior, con `npm run api-types` | `frontend-checks`: `npm run api-types:check` |
-| Tipos de la pantalla (`unemploymentRate.ts`) | `schema.ts` | `frontend-checks`: `npm run typecheck` |
+| Tipos de la pantalla (`indicator.ts`; hasta el 2026-12-28, `unemploymentRate.ts`) | `schema.ts` | `frontend-checks`: `npm run typecheck` |
 
 Los dos ficheros generados se guardan en el repositorio y nunca se editan a mano. Así, cada pull request enseña qué cambia en el contrato.
 
