@@ -1,0 +1,1051 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Observador de coyuntura API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Report that the API process is up and able to answer requests.\n\nasync on purpose: the other endpoints share a limited pool of threads, and\na database that hangs could use them all up. This one needs no thread.\nhttps://fastapi.tiangolo.com/async/#path-operation-functions",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators": {
+      "get": {
+        "tags": [
+          "indicators"
+        ],
+        "summary": "Lista de los 18 indicadores",
+        "description": "No admite parámetros ni necesita la base de datos. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "list_indicators_indicators_get",
+        "responses": {
+          "200": {
+            "description": "Los 18 indicadores, en el orden del cuadro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndicatorListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lleva algún parámetro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/{id}": {
+      "get": {
+        "tags": [
+          "indicators"
+        ],
+        "summary": "Un indicador, con su historia",
+        "description": "Último dato, variaciones, percentiles, comparación con las crisis e historia desde 2000. `from` y `to` solo recortan `series`. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "read_indicator_indicators__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identificador del indicador",
+              "enum": [
+                "gdp",
+                "industrial-production",
+                "capital-goods-production",
+                "household-consumption",
+                "unemployment-rate",
+                "construction-employment-expectations",
+                "consumer-confidence",
+                "capacity-utilisation",
+                "household-debt",
+                "household-financing-growth",
+                "household-saving-rate",
+                "doubtful-loans-ratio",
+                "home-sales",
+                "ten-year-bond-yield",
+                "inflation",
+                "unemployment-rate-men",
+                "unemployment-rate-women",
+                "unemployment-rate-under-25"
+              ],
+              "title": "Id"
+            },
+            "description": "Identificador del indicador"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Primer periodo de `series`, incluido. `2008-07` si la serie es mensual y `2008-Q3` si es trimestral.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Último periodo de `series`, incluido. `2008-07` si la serie es mensual y `2008-Q3` si es trimestral.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El indicador: una forma si es mensual y otra si es trimestral, según `frequency`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MonthlyIndicatorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuarterlyIndicatorResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "frequency",
+                    "mapping": {
+                      "M": "#/components/schemas/MonthlyIndicatorResponse",
+                      "Q": "#/components/schemas/QuarterlyIndicatorResponse"
+                    }
+                  },
+                  "title": "Response Read Indicator Indicators  Id  Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El indicador no existe",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Indicador no encontrado.",
+                    "value": {
+                      "detail": "Indicador no encontrado."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Algún parámetro no es válido",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  },
+                  "2": {
+                    "summary": "Parámetro repetido o vacío.",
+                    "value": {
+                      "detail": "Parámetro repetido o vacío."
+                    }
+                  },
+                  "3": {
+                    "summary": "Periodo no válido. Formato esperado: 2008-07.",
+                    "value": {
+                      "detail": "Periodo no válido. Formato esperado: 2008-07."
+                    }
+                  },
+                  "4": {
+                    "summary": "Periodo no válido. Formato esperado: 2008-Q3.",
+                    "value": {
+                      "detail": "Periodo no válido. Formato esperado: 2008-Q3."
+                    }
+                  },
+                  "5": {
+                    "summary": "El periodo inicial es posterior al final.",
+                    "value": {
+                      "detail": "El periodo inicial es posterior al final."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hay datos disponibles",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Los datos no están disponibles en este momento.",
+                    "value": {
+                      "detail": "Los datos no están disponibles en este momento."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Change": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "%",
+              "p. p.",
+              "puntos"
+            ],
+            "title": "Unit"
+          },
+          "calculated": {
+            "type": "boolean",
+            "title": "Calculated"
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flag"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "unit",
+          "calculated",
+          "flag",
+          "percentile"
+        ],
+        "title": "Change",
+        "description": "Change of the last period, published by the source or calculated (R8).\n\nvalue null: the change exists but a figure is missing. A change that the\nindicator does not have (rule R2) is a null instead of this object."
+      },
+      "ComparisonResult": {
+        "properties": {
+          "reference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "%",
+              "p. p.",
+              "puntos"
+            ],
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference",
+          "current",
+          "difference",
+          "unit"
+        ],
+        "title": "ComparisonResult",
+        "description": "Before the crisis against now (spec section 7)."
+      },
+      "CrisisComparison": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "average": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "average",
+          "point"
+        ],
+        "title": "CrisisComparison",
+        "description": "The two comparisons with the time before one crisis."
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "description": "Body of every error, without internal details."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "description": "Body returned by the health check endpoint."
+      },
+      "IndicatorListResponse": {
+        "properties": {
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorSummary"
+            },
+            "type": "array",
+            "title": "Indicators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "indicators"
+        ],
+        "title": "IndicatorListResponse",
+        "description": "Body of GET /indicators, in the order of the contract."
+      },
+      "IndicatorSource": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "Eurostat",
+              "INE",
+              "Banco de España"
+            ],
+            "title": "Name"
+          },
+          "series_code": {
+            "type": "string",
+            "title": "Series Code"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "title": "Url"
+          },
+          "updated_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated On"
+          },
+          "fetched_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Fetched On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "series_code",
+          "url",
+          "updated_on",
+          "fetched_on"
+        ],
+        "title": "IndicatorSource",
+        "description": "Source of the level; the dates are calendar days in Madrid."
+      },
+      "IndicatorSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "Actividad",
+              "Empleo",
+              "Confianza",
+              "Hogares y crédito",
+              "Vivienda",
+              "Mercados y precios"
+            ],
+            "title": "Block"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "M",
+              "Q"
+            ],
+            "title": "Frequency"
+          },
+          "breakdown_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "unemployment-rate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breakdown Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "block",
+          "frequency",
+          "breakdown_of"
+        ],
+        "title": "IndicatorSummary",
+        "description": "What identifies an indicator; it needs no database."
+      },
+      "MonthlyEpisode": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "first_month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "First Month"
+          },
+          "last_month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Last Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "first_month",
+          "last_month"
+        ],
+        "title": "MonthlyEpisode",
+        "description": "Months marked as recession, both included (spec section 6)."
+      },
+      "MonthlyIndicatorResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "Actividad",
+              "Empleo",
+              "Confianza",
+              "Hogares y crédito",
+              "Vivienda",
+              "Mercados y precios"
+            ],
+            "title": "Block"
+          },
+          "breakdown_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "unemployment-rate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breakdown Of"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "adjustment": {
+            "type": "string",
+            "enum": [
+              "Desestacionalizada y corregida de calendario",
+              "Desestacionalizada",
+              "Sin ajustar"
+            ],
+            "title": "Adjustment"
+          },
+          "level_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Level Decimals"
+          },
+          "change_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Change Decimals"
+          },
+          "yearly_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "source": {
+            "$ref": "#/components/schemas/IndicatorSource"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "M",
+            "title": "Frequency"
+          },
+          "late_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Start"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/MonthlyObservation"
+          },
+          "monthly_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyObservation"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyEpisode"
+            },
+            "type": "array",
+            "title": "Episodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "block",
+          "breakdown_of",
+          "unit",
+          "adjustment",
+          "level_decimals",
+          "change_decimals",
+          "yearly_change",
+          "percentile",
+          "comparisons",
+          "source",
+          "frequency",
+          "late_start",
+          "latest",
+          "monthly_change",
+          "series",
+          "episodes"
+        ],
+        "title": "MonthlyIndicatorResponse",
+        "description": "An indicator with monthly data."
+      },
+      "MonthlyObservation": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value",
+          "flag"
+        ],
+        "title": "MonthlyObservation",
+        "description": "One month of the series; value null means \"no data\"."
+      },
+      "QuarterlyEpisode": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "first_quarter": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "First Quarter"
+          },
+          "last_quarter": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Last Quarter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "first_quarter",
+          "last_quarter"
+        ],
+        "title": "QuarterlyEpisode",
+        "description": "Quarters marked as recession, both included (spec section 6)."
+      },
+      "QuarterlyIndicatorResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "Actividad",
+              "Empleo",
+              "Confianza",
+              "Hogares y crédito",
+              "Vivienda",
+              "Mercados y precios"
+            ],
+            "title": "Block"
+          },
+          "breakdown_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "unemployment-rate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breakdown Of"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "adjustment": {
+            "type": "string",
+            "enum": [
+              "Desestacionalizada y corregida de calendario",
+              "Desestacionalizada",
+              "Sin ajustar"
+            ],
+            "title": "Adjustment"
+          },
+          "level_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Level Decimals"
+          },
+          "change_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Change Decimals"
+          },
+          "yearly_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "source": {
+            "$ref": "#/components/schemas/IndicatorSource"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "Q",
+            "title": "Frequency"
+          },
+          "late_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-Q[1-4]$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Start"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/QuarterlyObservation"
+          },
+          "quarterly_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyObservation"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyEpisode"
+            },
+            "type": "array",
+            "title": "Episodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "block",
+          "breakdown_of",
+          "unit",
+          "adjustment",
+          "level_decimals",
+          "change_decimals",
+          "yearly_change",
+          "percentile",
+          "comparisons",
+          "source",
+          "frequency",
+          "late_start",
+          "latest",
+          "quarterly_change",
+          "series",
+          "episodes"
+        ],
+        "title": "QuarterlyIndicatorResponse",
+        "description": "An indicator with quarterly data."
+      },
+      "QuarterlyObservation": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value",
+          "flag"
+        ],
+        "title": "QuarterlyObservation",
+        "description": "One quarter of the series; value null means \"no data\"."
+      }
+    }
+  }
+}

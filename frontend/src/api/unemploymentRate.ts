@@ -1,47 +1,46 @@
-// Shape of GET /indicators/unemployment-rate and its check on arrival.
-// Contract: docs/api/contrato-indicadores.md. Unknown fields are ignored.
+// The unemployment rate as the screen reads it, and its check on arrival.
+// The types come from the contract through schema.ts, which is generated
+// (ADR-016). They disappear when compiling, so what really arrives is still
+// checked here. Unknown fields are ignored.
+import type {
+  Change,
+  IndicatorSource,
+  MonthlyEpisode,
+  MonthlyIndicatorResponse,
+  MonthlyObservation,
+} from "./schema";
 
-export interface MonthlyValue {
-  /** Month as text, "2026-10". Never turned into an instant with a time zone. */
-  readonly period: string;
-  readonly value: number | null;
-  readonly flag: string | null;
-}
+/** The generator cannot write "readonly"; this adds it at every level. */
+type Immutable<T> = { readonly [Key in keyof T]: Immutable<T[Key]> };
 
-export interface CalculatedChange {
-  readonly value: number | null;
-  readonly unit: string;
+export type MonthlyValue = Immutable<MonthlyObservation>;
+export type CrisisEpisode = Immutable<MonthlyEpisode>;
+export type SeriesSource = Immutable<IndicatorSource>;
+
+/** The unemployment rate always has its changes, and we calculate them. */
+export type CalculatedChange = Immutable<Pick<Change, "value" | "unit">> & {
   readonly calculated: true;
-}
+};
 
-export interface CrisisEpisode {
-  readonly label: string;
-  readonly first_month: string;
-  readonly last_month: string;
-}
-
-export interface SeriesSource {
-  readonly name: string;
-  readonly series_code: string;
-  readonly url: string;
-  readonly updated_on: string | null;
-  readonly fetched_on: string;
-}
-
-export interface UnemploymentRate {
-  readonly id: "unemployment-rate";
-  readonly name: string;
-  readonly unit: string;
-  readonly adjustment: string;
-  readonly frequency: "M";
-  readonly latest: MonthlyValue;
+/** Only the fields that the screen reads, because only they are checked. */
+export type UnemploymentRate = Immutable<
+  Pick<
+    MonthlyIndicatorResponse,
+    | "name"
+    | "unit"
+    | "adjustment"
+    | "frequency"
+    | "latest"
+    | "percentile"
+    | "series"
+    | "episodes"
+    | "source"
+  >
+> & {
+  readonly id: Extract<MonthlyIndicatorResponse["id"], "unemployment-rate">;
   readonly monthly_change: CalculatedChange;
   readonly yearly_change: CalculatedChange;
-  readonly percentile: number | null;
-  readonly series: readonly MonthlyValue[];
-  readonly episodes: readonly CrisisEpisode[];
-  readonly source: SeriesSource;
-}
+};
 
 const FIRST_MONTH = "2000-01";
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
