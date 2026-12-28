@@ -3,7 +3,7 @@
 - **Estado:** aceptada
 - **Fecha:** 2026-11-18
 - **Decide:** Pablo
-- **Revisar:** al final de la semana 5 (migración prevista a Cloud Run) o si el arranque en frío molesta al enseñar el portfolio.
+- **Revisar:** al final del bloque 6 (migración prevista a Cloud Run, ver [Seguimiento](#seguimiento--2026-12-28-la-migración-a-cloud-run-se-aplaza)) o si el arranque en frío molesta al enseñar el portfolio.
 
 ## Contexto
 
@@ -40,3 +40,7 @@ Motivos:
 - **Se descarta Render Postgres gratuito** porque caduca a los 30 días.
 - **Escalado previsto:** pasar a C (Render de pago) si se enseña el portfolio y el arranque en frío molesta.
 - **Configuración de compilación del backend en Render** (comprobada por Pablo en el panel de Render el 2026-12-23): Root Directory `backend/` y Build Command `uv sync --locked --no-dev`. `--locked` instala lo que fija `uv.lock` y falla si no está al día con `pyproject.toml`; `--no-dev` deja fuera las herramientas de desarrollo. Esta configuración vive en Render, no en el repositorio. Las variables de entorno están en el [README](../../README.md#variables-de-entorno-en-render).
+
+## Seguimiento · 2026-12-28: la migración a Cloud Run se aplaza
+
+La migración a Cloud Run (opción D) pasa del final del bloque 5 al final del bloque 6: después del frontend y antes de los usuarios (bloque 8). El resto de la decisión no cambia. **Decide: Pablo.**
