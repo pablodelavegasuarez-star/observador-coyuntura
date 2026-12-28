@@ -13,7 +13,7 @@
 | `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
 
-Sin usuario. Si todo va bien, responden 200 con el JSON que se describe aquí.
+Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
 
 ### Filtro por fechas
 
@@ -151,6 +151,9 @@ Solo cambian estos campos:
 
 **Variación publicada:** se toma del **mismo periodo que `latest`**. Si la serie publicada no tiene ese periodo, `value`, `flag` y `percentile` son null. Nunca se usa otro periodo. Si la serie publicada no se ha cargado nunca, la respuesta es 503 (ver «Errores»).
 
+- **Variación publicada más reciente que el nivel:** ocurre si falla la ingesta del nivel. Los periodos posteriores a `latest` se ignoran, también en el percentil. 2026-12-28. **Decide: Pablo.**
+- **Consulta durante una ingesta:** el nivel y sus variaciones se leen en una sola transacción, pero la ingesta guarda cada serie en la suya ([ADR-014](../adr/ADR-014-ingesta-programada.md)). Una consulta entre dos guardados puede ver el nivel nuevo y la variación antigua. Si el nivel trae un periodo nuevo, la variación sale con `value`, `flag` y `percentile` a null, nunca con el dato de otro periodo. Si la fuente solo ha revisado un periodo que ya existía, sale la variación de ese mismo periodo anterior a la revisión, y la API no puede detectarlo. Se corrige al terminar la ingesta. Lo mismo pasa, hasta la siguiente ingesta correcta, si solo falla la serie de la variación. 2026-12-28. **Decide: Pablo.**
+
 ### Comparaciones
 
 Cada elemento de `comparisons` compara la situación anterior a una crisis con la actual, siempre sobre el nivel (§7):
@@ -239,15 +242,19 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 
 | Orden | Código | Cuándo | `detail` |
 |---|---|---|---|
-| 1 | 404 | El indicador no existe, **aunque los parámetros también estén mal** | `"Indicador no encontrado."` |
-| 2 | 422 | Parámetro desconocido: un nombre mal escrito no se ignora en silencio | `"Parámetro desconocido."` |
-| 3 | 422 | `from` o `to` repetido o vacío (`from=`) | `"Parámetro repetido o vacío."` |
-| 4 | 422 | Serie mensual: periodo imposible (`2008-13`) o con otro formato (`2008-Q3`) | `"Periodo no válido. Formato esperado: 2008-07."` |
-| 4 | 422 | Serie trimestral: periodo imposible (`2008-Q5`) o con otro formato (`2008-07`) | `"Periodo no válido. Formato esperado: 2008-Q3."` |
-| 5 | 422 | `from` posterior a `to` | `"El periodo inicial es posterior al final."` |
-| 6 | 503 | La base de datos no está disponible, o falta por cargar una serie que el indicador necesita | `"Los datos no están disponibles en este momento."` |
+| 1 | 405 | Cualquier método que no sea GET, también HEAD y OPTIONS, **aunque el indicador no exista** | `"Operación no permitida."` |
+| 2 | 404 | El indicador no existe, **aunque los parámetros también estén mal** | `"Indicador no encontrado."` |
+| 3 | 422 | Parámetro desconocido: un nombre mal escrito no se ignora en silencio | `"Parámetro desconocido."` |
+| 4 | 422 | `from` o `to` repetido o vacío (`from=`) | `"Parámetro repetido o vacío."` |
+| 5 | 422 | Serie mensual: periodo imposible (`2008-13`) o con otro formato (`2008-Q3`) | `"Periodo no válido. Formato esperado: 2008-07."` |
+| 5 | 422 | Serie trimestral: periodo imposible (`2008-Q5`) o con otro formato (`2008-07`) | `"Periodo no válido. Formato esperado: 2008-Q3."` |
+| 6 | 422 | `from` posterior a `to` | `"El periodo inicial es posterior al final."` |
+| 7 | 503 | La base de datos no está disponible, falta por cargar una serie que el indicador necesita, o una variación en % tiene una base cero o negativa | `"Los datos no están disponibles en este momento."` |
 
 - **Serie sin cargar:** no existe en la base, nunca se ha descargado (`last_fetched_at` vacío) o no tiene ningún periodo desde 2000. Vale para la serie del nivel y para las de las variaciones publicadas.
+- **405:** lleva la cabecera `Allow: GET`. La respuesta a HEAD no tiene cuerpo, como todas las de ese método. La consulta previa de CORS (*preflight*), que también usa OPTIONS, no cambia: ver «Conexión entre la pantalla y la API». 2026-12-28. **Decide: Pablo.**
+- **Base cero o negativa:** esa variación no está definida (R4). Basta con que ocurra en un periodo de la historia para que el indicador responda 503. 2026-12-28. **Decide: Pablo.**
+- **Identificador muy largo:** si la petición pasa de unos 64 KB, el servidor (uvicorn) la rechaza con un 400 o corta la conexión antes de que llegue a la API, y no se aplica esta tabla.
 - El motivo de un 503 solo se escribe en el registro del servidor, sin contraseñas ni cadenas de conexión.
 - `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
 - Un año `0000` es un periodo imposible.
