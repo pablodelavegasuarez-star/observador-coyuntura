@@ -10,7 +10,7 @@ import {
 } from "../format/format";
 import { pageOf, pagePath } from "../pages";
 import BigChart from "./BigChart";
-import ChangeText from "./ChangeText";
+import ChangeBox from "./ChangeBox";
 import DifferenceText from "./DifferenceText";
 import Loading from "./Loading";
 import PieceStatus from "./PieceStatus";
@@ -84,7 +84,7 @@ export default function FrontPageLead({
     );
   }
   const data = answers[lead.id];
-  const change = data && changeOf(data, lead.change);
+  const change = data ? changeOf(data, lead.change) : null;
   return (
     <section className="lead" aria-labelledby="lead-title">
       <div className="lead-texts">
@@ -101,14 +101,7 @@ export default function FrontPageLead({
         </h2>
         {data ? (
           <>
-            <p className="lead-change">
-              {change ? (
-                <ChangeText change={change} data={data} />
-              ) : (
-                <strong>{NO_DATA}</strong>
-              )}{" "}
-              <span className="lead-term">{TERMS[lead.change]}</span>
-            </p>
+            <ChangeBox term={TERMS[lead.change]} change={change} data={data} />
             <Comparisons data={data} />
           </>
         ) : (

@@ -66,6 +66,14 @@ test.each(["--color-text", "--color-text-secondary", "--color-accent"])(
   },
 );
 
+test.each(["--color-text-secondary", "--color-accent"])(
+  "%s can be read on the boxes of the header",
+  (name) => {
+    const box = over("--color-box-on-header", darkest);
+    expect(contrast(hex(name), box)).toBeGreaterThanOrEqual(TEXT);
+  },
+);
+
 test("the main text can also be read on a crisis band of the header", () => {
   expect(contrast(hex("--color-text"), darkestBand)).toBeGreaterThanOrEqual(
     TEXT,

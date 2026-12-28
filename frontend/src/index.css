@@ -275,6 +275,46 @@ button {
   font-size: var(--size-small);
 }
 
+.change-box {
+  display: inline-block;
+  padding: 0.75rem var(--space-m);
+  border-radius: 8px;
+  background: var(--color-box-on-header);
+}
+
+.change-box p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.change-box .change-box-value {
+  margin-top: var(--space-xs);
+  font-size: var(--size-change);
+  line-height: 1.3;
+}
+
+.change-value {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.change-symbol {
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.35em;
+  fill: var(--color-accent);
+}
+
+.change-box .provisional {
+  font-size: var(--size-small);
+}
+
+.latest-value {
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
 /* Fixed height: the page does not jump when the chart arrives. */
 .chart {
   height: var(--height-chart);

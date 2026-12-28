@@ -11,8 +11,8 @@ import { CalculatedMark, ProvisionalMark } from "./Marks";
 interface Props {
   readonly change: IndicatorChange;
   readonly data: Indicator;
-  /** "en un año"; nothing if the term is already said next to it. */
-  readonly term?: string;
+  /** "en un año" */
+  readonly term: string;
 }
 
 /** "−0,8 puntos en un mes*", with the marks of rules P3 and P4. */
@@ -20,8 +20,7 @@ export default function ChangeText({ change, data, term }: Props): JSX.Element {
   if (change.value === null) {
     return (
       <>
-        {NO_DATA}
-        {term && ` ${term}`}
+        {NO_DATA} {term}
       </>
     );
   }
@@ -33,7 +32,7 @@ export default function ChangeText({ change, data, term }: Props): JSX.Element {
         {formatSigned(change.value, data.change_decimals)}{" "}
         {formatUnit(change.unit)}
       </strong>
-      {term && ` ${term}`}
+      {` ${term}`}
       {change.calculated && <CalculatedMark />}
       {isProvisional(flag) && <ProvisionalMark />}
     </>
