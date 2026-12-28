@@ -1,0 +1,46 @@
+/* System fonts with the size of ours, to be seen while ours arrive: the lines
+   break in the same places and the page does not jump. They need no download.
+
+   size-adjust is the width of the texts of this page in our font divided by
+   their width in the system font. The ascent and the descent are those of our
+   font divided by size-adjust. Measured in Chrome on 2026-12-28.
+
+   Each sentence has its own ratio (from 101.3 % to 106.8 %). For the regular
+   weight we take the one of the sentence over the chart: if it takes one line
+   more or less, the chart moves.
+
+   Liberation is the Linux equivalent of Arial and Times New Roman, with the
+   same widths. Android has none of them: there it uses the next font of the
+   list in tokens.css, without adjustment. */
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  font-weight: 600;
+  src:
+    local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"),
+    local("Liberation Serif Bold");
+  size-adjust: 103.13%;
+  ascent-override: 73.89%;
+  descent-override: 23.08%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Libre Franklin Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 101.5%;
+  ascent-override: 95.17%;
+  descent-override: 24.24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Libre Franklin Fallback";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 103.55%;
+  ascent-override: 93.29%;
+  descent-override: 23.76%;
+  line-gap-override: 0%;
+}

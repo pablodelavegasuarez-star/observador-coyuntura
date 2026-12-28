@@ -8,7 +8,7 @@ interface Props {
 
 export default function SourceNote({ source }: Props): JSX.Element {
   return (
-    <section className="card" aria-labelledby="source-title">
+    <section aria-labelledby="source-title">
       <h2 id="source-title">Fuente</h2>
       <p>
         <a href={source.url}>{source.name}: tabla de datos (en inglés)</a>
