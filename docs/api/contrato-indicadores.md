@@ -85,7 +85,7 @@ En `household-financing-growth` y en `inflation` el nivel ya es una tasa interan
 2. **Los periodos van como `"2026-10"` o `"2026-Q3"`**, no como fecha completa: el navegador puede cambiar de mes una fecha completa según la zona horaria. El frontend no los convierte a un instante con hora.
 3. **Los valores son números JSON, no textos.** La API calcula con los valores exactos y redondea al final, a los decimales del indicador. Los empates se alejan de cero: con un decimal, 12,25 es 12,3 y −12,25 es −12,3. El cero va sin signo.
 4. **El frontend no calcula ni redondea.** Solo da formato: coma decimal y siempre los decimales que indican `level_decimals` y `change_decimals`. Los percentiles llevan siempre uno. JSON no distingue `10` de `10.0`, así que un 10 con un decimal se muestra como «10,0».
-5. **Los textos fijos** (nombre, bloque, unidad, ajuste) llegan escritos en español y se muestran tal cual.
+5. **Los textos fijos** (nombre, bloque, unidad, ajuste) llegan escritos en español y se muestran tal cual, con una excepción: la unidad `p. p.` se muestra como «puntos» ([P13](../diseno/especificacion-pantallas.md#2-reglas-comunes)). 2026-12-28. **Decide: Pablo.**
 
 ## Respuesta de `GET /indicators`
 
@@ -138,7 +138,7 @@ Solo cambian estos campos:
 | Campo | Tipo | ¿Null? | Regla |
 |---|---|---|---|
 | `value` | número | Sí | Null si falta el dato |
-| `unit` | texto | No | `"%"`, `"p. p."` (puntos porcentuales) o `"puntos"` (R4) |
+| `unit` | texto | No | `"%"`, `"p. p."` (puntos porcentuales; en pantalla, «puntos») o `"puntos"` (R4) |
 | `calculated` | booleano | No | `true` si la calculamos nosotros: la pantalla la marca con un asterisco. `false` si la publica la fuente (R8), aunque `value` sea null |
 | `flag` | texto | Sí | Bandera de la variación publicada (R7). Siempre null en las calculadas |
 | `percentile` | número de 0 a 100 | Sí | Percentil de esta variación entre las del mismo tipo desde 2000 (R11) |

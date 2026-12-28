@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 3 (con la revisión de contradicciones y huecos)
+- **Versión:** 4 (cierra cuatro huecos de la versión 3: asterisco del titular, banderas de la ficha, fechas y unidad en pantalla)
 - **Fecha:** 2026-12-28 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada A4 y ficha con selector (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -20,9 +20,9 @@
 |---|---|
 | P1 | El frontend no calcula: dibuja lo que manda la API. Escalar un gráfico no es calcular |
 | P2 | Cada dato lleva su periodo y su fuente. En las tarjetas basta el nombre: «Octubre de 2026, Eurostat» |
-| P3 | `*` = variación o diferencia calculada por nosotros (R8). Nota al pie: «Calculado por nosotros a partir de los datos de la fuente» |
+| P3 | `*` = variación o diferencia calculada por nosotros (R8). Nota al pie: «Calculado por nosotros a partir de los datos de la fuente». El titular de la cabecera no lleva asterisco; la cifra que lo acompaña, sí. 2026-12-28. **Decide: Pablo.** |
 | P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
-| P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, su significado (tabla del contrato) va en «Cómo leer este dato» |
+| P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, «Cómo leer este dato» explica solo la bandera del último dato, con el significado de la tabla del contrato. Las demás siguen en los avisos y la tabla. 2026-12-28. **Decide: Pablo.** |
 | P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
 | P7 | Naranja oscuro: solo para el dato de hoy. Franjas salmón: solo para las crisis. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1) |
 | P8 | Nada se mueve solo |
@@ -30,7 +30,7 @@
 | P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |
 | P11 | «Sin dato» no es cero: se escribe «sin dato» |
 | P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla |
-| P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.` |
+| P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.`, y el contrato ya no pide mostrarlo tal cual. 2026-12-28. **Decide: Pablo.** |
 | P14 | Si la historia empieza después de 2000, se indica junto al gráfico, en la tarjeta y en la ficha: «Datos desde 2007» |
 
 ### Nombres públicos
@@ -120,13 +120,14 @@ La frase acompaña siempre a la variación que decide, que se muestra delante co
 - Si el nivel de la financiación es negativo, se dice «cae un {N} % anual», sin comparar con el mes anterior.
 - Si la inflación es negativa: «Los precios bajan un {N} % anual en {P}». Si es 0,0: «Los precios no varían en un año, en {P}».
 - Sin la variación que toca: «{Nombre}: {N}, {P}».
+- El titular no lleva asterisco (P3).
 - Son frases fijas con huecos. No se redactan noticias ni se explican causas.
 
 Debajo del titular, las tres comparaciones con antes de cada crisis (5.2), y a la derecha el gráfico del **nivel** con las crisis marcadas.
 
 ### 4.5 Tarjetas de los 15 indicadores
 
-Nombre, frase explicativa, cifra, variación, periodo y gráfico pequeño del nivel desde 2000.
+Nombre, frase explicativa, cifra, variación, periodo y gráfico pequeño del nivel desde 2000. Las fechas de actualización y de descarga no van en las tarjetas, sino en la ficha (§5). 2026-12-28. **Decide: Pablo.**
 
 | Indicador en pantalla | Cifra principal | Qué mide |
 |---|---|---|
@@ -154,7 +155,7 @@ La misma para los 15. De arriba abajo:
 
 1. **Cabecera:** bloque, nombre, último dato y periodo, variaciones que lleve, posición en su historia («Ha sido más bajo en el {percentil} % de los {meses/trimestres} desde {año}») y gráfico grande del nivel, con las crisis y un círculo en el punto de referencia de cada una.
 2. **Hoy frente a las crisis:** barra y comparaciones.
-3. **Cómo leer este dato:** qué mide, ajuste, avisos propios y nota `(p)` si toca.
+3. **Cómo leer este dato:** qué mide, nombre técnico si lo hay, ajuste, avisos propios, nota `(p)` si toca y significado de la bandera del último dato (P5).
 4. **Fuente:** enlace, fecha de actualización de la fuente (si la publica) y fecha de descarga.
 
 ### 5.1 Selector de grupo (solo la tasa de paro)
