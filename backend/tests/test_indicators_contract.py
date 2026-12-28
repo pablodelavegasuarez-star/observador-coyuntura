@@ -1,0 +1,402 @@
+"""The models, the shared examples and the tables of the contract agree.
+
+Contract: docs/api/contrato-indicadores.md. The examples are made-up data.
+"""
+
+import json
+import re
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, get_args
+
+import pytest
+from contract_helpers import API_DOCS, FieldPath, at, load, objects
+from pydantic import TypeAdapter, ValidationError
+
+from observatorio.analytics.changes import (
+    ChangeUnit,
+    monthly_change,
+    quarterly_change,
+    yearly_change,
+)
+from observatorio.analytics.episodes import (
+    EPISODES,
+    Comparison,
+    compare_averages,
+    compare_points,
+)
+from observatorio.analytics.percentiles import percentile
+from observatorio.analytics.series import Frequency, Observation, Series, shift_months
+from observatorio.api.indicator_models import (
+    IndicatorId,
+    IndicatorListResponse,
+    IndicatorResponse,
+    MonthlyIndicatorResponse,
+    QuarterlyIndicatorResponse,
+)
+from observatorio.api.unemployment_rate import UnemploymentRateResponse
+from observatorio.ingestion.catalogue import load_catalogue
+
+MONTHLY = "indicator-monthly.fictitious.json"
+QUARTERLY = "indicator-quarterly.fictitious.json"
+NOT_CALCULATED = "indicator-change-not-calculated.fictitious.json"
+LIST = "indicator-list.fictitious.json"
+INDICATORS = [MONTHLY, QUARTERLY, NOT_CALCULATED]
+
+ADAPTER: TypeAdapter[MonthlyIndicatorResponse | QuarterlyIndicatorResponse] = (
+    TypeAdapter(IndicatorResponse)
+)
+CONTRACT = (API_DOCS / "contrato-indicadores.md").read_text(encoding="utf-8")
+
+EXAMPLE_OBJECTS = [(n, path) for n in INDICATORS for path in objects(load(n))]
+EXAMPLE_FIELDS = [
+    (name, (*path, key))
+    for name, path in EXAMPLE_OBJECTS
+    for key in at(load(name), path)
+]
+
+
+def validate(
+    document: object,
+) -> MonthlyIndicatorResponse | QuarterlyIndicatorResponse:
+    return ADAPTER.validate_json(json.dumps(document))
+
+
+def table(first_header: str) -> list[list[str]]:
+    """Rows of the contract table whose first column has that header."""
+    lines = CONTRACT.splitlines()
+    start = next(i for i, x in enumerate(lines) if x.startswith(f"| {first_header} |"))
+    rows = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip().strip("`") for cell in line.strip("|").split("|")])
+    return rows
+
+
+def rounded(value: Decimal | None, decimals: int = 1) -> Decimal | None:
+    if value is None:
+        return None
+    return value.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+
+
+def exact(value: float | None) -> Decimal | None:
+    """The decimal written in the JSON; equal to rounded() if they match."""
+    return None if value is None else Decimal(str(value))
+
+
+def period_text(period: date, frequency: Frequency) -> str:
+    if frequency is Frequency.MONTHLY:
+        return f"{period:%Y-%m}"
+    return f"{period.year}-Q{(period.month + 2) // 3}"
+
+
+def period_date(text: str) -> date:
+    year, rest = text.split("-")
+    month = int(rest[1]) * 3 - 2 if rest.startswith("Q") else int(rest)
+    return date(int(year), month, 1)
+
+
+def series_of(document: dict[str, Any]) -> Series:
+    return Series(
+        Frequency(document["frequency"]),
+        tuple(
+            Observation(period_date(item["period"]), exact(item["value"]))
+            for item in document["series"]
+        ),
+    )
+
+
+# --- The models ---
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_example_follows_the_contract(name: str) -> None:
+    document = load(name)
+
+    # Writing it back gives the same JSON: nothing was converted or dropped.
+    assert validate(document).model_dump(mode="json") == document
+
+
+def test_list_example_follows_the_contract() -> None:
+    document = load(LIST)
+
+    answer = IndicatorListResponse.model_validate_json(json.dumps(document))
+    assert answer.model_dump(mode="json") == document
+
+
+@pytest.mark.parametrize(("name", "path"), EXAMPLE_FIELDS, ids=str)
+def test_missing_field_is_rejected(name: str, path: FieldPath) -> None:
+    document = load(name)
+    del at(document, path[:-1])[path[-1]]
+
+    # Without "frequency" there is no way to choose the shape.
+    error = "union_tag_not_found" if path == ("frequency",) else "missing"
+    with pytest.raises(ValidationError, match=error):
+        validate(document)
+
+
+@pytest.mark.parametrize(("name", "path"), EXAMPLE_OBJECTS, ids=str)
+def test_unknown_field_is_rejected(name: str, path: FieldPath) -> None:
+    document = load(name)
+    at(document, path)["unknown"] = "x"
+
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        validate(document)
+
+
+@pytest.mark.parametrize("change", ["missing", "unknown"])
+def test_list_rejects_a_missing_or_unknown_field(change: str) -> None:
+    document = load(LIST)
+    if change == "missing":
+        del document["indicators"][0]["breakdown_of"]
+    else:
+        document["indicators"][0]["unknown"] = "x"
+
+    with pytest.raises(ValidationError):
+        IndicatorListResponse.model_validate_json(json.dumps(document))
+
+
+@pytest.mark.parametrize(
+    ("name", "path", "value"),
+    [
+        # A period in the format of the other frequency, or impossible.
+        (MONTHLY, ("latest", "period"), "2026-Q3"),
+        (MONTHLY, ("latest", "period"), "2026-13"),
+        (MONTHLY, ("latest", "period"), "2026-10-01"),
+        (MONTHLY, ("series", 0, "period"), "2000-Q1"),
+        (MONTHLY, ("episodes", 0, "first_month"), "2008-Q3"),
+        (NOT_CALCULATED, ("late_start",), "2007-Q1"),
+        (QUARTERLY, ("latest", "period"), "2026-07"),
+        (QUARTERLY, ("latest", "period"), "2026-Q5"),
+        (QUARTERLY, ("series", 0, "period"), "2000-01"),
+        (QUARTERLY, ("episodes", 0, "first_quarter"), "2008-07"),
+        (QUARTERLY, ("late_start",), "2007-01"),
+        # More decimals than the indicator shows.
+        (MONTHLY, ("latest", "value"), 10.25),
+        (MONTHLY, ("yearly_change", "value"), 0.25),
+        (MONTHLY, ("comparisons", 0, "average", "reference"), 10.25),
+        (QUARTERLY, ("series", 0, "value"), 100000.5),
+        (QUARTERLY, ("comparisons", 0, "point", "current"), 100000.5),
+        (QUARTERLY, ("comparisons", 0, "point", "difference"), 0.25),
+        (MONTHLY, ("percentile",), 50.25),
+        (MONTHLY, ("percentile",), 100.1),
+        # Wrong types and values.
+        (MONTHLY, ("latest", "value"), "10.2"),
+        (MONTHLY, ("monthly_change", "calculated"), 1),
+        (MONTHLY, ("monthly_change", "flag"), "p"),
+        (MONTHLY, ("monthly_change", "unit"), "points"),
+        (MONTHLY, ("level_decimals",), 3),
+        (MONTHLY, ("level_decimals",), True),
+        (MONTHLY, ("id",), "unknown"),
+        (MONTHLY, ("breakdown_of",), "gdp"),
+        (MONTHLY, ("frequency",), "A"),
+        (MONTHLY, ("source", "updated_on"), "2026-12-02T11:00:00+01:00"),
+        (MONTHLY, ("source", "fetched_on"), None),
+    ],
+)
+def test_wrong_value_is_rejected(name: str, path: FieldPath, value: object) -> None:
+    document = load(name)
+    parent: Any = document
+    for step in path[:-1]:
+        parent = parent[step]
+    parent[path[-1]] = value
+
+    with pytest.raises(ValidationError):
+        validate(document)
+
+
+def test_two_decimals_are_accepted_if_the_indicator_shows_them() -> None:
+    document = load(MONTHLY)
+    document["level_decimals"] = document["change_decimals"] = 2
+    document["latest"]["value"] = 3.27
+    document["yearly_change"]["value"] = -0.05
+
+    validate(document)
+
+
+def test_a_filter_may_leave_the_series_empty() -> None:
+    document = load(QUARTERLY)
+    document["series"] = []
+
+    validate(document)
+
+
+def test_a_change_without_data_is_not_a_change_that_does_not_exist() -> None:
+    document = load(MONTHLY)
+    document["monthly_change"] = None
+    document["yearly_change"] |= {"value": None, "percentile": None}
+
+    answer = validate(document)
+
+    assert isinstance(answer, MonthlyIndicatorResponse)
+    assert answer.monthly_change is None
+    assert answer.yearly_change is not None
+    assert answer.yearly_change.value is None
+
+
+def test_openapi_tells_both_shapes_apart_by_frequency() -> None:
+    schema = ADAPTER.json_schema(mode="serialization")
+
+    assert schema["discriminator"]["propertyName"] == "frequency"
+    assert set(schema["discriminator"]["mapping"]) == {"M", "Q"}
+
+
+def test_only_adds_fields_to_the_current_unemployment_rate_answer() -> None:
+    current = load("unemployment-rate.fictitious.json")
+    document = load(MONTHLY)
+
+    # The same data without the new fields is the answer of today.
+    for key in document.keys() - current.keys():
+        del document[key]
+    for change in ("monthly_change", "yearly_change"):
+        del document[change]["flag"], document[change]["percentile"]
+    assert document == current
+    UnemploymentRateResponse.model_validate_json(json.dumps(document))
+
+
+# --- The figures of the examples ---
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_series_has_no_gaps(name: str) -> None:
+    document = load(name)
+    series = series_of(document)
+    periods = [o.period for o in series.observations]
+    step = series.frequency.months
+
+    assert periods == [shift_months(periods[0], i * step) for i in range(len(periods))]
+    start = document["late_start"]
+    assert periods[0] == (date(2000, 1, 1) if start is None else period_date(start))
+    assert document["latest"] == document["series"][-1]
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_example_figures_match_the_calculations(name: str) -> None:
+    document = load(name)
+    series = series_of(document)
+    text = document["yearly_change"]["unit"]
+    unit = ChangeUnit.PERCENT if text == "%" else ChangeUnit.POINTS
+    is_monthly = series.frequency is Frequency.MONTHLY
+    short = "monthly_change" if is_monthly else "quarterly_change"
+    calculate_short = monthly_change if is_monthly else quarterly_change
+
+    assert exact(document["percentile"]) == rounded(percentile(series))
+    for key, calculate in ((short, calculate_short), ("yearly_change", yearly_change)):
+        change = document[key]
+        if change is None:
+            continue
+        changes = calculate(series, unit)
+        if not change["calculated"]:
+            # A source publishes its changes already rounded to one decimal.
+            changes = Series(
+                changes.frequency,
+                tuple(
+                    Observation(o.period, rounded(o.value))
+                    for o in changes.observations
+                ),
+            )
+        assert exact(change["value"]) == rounded(changes.observations[-1].value)
+        assert exact(change["percentile"]) == rounded(percentile(changes))
+        assert change["unit"] == text
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_example_comparisons_match_the_calculations(name: str) -> None:
+    document = load(name)
+    series = series_of(document)
+    text = document["yearly_change"]["unit"]
+    unit = ChangeUnit.PERCENT if text == "%" else ChangeUnit.POINTS
+
+    def shown(result: Comparison) -> dict[str, object]:
+        return {
+            "reference": rounded(result.reference, document["level_decimals"]),
+            "current": rounded(result.current, document["level_decimals"]),
+            "difference": rounded(result.difference, document["change_decimals"]),
+            "unit": text,
+        }
+
+    def written(result: dict[str, Any]) -> dict[str, object]:
+        return {k: v if k == "unit" else exact(v) for k, v in result.items()}
+
+    assert [
+        (c["label"], written(c["average"]), written(c["point"]))
+        for c in document["comparisons"]
+    ] == [
+        (
+            episode.label,
+            shown(compare_averages(series, episode, unit)),
+            shown(compare_points(series, episode, unit)),
+        )
+        for episode in EPISODES
+    ]
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_example_episodes_match_the_specification(name: str) -> None:
+    document = load(name)
+    frequency = Frequency(document["frequency"])
+    word = "month" if frequency is Frequency.MONTHLY else "quarter"
+    expected = []
+    for episode in EPISODES:
+        periods = episode.recession_periods(frequency)
+        expected.append(
+            {
+                "label": episode.label,
+                f"first_{word}": period_text(periods[0], frequency),
+                f"last_{word}": period_text(periods[-1], frequency),
+            }
+        )
+
+    assert document["episodes"] == expected
+
+
+# --- The tables of the contract ---
+
+
+def test_list_example_matches_the_contract_and_the_ids() -> None:
+    rows = [
+        [i["id"], i["name"], i["block"], i["frequency"], i["breakdown_of"] or "null"]
+        for i in load(LIST)["indicators"]
+    ]
+
+    assert rows == [row[1:] for row in table("Orden")]
+    assert [row[0] for row in rows] == list(get_args(IndicatorId))
+    assert [row[0] for row in rows] == [row[0] for row in table("`id`")]
+
+
+def test_contract_uses_every_series_of_the_catalogue_once() -> None:
+    codes = []
+    for row in table("`id`"):
+        codes.append(row[1])
+        published = (re.fullmatch(r"Publicada: `?([^`]+)", cell) for cell in row[4:6])
+        codes += [match[1] for match in published if match]
+
+    assert sorted(codes) == sorted(entry.source_code for entry in load_catalogue())
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_example_matches_its_row_of_the_contract(name: str) -> None:
+    document = load(name)
+    row = next(row for row in table("`id`") if row[0] == document["id"])
+    summary = next(i for i in load(LIST)["indicators"] if i["id"] == document["id"])
+    short = "monthly_change" if document["frequency"] == "M" else "quarterly_change"
+
+    assert {key: document[key] for key in summary} == summary
+    assert row[1:4] == [
+        document["source"]["series_code"],
+        document["unit"],
+        document["adjustment"],
+    ]
+    for cell, key in ((row[4], short), (row[5], "yearly_change")):
+        change = document[key]
+        if change is None:
+            assert cell.startswith("Null")
+        else:
+            assert cell.startswith("Calculada" if change["calculated"] else "Publicada")
+            assert change["unit"] == row[6]
+    assert row[7] == f"{document['level_decimals']} / {document['change_decimals']}"
+    sources = [r for r in table("Indicadores") if f"`{document['id']}`" in f"`{r[0]}`"]
+    assert [[r[1], r[2].strip("<>")] for r in sources] == [
+        [document["source"]["name"], document["source"]["url"]]
+    ]

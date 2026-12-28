@@ -1,0 +1,22 @@
+{
+  "indicators": [
+    {"id": "gdp", "name": "PIB", "block": "Actividad", "frequency": "Q", "breakdown_of": null},
+    {"id": "industrial-production", "name": "Producción industrial", "block": "Actividad", "frequency": "M", "breakdown_of": null},
+    {"id": "capital-goods-production", "name": "Producción de bienes de equipo", "block": "Actividad", "frequency": "M", "breakdown_of": null},
+    {"id": "household-consumption", "name": "Consumo de los hogares", "block": "Actividad", "frequency": "Q", "breakdown_of": null},
+    {"id": "unemployment-rate", "name": "Tasa de paro", "block": "Empleo", "frequency": "M", "breakdown_of": null},
+    {"id": "construction-employment-expectations", "name": "Expectativas de empleo en la construcción", "block": "Empleo", "frequency": "M", "breakdown_of": null},
+    {"id": "consumer-confidence", "name": "Confianza del consumidor", "block": "Confianza", "frequency": "M", "breakdown_of": null},
+    {"id": "capacity-utilisation", "name": "Utilización de la capacidad productiva", "block": "Confianza", "frequency": "Q", "breakdown_of": null},
+    {"id": "household-debt", "name": "Deuda de los hogares", "block": "Hogares y crédito", "frequency": "Q", "breakdown_of": null},
+    {"id": "household-financing-growth", "name": "Crecimiento de la financiación a los hogares", "block": "Hogares y crédito", "frequency": "M", "breakdown_of": null},
+    {"id": "household-saving-rate", "name": "Tasa de ahorro de los hogares", "block": "Hogares y crédito", "frequency": "Q", "breakdown_of": null},
+    {"id": "doubtful-loans-ratio", "name": "Ratio de créditos dudosos", "block": "Hogares y crédito", "frequency": "M", "breakdown_of": null},
+    {"id": "home-sales", "name": "Compraventa de viviendas", "block": "Vivienda", "frequency": "M", "breakdown_of": null},
+    {"id": "ten-year-bond-yield", "name": "Bono a 10 años", "block": "Mercados y precios", "frequency": "M", "breakdown_of": null},
+    {"id": "inflation", "name": "Inflación (IPCA)", "block": "Mercados y precios", "frequency": "M", "breakdown_of": null},
+    {"id": "unemployment-rate-men", "name": "Tasa de paro de hombres", "block": "Empleo", "frequency": "M", "breakdown_of": "unemployment-rate"},
+    {"id": "unemployment-rate-women", "name": "Tasa de paro de mujeres", "block": "Empleo", "frequency": "M", "breakdown_of": "unemployment-rate"},
+    {"id": "unemployment-rate-under-25", "name": "Tasa de paro de menores de 25 años", "block": "Empleo", "frequency": "M", "breakdown_of": "unemployment-rate"}
+  ]
+}

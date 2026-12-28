@@ -1,0 +1,212 @@
+{
+  "id": "gdp",
+  "name": "PIB",
+  "block": "Actividad",
+  "breakdown_of": null,
+  "frequency": "Q",
+  "unit": "Millones de euros, volúmenes encadenados (referencia 2020)",
+  "adjustment": "Desestacionalizada y corregida de calendario",
+  "level_decimals": 0,
+  "change_decimals": 1,
+  "late_start": null,
+  "latest": {
+    "period": "2026-Q3",
+    "value": 144980,
+    "flag": "p"
+  },
+  "quarterly_change": {
+    "value": -0.9,
+    "unit": "%",
+    "calculated": false,
+    "flag": "p",
+    "percentile": 6.7
+  },
+  "yearly_change": {
+    "value": -0.6,
+    "unit": "%",
+    "calculated": false,
+    "flag": "p",
+    "percentile": 19.6
+  },
+  "percentile": 92.5,
+  "comparisons": [
+    {
+      "label": "2008",
+      "average": {
+        "reference": 106818,
+        "current": 145905,
+        "difference": 36.6,
+        "unit": "%"
+      },
+      "point": {
+        "reference": 106896,
+        "current": 144980,
+        "difference": 35.6,
+        "unit": "%"
+      }
+    },
+    {
+      "label": "2011-2013",
+      "average": {
+        "reference": 114484,
+        "current": 145905,
+        "difference": 27.4,
+        "unit": "%"
+      },
+      "point": {
+        "reference": 115838,
+        "current": 144980,
+        "difference": 25.2,
+        "unit": "%"
+      }
+    },
+    {
+      "label": "2020",
+      "average": {
+        "reference": 125105,
+        "current": 145905,
+        "difference": 16.6,
+        "unit": "%"
+      },
+      "point": {
+        "reference": 126347,
+        "current": 144980,
+        "difference": 14.7,
+        "unit": "%"
+      }
+    }
+  ],
+  "series": [
+    {"period": "2000-Q1", "value": 100000, "flag": null},
+    {"period": "2000-Q2", "value": 101948, "flag": null},
+    {"period": "2000-Q3", "value": 102312, "flag": null},
+    {"period": "2000-Q4", "value": 103045, "flag": null},
+    {"period": "2001-Q1", "value": 105191, "flag": null},
+    {"period": "2001-Q2", "value": 106489, "flag": null},
+    {"period": "2001-Q3", "value": 106446, "flag": null},
+    {"period": "2001-Q4", "value": 107416, "flag": null},
+    {"period": "2002-Q1", "value": 109260, "flag": null},
+    {"period": "2002-Q2", "value": 109636, "flag": null},
+    {"period": "2002-Q3", "value": 109266, "flag": null},
+    {"period": "2002-Q4", "value": 110296, "flag": null},
+    {"period": "2003-Q1", "value": 111438, "flag": null},
+    {"period": "2003-Q2", "value": 110880, "flag": null},
+    {"period": "2003-Q3", "value": 110376, "flag": null},
+    {"period": "2003-Q4", "value": 111296, "flag": null},
+    {"period": "2004-Q1", "value": 111546, "flag": null},
+    {"period": "2004-Q2", "value": 110315, "flag": null},
+    {"period": "2004-Q3", "value": 109929, "flag": null},
+    {"period": "2004-Q4", "value": 110628, "flag": null},
+    {"period": "2005-Q1", "value": 110054, "flag": null},
+    {"period": "2005-Q2", "value": 108610, "flag": null},
+    {"period": "2005-Q3", "value": 108586, "flag": null},
+    {"period": "2005-Q4", "value": 109028, "flag": null},
+    {"period": "2006-Q1", "value": 107930, "flag": null},
+    {"period": "2006-Q2", "value": 106802, "flag": null},
+    {"period": "2006-Q3", "value": 107300, "flag": null},
+    {"period": "2006-Q4", "value": 107522, "flag": null},
+    {"period": "2007-Q1", "value": 106338, "flag": null},
+    {"period": "2007-Q2", "value": 105971, "flag": null},
+    {"period": "2007-Q3", "value": 107007, "flag": null},
+    {"period": "2007-Q4", "value": 107095, "flag": null},
+    {"period": "2008-Q1", "value": 106273, "flag": null},
+    {"period": "2008-Q2", "value": 106896, "flag": null},
+    {"period": "2008-Q3", "value": 108327, "flag": null},
+    {"period": "2008-Q4", "value": 108379, "flag": null},
+    {"period": "2009-Q1", "value": 108249, "flag": null},
+    {"period": "2009-Q2", "value": 109807, "flag": null},
+    {"period": "2009-Q3", "value": 111361, "flag": null},
+    {"period": "2009-Q4", "value": 111456, "flag": null},
+    {"period": "2010-Q1", "value": 112139, "flag": null},
+    {"period": "2010-Q2", "value": 114307, "flag": null},
+    {"period": "2010-Q3", "value": 115652, "flag": null},
+    {"period": "2010-Q4", "value": 115838, "flag": null},
+    {"period": "2011-Q1", "value": 117221, "flag": null},
+    {"period": "2011-Q2", "value": 119494, "flag": null},
+    {"period": "2011-Q3", "value": 120339, "flag": null},
+    {"period": "2011-Q4", "value": 120623, "flag": null},
+    {"period": "2012-Q1", "value": 122401, "flag": null},
+    {"period": "2012-Q2", "value": 124241, "flag": null},
+    {"period": "2012-Q3", "value": 124423, "flag": null},
+    {"period": "2012-Q4", "value": 124790, "flag": null},
+    {"period": "2013-Q1", "value": 126560, "flag": null},
+    {"period": "2013-Q2", "value": 127553, "flag": null},
+    {"period": "2013-Q3", "value": 127094, "flag": null},
+    {"period": "2013-Q4", "value": 127524, "flag": null},
+    {"period": "2014-Q1", "value": 128906, "flag": null},
+    {"period": "2014-Q2", "value": 128880, "flag": null},
+    {"period": "2014-Q3", "value": 127994, "flag": null},
+    {"period": "2014-Q4", "value": 128476, "flag": null},
+    {"period": "2015-Q1", "value": 129217, "flag": null},
+    {"period": "2015-Q2", "value": 128294, "flag": null},
+    {"period": "2015-Q3", "value": 127334, "flag": null},
+    {"period": "2015-Q4", "value": 127870, "flag": null},
+    {"period": "2016-Q1", "value": 127910, "flag": null},
+    {"period": "2016-Q2", "value": 126469, "flag": null},
+    {"period": "2016-Q3", "value": 125830, "flag": null},
+    {"period": "2016-Q4", "value": 126427, "flag": null},
+    {"period": "2017-Q1", "value": 125905, "flag": null},
+    {"period": "2017-Q2", "value": 124475, "flag": null},
+    {"period": "2017-Q3", "value": 124476, "flag": null},
+    {"period": "2017-Q4", "value": 125130, "flag": null},
+    {"period": "2018-Q1", "value": 124335, "flag": null},
+    {"period": "2018-Q2", "value": 123439, "flag": null},
+    {"period": "2018-Q3", "value": 124227, "flag": null},
+    {"period": "2018-Q4", "value": 124911, "flag": null},
+    {"period": "2019-Q1", "value": 124188, "flag": null},
+    {"period": "2019-Q2", "value": 124194, "flag": null},
+    {"period": "2019-Q3", "value": 125690, "flag": null},
+    {"period": "2019-Q4", "value": 126347, "flag": null},
+    {"period": "2020-Q1", "value": 126000, "flag": null},
+    {"period": "2020-Q2", "value": 127014, "flag": null},
+    {"period": "2020-Q3", "value": 128929, "flag": null},
+    {"period": "2020-Q4", "value": 129480, "flag": null},
+    {"period": "2021-Q1", "value": 129688, "flag": null},
+    {"period": "2021-Q2", "value": 131525, "flag": null},
+    {"period": "2021-Q3", "value": 133433, "flag": null},
+    {"period": "2021-Q4", "value": 133806, "flag": null},
+    {"period": "2022-Q1", "value": 134579, "flag": null},
+    {"period": "2022-Q2", "value": 136822, "flag": null},
+    {"period": "2022-Q3", "value": 138285, "flag": null},
+    {"period": "2022-Q4", "value": 138438, "flag": null},
+    {"period": "2023-Q1", "value": 139631, "flag": null},
+    {"period": "2023-Q2", "value": 141750, "flag": null},
+    {"period": "2023-Q3", "value": 142442, "flag": null},
+    {"period": "2023-Q4", "value": 142395, "flag": null},
+    {"period": "2024-Q1", "value": 143758, "flag": "p"},
+    {"period": "2024-Q2", "value": 145266, "flag": "p"},
+    {"period": "2024-Q3", "value": 145077, "flag": "p"},
+    {"period": "2024-Q4", "value": 144918, "flag": "p"},
+    {"period": "2025-Q1", "value": 146177, "flag": "p"},
+    {"period": "2025-Q2", "value": 146767, "flag": "p"},
+    {"period": "2025-Q3", "value": 145841, "flag": "p"},
+    {"period": "2025-Q4", "value": 145712, "flag": "p"},
+    {"period": "2026-Q1", "value": 146646, "flag": "p"},
+    {"period": "2026-Q2", "value": 146280, "flag": "p"},
+    {"period": "2026-Q3", "value": 144980, "flag": "p"}
+  ],
+  "episodes": [
+    {
+      "label": "2008",
+      "first_quarter": "2008-Q3",
+      "last_quarter": "2009-Q4"
+    },
+    {
+      "label": "2011-2013",
+      "first_quarter": "2011-Q1",
+      "last_quarter": "2013-Q2"
+    },
+    {
+      "label": "2020",
+      "first_quarter": "2020-Q1",
+      "last_quarter": "2020-Q2"
+    }
+  ],
+  "source": {
+    "name": "Eurostat",
+    "series_code": "namq_10_gdp.Q.CLV20_MEUR.SCA.B1GQ.ES",
+    "url": "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table?lang=en",
+    "updated_on": "2026-12-02",
+    "fetched_on": "2026-12-03"
+  }
+}
