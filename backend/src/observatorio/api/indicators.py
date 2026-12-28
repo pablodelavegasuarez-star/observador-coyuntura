@@ -56,7 +56,7 @@ def unemployment_rate(
     if engine is None:
         _unavailable("the database is not configured")
     try:
-        stored = read_series(engine, SOURCE, SOURCE_CODE)
+        stored = read_series(engine, SOURCE, [SOURCE_CODE]).get(SOURCE_CODE)
     except SQLAlchemyError as error:
         _unavailable(f"database error {_describe(error)}")
     if stored is None:
