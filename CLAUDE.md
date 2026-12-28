@@ -56,6 +56,7 @@ Se ejecutan desde la carpeta `backend/`. `uv run` usa siempre el entorno y las v
 | Auditoría de vulnerabilidades | `uv run pip-audit` |
 | Arrancar la API en local (`DATABASE_URL` y `CORS_ALLOWED_ORIGINS`) | `uv run --env-file .env uvicorn observatorio.api.main:app --reload` |
 | Ejecutar la ingesta a mano contra la base local (`DATABASE_URL`) | `uv run --env-file .env python -m observatorio.ingestion` |
+| Escribir `docs/api/openapi.json` desde la API (sin base de datos) | `uv run python -m observatorio.api.openapi` |
 
 La ingesta descarga las series de `src/observatorio/ingestion/catalogue.toml`, escribe en el registro lo que inserta, revisa y borra, y termina con código 1 si falla alguna serie ([ADR-014](docs/adr/ADR-014-ingesta-programada.md)).
 
@@ -89,11 +90,15 @@ Se ejecutan desde la carpeta `frontend/`, con Node 26 (fijado en `frontend/.node
 | Comprobar el formato (Prettier) | `npm run format:check` |
 | Aplicar el formato | `npm run format` |
 | Comprobación de tipos (TypeScript) | `npm run typecheck` |
+| Generar los tipos de la API desde `docs/api/openapi.json` | `npm run api-types` |
+| Comprobar que esos tipos están al día | `npm run api-types:check` |
 | Pruebas (Vitest) | `npm test` |
 | Compilación del sitio estático (en `dist/`) | `npm run build` |
 | Auditoría de vulnerabilidades | `npm audit --audit-level=low` |
 | Arrancar el frontend en local | `npm run dev` |
 | Servir en local la compilación de `dist/` | `npm run preview` |
+
+Si cambia el contrato de la API, se regeneran los dos ficheros, en este orden: `openapi.json` (backend) y `src/api/schema.ts` (frontend). Ninguno se edita a mano ([ADR-016](docs/adr/ADR-016-tipos-del-contrato.md)).
 
 Con el frontend arrancado: <http://localhost:5173>. Para que muestre datos hace falta `VITE_API_BASE_URL` en `frontend/.env`; para verlo sin API, los dos ejemplos ficticios ([README](README.md#frontend-en-local)).
 

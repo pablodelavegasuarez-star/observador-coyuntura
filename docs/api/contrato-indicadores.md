@@ -5,6 +5,7 @@
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12 y §3 a §9.
 - **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
+- **OpenAPI:** [`openapi.json`](openapi.json), generado desde la API. De él salen los tipos del frontend ([ADR-016](../adr/ADR-016-tipos-del-contrato.md)).
 
 ## Peticiones
 
