@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { SeriesSource } from "../api/indicator";
-import { NO_DATA, capitalise, formatDay } from "../format/format";
+import { NO_DATA, formatDay } from "../format/format";
 
 // The legal notice of the Banco de España asks for a new window.
 const LINKS: Record<
@@ -18,42 +18,35 @@ const LINKS: Record<
   },
 };
 
-function describeUpdate({ name, updated_on: day }: SeriesSource): string {
-  if (day !== null) {
-    return formatDay(day);
-  }
-  return name === "Banco de España"
-    ? "El Banco de España no la publica"
-    : capitalise(NO_DATA);
+/** A date in one piece: it goes whole to the next line. */
+function Day({ day }: { readonly day: string }): JSX.Element {
+  return <span className="unbroken">{formatDay(day)}</span>;
 }
 
 interface Props {
   readonly source: SeriesSource;
 }
 
+/** Footnote. Without a visible heading, its name is for screen readers. */
 export default function SourceNote({ source }: Props): JSX.Element {
-  const { text, newWindow } = LINKS[source.name];
+  const { name, url, updated_on: updatedOn, fetched_on: fetchedOn } = source;
+  const { text, newWindow } = LINKS[name];
+  const missing =
+    name === "Banco de España" ? "el Banco de España no la publica" : NO_DATA;
   return (
-    <section aria-labelledby="source-title">
-      <h2 id="source-title">Fuente</h2>
+    <section className="source" aria-label="Fuente">
       <p>
+        Fuente:{" "}
         <a
-          href={source.url}
+          href={url}
           {...(newWindow && { target: "_blank", rel: "noopener noreferrer" })}
         >
           {text}
         </a>
+        . Serie: {source.series_code}. Última actualización de la fuente:{" "}
+        {updatedOn === null ? missing : <Day day={updatedOn} />}. Última
+        descarga: <Day day={fetchedOn} />.
       </p>
-      <dl className="source">
-        <dt>Serie</dt>
-        <dd>
-          <code>{source.series_code}</code>
-        </dd>
-        <dt>Última actualización de la fuente</dt>
-        <dd>{describeUpdate(source)}</dd>
-        <dt>Última descarga</dt>
-        <dd>{formatDay(source.fetched_on)}</dd>
-      </dl>
     </section>
   );
 }

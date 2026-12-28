@@ -220,7 +220,8 @@ La misma para los 15. De arriba abajo:
 1. **Cabecera:** bloque, nombre, último dato y periodo, variaciones que lleve, posición en su historia («Ha sido más bajo en el {percentil} % de los {meses/trimestres} desde {año}») y gráfico grande del nivel, con las crisis y un círculo en el punto de referencia de cada una.
 2. **Hoy frente a las crisis:** barra y comparaciones.
 3. **Cómo leer este dato:** qué mide, nombre técnico si lo hay, ajuste, avisos propios, nota `(p)` si toca y significado de la bandera del último dato (P5).
-4. **Fuente:** enlace, fecha de actualización de la fuente (si la publica) y fecha de descarga.
+4. **Los datos del gráfico:** crisis señaladas, avisos sobre los datos y tabla, plegados en una línea, «Ver los datos del gráfico». 2026-12-28. **Decide: Pablo.**
+5. **Fuente:** nota al pie en letra pequeña y color secundario, separada por una línea fina, con todo seguido: enlace, serie, fecha de actualización de la fuente (si la publica) y fecha de descarga. Una fecha no se parte entre dos líneas. No lleva título a la vista, pero para el lector de pantalla es una sección con nombre. 2026-12-28. **Decide: Pablo.**
 
 ### 5.1 Selector de grupo (solo la tasa de paro)
 
