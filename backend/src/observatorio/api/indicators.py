@@ -16,7 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from observatorio.analytics.changes import ChangeUnit, monthly_change, yearly_change
 from observatorio.analytics.episodes import EPISODES
 from observatorio.analytics.percentiles import percentile
-from observatorio.analytics.rounding import round_to_one_decimal
+from observatorio.analytics.rounding import round_half_away
 from observatorio.analytics.series import (
     Frequency,
     Observation,
@@ -142,7 +142,7 @@ def _change(changes: Series) -> CalculatedChange:
 
 
 def _number(value: Decimal | None) -> float | None:
-    return None if value is None else float(round_to_one_decimal(value))
+    return None if value is None else float(round_half_away(value, 1))
 
 
 def _month(period: date) -> str:
