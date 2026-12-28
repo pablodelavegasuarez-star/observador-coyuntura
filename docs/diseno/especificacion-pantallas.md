@@ -57,7 +57,7 @@ Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Ra
 
 2026-12-28. **Decide: Pablo.**
 
-| Indicador | Dirección |
+| Ficha | Dirección |
 |---|---|
 | PIB | `/indicadores/pib` |
 | Producción industrial | `/indicadores/produccion-industrial` |
@@ -247,7 +247,7 @@ Salen de la lista del §9 de la especificación del cuadro. Texto breve en la fi
 
 **Excepción a P12:** estos textos viven en un único fichero del frontend, [`notices.ts`](../../frontend/src/notices.ts), y no en la API, porque su explicación completa irá en Metodología, también en el frontend. Es la solución definitiva. 2026-12-28. **Decide: Pablo.**
 
-| Indicador | Aviso |
+| Ficha | Aviso |
 |---|---|
 | Tasa de paro y sus grupos | Los últimos meses son estimaciones provisionales: Eurostat las calcula mientras no tiene la encuesta trimestral. No llevan (p) porque Eurostat no los marca en los datos. |
 | Producción industrial y bienes de equipo | Toda la serie es provisional, no solo el último dato: se recalcula entera con cada actualización del ajuste estacional. |
