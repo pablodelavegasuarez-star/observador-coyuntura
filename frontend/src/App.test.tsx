@@ -53,7 +53,9 @@ test("shows a monthly indicator whole", async () => {
   expect(text).toContain("Los últimos meses son estimaciones provisionales");
   expect(text).toContain("(p) Dato provisional: la fuente puede revisarlo.");
   expect(text).toContain("2011-2013: de enero de 2011 a junio de 2013");
-  expect(text).toContain("3 de diciembre de 2026");
+  expect(screen.getByRole("region", { name: "Fuente" }).textContent).toBe(
+    "Fuente: Eurostat: tabla de datos (en inglés). Serie: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES. Última actualización de la fuente: 2 de diciembre de 2026. Última descarga: 3 de diciembre de 2026.",
+  );
   expect(text).not.toContain("p. p.");
 });
 
@@ -88,7 +90,7 @@ test("says «sin dato» instead of zero, and does not go back a month", async ()
   expect(text).toContain("Hoy: sin dato");
   expect(text).toContain("Frente a justo antes de la crisis de 2008: sin dato");
   expect(text).toContain("Sin dato: mayo de 2014, octubre de 2026");
-  expect(text).toContain("Última actualización de la fuenteSin dato");
+  expect(text).toContain("Última actualización de la fuente: sin dato.");
   expect(text).not.toMatch(/null|NaN/);
 });
 
@@ -125,9 +127,27 @@ test("opens the Banco de España in a new window", async () => {
   const text = await visit("/indicadores/bono-del-estado");
   const link = screen.getByRole("link", { name: /^Banco de España/ });
   expect(link.getAttribute("target")).toBe("_blank");
-  expect(text).toContain("El Banco de España no la publica");
+  expect(link.textContent).toContain("se abre en una ventana nueva");
+  expect(text).toContain(
+    "Última actualización de la fuente: el Banco de España no la publica. Última descarga: 3 de diciembre de 2026.",
+  );
   expect(text).toContain("Nombre técnico: Nombre largo.");
   expect(text).toContain("(la prima de riesgo)");
+});
+
+test("folds the data of the chart in one line", async () => {
+  await visit("/indicadores/pib");
+  const line = screen.getByText("Ver los datos del gráfico");
+  const fold = line.closest("details");
+  expect(line.tagName).toBe("SUMMARY");
+  expect(fold?.open).toBe(false);
+  for (const text of [
+    "Crisis señaladas",
+    "Avisos sobre los datos",
+    "Ver todos los datos en una tabla",
+  ]) {
+    expect(fold?.contains(screen.getByText(text))).toBe(true);
+  }
 });
 
 test("lists every period in the table", async () => {

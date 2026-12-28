@@ -190,7 +190,7 @@ button {
 }
 
 .note,
-.source dt {
+.source {
   color: var(--color-text-secondary);
   font-size: var(--size-small);
 }
@@ -297,17 +297,15 @@ button {
   margin: 0;
 }
 
+/* The codes of the series are long and have no spaces. */
 .source {
-  margin: 0;
-}
-
-.source dd {
-  margin: 0 0 var(--space-s);
+  padding-top: var(--space-m);
+  border-top: var(--width-line) solid var(--color-line);
   overflow-wrap: anywhere;
 }
 
-code {
-  font-family: inherit;
+.unbroken {
+  white-space: nowrap;
 }
 
 summary {
