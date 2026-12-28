@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
-import { Link } from "wouter";
-import { FRONT_PATH, INDEX_PATH } from "../pages";
+import { Link, useLocation } from "wouter";
+import { FRONT_PATH, INDEX_PATH, findPage, type Page } from "../pages";
+import Brand from "./Brand";
 
 interface Props {
   /** What goes on the coloured header, under the navigation. */
@@ -11,27 +12,53 @@ interface Props {
   readonly context?: ReactNode;
 }
 
+/** The section where the reader is. "page" is the page itself; "true", a page
+    inside that section, like the one of an indicator. */
+const CURRENT: Record<
+  Page["kind"],
+  { readonly path: string; readonly mark: "page" | "true" } | undefined
+> = {
+  front: { path: FRONT_PATH, mark: "page" },
+  index: { path: INDEX_PATH, mark: "page" },
+  indicator: { path: INDEX_PATH, mark: "true" },
+  "not-found": undefined,
+};
+
 /** The navigation only has what already has content. */
+const SECTIONS = [
+  { path: FRONT_PATH, name: "Portada" },
+  { path: INDEX_PATH, name: "Indicadores" },
+] as const;
+
 export default function PageLayout({
   header,
   children,
   context,
 }: Props): JSX.Element {
+  const [address] = useLocation();
+  const current = CURRENT[findPage(address).kind];
   return (
     <main>
       <div className="page-header">
-        <div className="content">
-          <nav className="site" aria-label="Principal">
-            <Link className="brand" href={FRONT_PATH}>
-              Observador de coyuntura
-            </Link>
-            <span className="site-links">
-              <Link href={FRONT_PATH}>Portada</Link>
-              <Link href={INDEX_PATH}>Indicadores</Link>
-            </span>
-          </nav>
-          {header}
+        <div className="site-bar">
+          <div className="site">
+            <Brand />
+            <nav className="site-links" aria-label="Principal">
+              {SECTIONS.map(({ path, name }) => (
+                <Link
+                  key={path}
+                  href={path}
+                  aria-current={
+                    current?.path === path ? current.mark : undefined
+                  }
+                >
+                  {name}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
+        <div className="content">{header}</div>
       </div>
       <div className="content">{children}</div>
       {context && (

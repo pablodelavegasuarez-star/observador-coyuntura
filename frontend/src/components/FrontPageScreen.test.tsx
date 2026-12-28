@@ -12,6 +12,8 @@ import {
 import { SLOW_NOTICE_MS } from "./Loading";
 
 const { answers, open } = pretendApi();
+/** In the four figures and in the cards. */
+const ALL_CHARTS = FIXED_IDS.length + INDICATOR_PAGES.length;
 const HEADLINE = /^La inflación baja al 2,5\s%/;
 
 function region(name: string): HTMLElement {
@@ -150,6 +152,37 @@ test("each card has the figure and the change of the specification", async () =>
   );
 });
 
+/** Text of one of the four boxes. */
+function box(name: string): HTMLElement {
+  const boxes = within(region("Cuatro cifras de la economía"));
+  return boxes
+    .getAllByRole("listitem")
+    .find((item) => item.querySelector("h3")?.textContent === name)!;
+}
+
+test("each box has its unit as the API sends it, and the change of its card", async () => {
+  await visit();
+  // Yearly change, and then the short one, both published by the source.
+  expect(box("PIB").textContent).toBe(
+    "PIB−0,6 % (p)(dato provisional) en un año−0,9 % (p)(dato provisional) en un trimestreTercer trimestre de 2026, Eurostat",
+  );
+  // Level, and then the yearly change, calculated with a provisional level.
+  expect(box("Tasa de paro").textContent).toBe(
+    "Tasa de paro21,2 % (p)(dato provisional) de la población activa−3,6 puntos* (calculado por nosotros) (p)(dato provisional) en un añoOctubre de 2026, Eurostat",
+  );
+  expect(box("Tasa de paro").querySelector("svg")?.dataset.shape).toBe("down");
+});
+
+test("a box without a latest value says so, without symbol or dot", async () => {
+  answers["unemployment-rate"] = () => jsonResponse(noDataExample);
+  await visit();
+  const item = box("Tasa de paro");
+  expect(item.textContent).toContain(
+    "sin dato de la población activasin dato en un año",
+  );
+  expect(item.querySelector(".change-symbol, .today-dot")).toBeNull();
+});
+
 test("if the front page fails, the figures and the 15 are still there", async () => {
   answers["front-page"] = () => jsonResponse({}, 503);
   await visit();
@@ -157,7 +190,7 @@ test("if the front page fails, the figures and the 15 are still there", async ()
   expect(screen.getByRole("alert").textContent).toContain(
     "No hemos podido obtener el titular.",
   );
-  expect(document.querySelectorAll(".small-chart")).toHaveLength(15);
+  expect(document.querySelectorAll(".small-chart")).toHaveLength(ALL_CHARTS);
   expect(region("Cuatro cifras de la economía").textContent).toContain(
     "21,2 %",
   );
@@ -179,11 +212,13 @@ test("if an indicator fails, only its pieces do, and it can be retried", async (
   const buttons = screen.getAllByRole("button", { name: "Reintentar: PIB" });
   // In the four figures and in the cards.
   expect(buttons).toHaveLength(2);
-  expect(document.querySelectorAll(".small-chart")).toHaveLength(14);
+  expect(document.querySelectorAll(".small-chart")).toHaveLength(
+    ALL_CHARTS - 2,
+  );
   delete answers.gdp;
   fireEvent.click(buttons[0]!);
   await vi.waitFor(() => {
-    expect(document.querySelectorAll(".small-chart")).toHaveLength(15);
+    expect(document.querySelectorAll(".small-chart")).toHaveLength(ALL_CHARTS);
   });
   expect(screen.queryByRole("button")).toBeNull();
 });
@@ -202,7 +237,7 @@ test("says «sin dato» instead of zero", async () => {
     jsonResponse({ ...exampleOf("inflation"), ...dataOf(noDataExample) });
   await visit();
   const lead = screen.getByRole("region", { name: HEADLINE }).textContent;
-  expect(lead).toContain("sin dato Frente al mes anterior");
+  expect(lead).toContain("Frente al mes anteriorsin dato");
   expect(lead).toContain("Frente a justo antes de la crisis de 2008: sin dato");
   const card = within(region("Los 15 indicadores")).getAllByRole(
     "listitem",

@@ -6,6 +6,7 @@ import {
   shortChange,
   type FrontPage,
   type Indicator,
+  type IndicatorChange,
   type IndicatorId,
 } from "../api/indicator";
 import {
@@ -21,6 +22,7 @@ import {
   type IndicatorPage,
 } from "../pages";
 import ChangeText from "./ChangeText";
+import ChangeValue from "./ChangeValue";
 import MainFigure from "./MainFigure";
 import PieceStatus from "./PieceStatus";
 import SmallChart from "./SmallChart";
@@ -43,20 +45,45 @@ function PeriodAndSource({ data }: { readonly data: Indicator }): JSX.Element {
   );
 }
 
+/** With the level goes the yearly change, or the short one if it has no other;
+    with the yearly change, the short one (section 4.5). */
+function secondChange(
+  page: IndicatorPage,
+  data: Indicator,
+): { readonly change: IndicatorChange; readonly term: string } | null {
+  const yearly = page.figure === "level" ? data.yearly_change : null;
+  const change = yearly ?? shortChange(data);
+  return (
+    change && {
+      change,
+      term: yearly ? "en un año" : `en un ${PERIOD_WORDS[data.frequency].one}`,
+    }
+  );
+}
+
 export function FixedFigure({ page, data, onRetry }: PieceProps): JSX.Element {
+  const second = data && secondChange(page, data);
   return (
     <li>
-      <h3>
-        <Link href={pagePath(page)}>{page.name}</Link>
-      </h3>
-      {data ? (
-        <>
-          <MainFigure page={page} data={data} />
-          <PeriodAndSource data={data} />
-        </>
-      ) : (
-        <PieceStatus name={page.name} data={data} onRetry={onRetry} />
-      )}
+      <div>
+        <h3>
+          <Link href={pagePath(page)}>{page.name}</Link>
+        </h3>
+        {data ? (
+          <>
+            <MainFigure page={page} data={data} />
+            {second && (
+              <p className="fixed-change">
+                <ChangeValue change={second.change} data={data} /> {second.term}
+              </p>
+            )}
+            <PeriodAndSource data={data} />
+          </>
+        ) : (
+          <PieceStatus name={page.name} data={data} onRetry={onRetry} />
+        )}
+      </div>
+      {data && <SmallChart data={data} />}
     </li>
   );
 }
@@ -105,33 +132,8 @@ export function UnusualIndicator({
   );
 }
 
-/** With the level goes the yearly change, or the short one if it has no other;
-    with the yearly change, the short one (section 4.5). */
-function SecondChange({
-  page,
-  data,
-}: {
-  readonly page: IndicatorPage;
-  readonly data: Indicator;
-}): JSX.Element | null {
-  const yearly = page.figure === "level" ? data.yearly_change : null;
-  const change = yearly ?? shortChange(data);
-  return (
-    change && (
-      <p className="card-change">
-        <ChangeText
-          change={change}
-          data={data}
-          term={
-            yearly ? "en un año" : `en un ${PERIOD_WORDS[data.frequency].one}`
-          }
-        />
-      </p>
-    )
-  );
-}
-
 function Card({ page, data, onRetry }: PieceProps): JSX.Element {
+  const second = data && secondChange(page, data);
   return (
     <li className="card">
       <h4>
@@ -143,7 +145,11 @@ function Card({ page, data, onRetry }: PieceProps): JSX.Element {
           <div className="card-data">
             <div>
               <MainFigure page={page} data={data} />
-              <SecondChange page={page} data={data} />
+              {second && (
+                <p className="card-change">
+                  <ChangeText {...second} data={data} />
+                </p>
+              )}
             </div>
             <SmallChart data={data} />
           </div>

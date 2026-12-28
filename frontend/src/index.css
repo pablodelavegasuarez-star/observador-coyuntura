@@ -15,7 +15,7 @@ body {
   box-sizing: border-box;
   max-width: var(--width-content);
   margin: 0 auto;
-  padding: var(--space-l) var(--space-m);
+  padding: var(--space-l) var(--space-page);
 }
 
 .page-header {
@@ -91,26 +91,97 @@ button {
   white-space: nowrap;
 }
 
+/* The line goes from side to side; the contents, as wide as the page. */
+.site-bar {
+  border-bottom: var(--width-line) solid var(--color-line-on-header);
+}
+
 .site {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s) var(--space-l);
-  align-items: baseline;
-  margin-bottom: var(--space-l);
+  gap: 0 var(--space-xl);
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  max-width: var(--width-content);
+  margin: 0 auto;
+  padding: 0 var(--space-page);
+}
+
+.brand {
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+  padding: var(--space-m) 0 var(--space-s);
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: var(--size-brand);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand svg {
+  flex: none;
+  width: 1.75em;
+  height: 1em;
+}
+
+.brand-band {
+  fill: var(--color-brand-band);
+}
+
+.brand-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.brand-today {
+  fill: var(--color-today);
 }
 
 /* On a phone they go together to the second line. */
 .site-links {
   display: flex;
+  flex-basis: 100%;
   gap: var(--space-l);
 }
 
-.brand {
-  color: var(--color-text);
-  font-family: var(--font-title);
-  font-size: var(--size-subtitle);
-  font-weight: 600;
+.site-links a {
+  padding: 0.625rem 0 0.5rem;
+  border-bottom: var(--width-focus) solid transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--size-navigation);
   text-decoration: none;
+}
+
+.site-links a:hover {
+  color: var(--color-text);
+}
+
+.site-links [aria-current] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .brand {
+    padding: var(--space-m) 0;
+  }
+
+  .site-links {
+    flex-basis: auto;
+    align-self: flex-end;
+  }
+
+  .site-links a {
+    padding: 1.25rem 0 1.125rem;
+  }
 }
 
 /* The figure on the left and the chart on the right; one column on a phone. */
@@ -202,6 +273,46 @@ button {
 .source {
   color: var(--color-text-secondary);
   font-size: var(--size-small);
+}
+
+.change-box {
+  display: inline-block;
+  padding: 0.75rem var(--space-m);
+  border-radius: 8px;
+  background: var(--color-box-on-header);
+}
+
+.change-box p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.change-box .change-box-value {
+  margin-top: var(--space-xs);
+  font-size: var(--size-change);
+  line-height: 1.3;
+}
+
+.change-value {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.change-symbol {
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.35em;
+  fill: var(--color-accent);
+}
+
+.change-box .provisional {
+  font-size: var(--size-small);
+}
+
+.latest-value {
+  font-size: var(--size-body);
+  font-weight: 700;
 }
 
 /* Fixed height: the page does not jump when the chart arrives. */

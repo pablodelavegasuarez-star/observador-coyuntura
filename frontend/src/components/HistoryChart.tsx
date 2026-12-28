@@ -29,6 +29,20 @@ const BAND_COLOR = "var(--color-crisis-on-header)";
 const THIN_LINE_COLOR = "var(--color-line-on-header)";
 const TEXT = { fill: "var(--color-text)", fontSize: "var(--size-small)" };
 
+const DOT_RADIUS = 6;
+const LABEL_GAP = 6;
+
+/** Room for the latest value on the right of its dot, so that neither a long
+    figure like "359.294" gets out. Widths of the bold letters, in pixels and
+    rounded up. */
+function labelRoom(label: string): number {
+  return [...label].reduce(
+    (room, letter) =>
+      room + (/[\d−]/.test(letter) ? 10.5 : letter === "%" ? 15 : 5),
+    DOT_RADIUS + LABEL_GAP,
+  );
+}
+
 /** The start of one year out of five: 2000, 2005, 2010… */
 function isAxisPeriod(period: string): boolean {
   return /[05]-(01|Q1)$/.test(period);
@@ -75,6 +89,9 @@ export default function HistoryChart({ data }: Props): JSX.Element {
     (series[index - 1]?.value ?? null) === null &&
     (series[index + 1]?.value ?? null) === null;
 
+  const { value: latest } = data.latest;
+  const latestLabel = latest === null ? "" : formatLevel(latest, data);
+
   const drawDot = (index: number, cx?: number, cy?: number): JSX.Element => {
     const point = series[index];
     if (point === undefined || point.value === null) {
@@ -84,14 +101,24 @@ export default function HistoryChart({ data }: Props): JSX.Element {
     // takes its place.
     if (index === series.length - 1) {
       return (
-        <circle
-          key={index}
-          className="latest-point"
-          cx={cx}
-          cy={cy}
-          r={6}
-          fill={TODAY_COLOR}
-        />
+        <g key={index}>
+          <circle
+            className="latest-point"
+            cx={cx}
+            cy={cy}
+            r={DOT_RADIUS}
+            fill={TODAY_COLOR}
+          />
+          <text
+            className="latest-value"
+            x={(cx ?? 0) + DOT_RADIUS + LABEL_GAP}
+            y={cy}
+            dy="0.35em"
+            fill={TEXT.fill}
+          >
+            {latestLabel}
+          </text>
+        </g>
       );
     }
     if (references.has(point.period)) {
@@ -120,7 +147,12 @@ export default function HistoryChart({ data }: Props): JSX.Element {
       responsive
       style={{ width: "100%", height: "100%" }}
       data={series}
-      margin={{ top: 40, right: 16, bottom: 0, left: 0 }}
+      margin={{
+        top: 40,
+        right: Math.max(16, labelRoom(latestLabel)),
+        bottom: 0,
+        left: 0,
+      }}
       title={`Gráfico de líneas: ${data.name}. Con las flechas se recorre ${one} a ${one}.`}
     >
       <CartesianGrid vertical={false} stroke={THIN_LINE_COLOR} />
@@ -145,7 +177,8 @@ export default function HistoryChart({ data }: Props): JSX.Element {
       <XAxis
         dataKey="period"
         ticks={series.map(({ period }) => period).filter(isAxisPeriod)}
-        interval={0}
+        // Where all the years do not fit, one out of two or three.
+        interval="equidistantPreserveStart"
         tickMargin={6}
         tickFormatter={(period: string) => period.slice(0, 4)}
         tick={TEXT}

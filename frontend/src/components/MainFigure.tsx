@@ -37,7 +37,9 @@ export default function MainFigure({ page, data }: Props): JSX.Element {
             : formatSigned(value, data.change_decimals)}
         </strong>
       )}
-      {value !== null && symbol && <span className="unit"> {symbol}</span>}
+      {value !== null && symbol && (
+        <span className="unit unit-symbol"> {symbol}</span>
+      )}
       {value !== null && isCalculated && <CalculatedMark />}
       {value !== null && isProvisional(flag) && <ProvisionalMark />}
       {rest !== "" && (

@@ -9,7 +9,11 @@ import {
 } from "../test/examples";
 import HistoryChart from "./HistoryChart";
 
-// jsdom does not measure: give the chart a size so that it draws.
+const WIDTH = 800;
+const HEIGHT = 320;
+
+// jsdom does not measure: give the chart a size so that it draws. The library
+// takes it from the client size of its element.
 beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
@@ -19,8 +23,10 @@ beforeEach(() => {
       disconnect(): void {}
     },
   );
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(WIDTH);
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(HEIGHT);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(0, 0, 800, 320),
+    new DOMRect(0, 0, WIDTH, HEIGHT),
   );
   return () => {
     vi.restoreAllMocks();
@@ -30,6 +36,16 @@ beforeEach(() => {
 
 function draw(data: Indicator): HTMLElement {
   return render(<HistoryChart data={data} />).container;
+}
+
+/** The same indicator with another figure in its last period. */
+function withLatest(data: Indicator, value: number): Indicator {
+  const latest = { ...data.latest, value };
+  return {
+    ...data,
+    latest,
+    series: [...data.series.slice(0, -1), latest],
+  } as Indicator;
 }
 
 /** Separate strokes of the line: each "M" lifts the pen. */
@@ -76,6 +92,30 @@ test("marks the latest month, and no other month if it is empty", () => {
   expect(point[0]?.getAttribute("fill")).toBe("var(--color-today)");
   // The last month of this example has no data.
   expect(draw(noDataExample).querySelectorAll(".latest-point")).toHaveLength(0);
+});
+
+test.each<[string, Indicator]>([
+  ["21,2 %", monthlyExample],
+  ["359.294", withLatest(quarterlyExample, 359_294)],
+  [
+    "−1,1",
+    withLatest({ ...monthlyExample, unit: "Saldo de respuestas" }, -1.1),
+  ],
+])("writes %s on the right of its dot, inside the drawing", (text, data) => {
+  const container = draw(data);
+  const label = container.querySelector(".latest-value");
+  const dot = container.querySelector(".latest-point");
+  expect(label?.textContent).toBe(text);
+  const start = Number(label?.getAttribute("x"));
+  const edge = Number(dot?.getAttribute("cx")) + Number(dot?.getAttribute("r"));
+  expect(start).toBeGreaterThan(edge);
+  // The bold figures are 10 px wide.
+  const digits = text.replace(/\D/g, "").length;
+  expect(start + digits * 10).toBeLessThan(WIDTH);
+});
+
+test("without a latest value, writes nothing next to the line", () => {
+  expect(draw(noDataExample).querySelector(".latest-value")).toBeNull();
 });
 
 test("says «sin dato» when the keyboard reaches an empty month", async () => {

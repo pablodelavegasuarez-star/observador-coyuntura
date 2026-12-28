@@ -1,0 +1,36 @@
+import { render, screen, within } from "@testing-library/react";
+import { expect, test } from "vitest";
+import App from "../App";
+import { pretendApi } from "../test/api";
+
+const { open } = pretendApi();
+
+/** Links of the navigation with their mark for a screen reader. */
+function sections(address: string): (string | null)[][] {
+  open(address);
+  render(<App />);
+  return within(screen.getByRole("navigation", { name: "Principal" }))
+    .getAllByRole("link")
+    .map((link) => [link.textContent, link.getAttribute("aria-current")]);
+}
+
+// https://www.w3.org/TR/wai-aria-1.2/#aria-current: only one of the set.
+test.each([
+  ["/", "page", null],
+  ["/indicadores", null, "page"],
+  ["/indicadores/pib", null, "true"],
+  ["/no-existe", null, null],
+])("marks where the reader is at %s", (address, front, index) => {
+  expect(sections(address)).toEqual([
+    ["Portada", front],
+    ["Indicadores", index],
+  ]);
+});
+
+test("a screen reader hears the name of the site and not its drawing", () => {
+  open("/indicadores");
+  render(<App />);
+  const brand = screen.getByRole("link", { name: "Observador de coyuntura" });
+  expect(brand.getAttribute("href")).toBe("/");
+  expect(brand.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+});
