@@ -140,7 +140,7 @@ def test_figures_are_written_in_spanish() -> None:
     assert write("gdp", "359294", None) == f"PIB: 359.294 millones de euros, {period}"
     assert write("gdp", "1359294", None).startswith("PIB: 1.359.294 ")
     # Four figures go together, as the browser writes them.
-    assert ": 9872 viviendas," in write("home-sales", "9872", None)
+    assert ": 9872 ventas," in write("home-sales", "9872", None)
     assert ": −1,1 puntos," in write("consumer-confidence", "-1.1", None)
 
 

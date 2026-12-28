@@ -134,7 +134,7 @@ HEADLINES: Final[Mapping[IndicatorId, Headline]] = {
         up="El ahorro de los hogares sube al {N} % de su renta",
         down="El ahorro de los hogares baja al {N} % de su renta",
         same="El ahorro de los hogares se mantiene en el {N} % de su renta",
-        level="{N} % de su renta",
+        level="{N} % de la renta",
     ),
     "doubtful-loans-ratio": Headline(
         ChangeKind.YEARLY,
@@ -148,7 +148,7 @@ HEADLINES: Final[Mapping[IndicatorId, Headline]] = {
         up="Las ventas de viviendas suben un {X} % en un año",
         down="Las ventas de viviendas caen un {X} % en un año",
         same="Las ventas de viviendas no varían en un año",
-        level="{N} viviendas",
+        level="{N} ventas",
     ),
     "ten-year-bond-yield": Headline(
         ChangeKind.YEARLY,

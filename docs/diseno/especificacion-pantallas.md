@@ -154,9 +154,9 @@ La frase acompaña siempre a la variación que decide, que se muestra delante co
 | Uso de la capacidad productiva | {N} % |
 | Deuda de los hogares | {N} % del PIB |
 | Financiación a los hogares | {N} % anual |
-| Tasa de ahorro | {N} % de su renta |
+| Tasa de ahorro | {N} % de la renta |
 | Créditos dudosos | {N} % |
-| Compraventa de viviendas | {N} viviendas |
+| Compraventa de viviendas | {N} ventas |
 | Bono a 10 años | {N} % |
 | Inflación | {N} % anual |
 
