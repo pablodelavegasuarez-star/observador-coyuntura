@@ -134,6 +134,54 @@ describe("rejects", () => {
         comparisons: [{ ...comparison, point_reference_period: null }],
       },
     ],
+    ...["2010-Q5", "2010-Q0", "2010-12", "2010-T4", "2010-Q4 "].flatMap(
+      (period): [string, unknown][] => [
+        [
+          `a quarterly comparison with the period «${period}»`,
+          {
+            ...quarterlyExample,
+            comparisons: quarterlyExample.comparisons.map((item) => ({
+              ...item,
+              point_reference_period: period,
+            })),
+          },
+        ],
+        // Each limit on its own, in an order that would be right as text.
+        [
+          `a quarterly crisis that starts in «${period}»`,
+          {
+            ...quarterlyExample,
+            episodes: [
+              { label: "x", first_quarter: period, last_quarter: "2099-Q4" },
+            ],
+          },
+        ],
+        [
+          `a quarterly crisis that ends in «${period}»`,
+          {
+            ...quarterlyExample,
+            episodes: [
+              { label: "x", first_quarter: "2000-Q1", last_quarter: period },
+            ],
+          },
+        ],
+      ],
+    ),
+    ...["2010-13", "2010-Q4", "2010-12-01"].flatMap(
+      (period): [string, unknown][] => [
+        [
+          `a monthly comparison with the period «${period}»`,
+          {
+            ...example,
+            comparisons: [{ ...comparison, point_reference_period: period }],
+          },
+        ],
+        [
+          `a monthly crisis that ends in «${period}»`,
+          { ...example, episodes: [{ ...episode, last_month: period }] },
+        ],
+      ],
+    ),
     [
       "an episode that ends before it starts",
       { ...example, episodes: [{ ...episode, last_month: "1999-01" }] },

@@ -4,8 +4,8 @@ import App from "../App";
 import { reloadPage } from "../reloadPage";
 import { pretendApi } from "../test/api";
 
-// The file of the chart cannot be downloaded: its import() is rejected. It is
-// what happens too when the site answers with index.html instead of the file.
+// The file of the chart cannot be downloaded: its import() is rejected. It
+// happens when a new version is published while the page is open (ADR-017).
 vi.mock("./HistoryChart", () => {
   throw new Error("Download failure of the test");
 });
