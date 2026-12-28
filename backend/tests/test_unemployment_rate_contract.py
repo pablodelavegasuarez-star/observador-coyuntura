@@ -5,13 +5,11 @@ the frontend tests read the same files.
 """
 
 import json
-from collections.abc import Iterator
 from decimal import ROUND_HALF_UP, Decimal
-from pathlib import Path
-from typing import Any
 
 import pytest
 from analytics_helpers import monthly
+from contract_helpers import FieldPath, at, load, objects
 from pydantic import ValidationError
 
 from observatorio.analytics.changes import ChangeUnit, monthly_change, yearly_change
@@ -20,39 +18,12 @@ from observatorio.analytics.percentiles import percentile
 from observatorio.analytics.series import Frequency, shift_months
 from observatorio.api.unemployment_rate import ErrorResponse, UnemploymentRateResponse
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "api" / "examples"
 COMPLETE = "unemployment-rate.fictitious.json"
 NO_DATA = "unemployment-rate-no-data.fictitious.json"
-
-FieldPath = tuple[str | int, ...]
-
-
-def load(name: str) -> dict[str, Any]:
-    document: dict[str, Any] = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
-    return document
 
 
 def validate(document: object) -> UnemploymentRateResponse:
     return UnemploymentRateResponse.model_validate_json(json.dumps(document))
-
-
-def objects(node: object, path: FieldPath = ()) -> Iterator[FieldPath]:
-    """Path of every object; only the first item of each list."""
-    if isinstance(node, dict):
-        yield path
-        for key, child in node.items():
-            yield from objects(child, (*path, key))
-    elif isinstance(node, list) and node:
-        yield from objects(node[0], (*path, 0))
-
-
-def at(document: dict[str, Any], path: FieldPath) -> dict[str | int, Any]:
-    """The object found by following the path."""
-    node: Any = document
-    for step in path:
-        node = node[step]
-    assert isinstance(node, dict)
-    return node
 
 
 OBJECTS = list(objects(load(COMPLETE)))

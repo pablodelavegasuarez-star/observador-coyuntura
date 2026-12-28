@@ -1,6 +1,6 @@
 # Contrato de la API · Tasa de paro
 
-- **Estado:** aceptado. El endpoint y la pantalla están construidos a partir de este documento y en producción desde el 2026-12-24.
+- **Estado:** aceptado. El endpoint y la pantalla están construidos a partir de este documento y en producción desde el 2026-12-24. Sigue vigente hasta el pull request que construya los endpoints del [contrato de los indicadores](contrato-indicadores.md), que lo sustituirá.
 - **Fecha:** 2026-12-23
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R4, R5, R7, R8, R11, §4 y §6.

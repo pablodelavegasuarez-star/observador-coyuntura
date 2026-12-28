@@ -1,0 +1,289 @@
+# Contrato de la API · Indicadores
+
+- **Estado:** aceptado, sin construir. Los endpoints se construyen en el siguiente pull request. Hasta entonces, el endpoint del paro que está en producción sigue el [contrato de la tasa de paro](contrato-tasa-de-paro.md), que continúa vigente; después, este lo sustituye.
+- **Fecha:** 2026-12-28
+- **Decide:** Pablo
+- **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12 y §3 a §9.
+- **Modelos:** [`backend/src/observatorio/api/indicator_models.py`](../../backend/src/observatorio/api/indicator_models.py).
+
+## Peticiones
+
+| Petición | Devuelve | Parámetros |
+|---|---|---|
+| `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
+| `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
+
+Sin usuario. Si todo va bien, responden 200 con el JSON que se describe aquí.
+
+### Filtro por fechas
+
+- `from` y `to` son el primer y el último periodo de `series`, **ambos incluidos**. Se puede enviar uno, los dos o ninguno.
+- Van en el formato de la serie: `2008-07` si es mensual, `2008-Q3` si es trimestral. Ejemplos: `/indicators/inflation?from=2008-07&to=2009-12` y `/indicators/gdp?from=2008-Q3`.
+- **El filtro solo recorta `series`.** El último dato, las variaciones, los percentiles, las comparaciones, los episodios y `late_start` no cambian.
+- Un rango válido sin datos (por ejemplo, anterior a 2000 o futuro) responde 200 con `series` vacía. Un rango que solo coincide en parte con la historia devuelve la parte que coincide.
+
+## Los 18 indicadores
+
+Quince indicadores del cuadro y tres desgloses de la tasa de paro, en el orden en que los devuelve `GET /indicators`. El cuadro sigue teniendo quince: los desgloses se reconocen porque `breakdown_of` no es null.
+
+| Orden | `id` | `name` | `block` | `frequency` | `breakdown_of` |
+|---|---|---|---|---|---|
+| 1 | `gdp` | PIB | Actividad | `Q` | null |
+| 2 | `industrial-production` | Producción industrial | Actividad | `M` | null |
+| 3 | `capital-goods-production` | Producción de bienes de equipo | Actividad | `M` | null |
+| 4 | `household-consumption` | Consumo de los hogares | Actividad | `Q` | null |
+| 5 | `unemployment-rate` | Tasa de paro | Empleo | `M` | null |
+| 6 | `construction-employment-expectations` | Expectativas de empleo en la construcción | Empleo | `M` | null |
+| 7 | `consumer-confidence` | Confianza del consumidor | Confianza | `M` | null |
+| 8 | `capacity-utilisation` | Utilización de la capacidad productiva | Confianza | `Q` | null |
+| 9 | `household-debt` | Deuda de los hogares | Hogares y crédito | `Q` | null |
+| 10 | `household-financing-growth` | Crecimiento de la financiación a los hogares | Hogares y crédito | `M` | null |
+| 11 | `household-saving-rate` | Tasa de ahorro de los hogares | Hogares y crédito | `Q` | null |
+| 12 | `doubtful-loans-ratio` | Ratio de créditos dudosos | Hogares y crédito | `M` | null |
+| 13 | `home-sales` | Compraventa de viviendas | Vivienda | `M` | null |
+| 14 | `ten-year-bond-yield` | Bono a 10 años | Mercados y precios | `M` | null |
+| 15 | `inflation` | Inflación (IPCA) | Mercados y precios | `M` | null |
+| 16 | `unemployment-rate-men` | Tasa de paro de hombres | Empleo | `M` | `unemployment-rate` |
+| 17 | `unemployment-rate-women` | Tasa de paro de mujeres | Empleo | `M` | `unemployment-rate` |
+| 18 | `unemployment-rate-under-25` | Tasa de paro de menores de 25 años | Empleo | `M` | `unemployment-rate` |
+
+### Datos de cada indicador
+
+- **Variación corta:** `monthly_change` en las series mensuales y `quarterly_change` en las trimestrales.
+- **Publicada:** se toma de la serie que se indica, y `calculated` es `false`. **Calculada:** la calculamos nosotros, y `calculated` es `true` (R8). **Null:** el indicador no lleva esa variación, por la regla que se indica.
+- **Decimales:** nivel / variaciones. Son `level_decimals` y `change_decimals`.
+
+| `id` | Serie del nivel (`source.series_code`) | `unit` | `adjustment` | Variación corta | `yearly_change` | Unidad de la variación | Decimales |
+|---|---|---|---|---|---|---|---|
+| `gdp` | `namq_10_gdp.Q.CLV20_MEUR.SCA.B1GQ.ES` | Millones de euros, volúmenes encadenados (referencia 2020) | Desestacionalizada y corregida de calendario | Publicada: `namq_10_gdp.Q.CLV_PCH_PRE.SCA.B1GQ.ES` | Publicada: `namq_10_gdp.Q.CLV_PCH_SM.SCA.B1GQ.ES` | % | 0 / 1 |
+| `industrial-production` | `sts_inpr_m.M.PRD.B-D.SCA.I21.ES` | Índice, 2021 = 100 | Desestacionalizada y corregida de calendario | Publicada: `sts_inpr_m.M.PRD.B-D.SCA.PCH_PRE.ES` | Calculada | % | 1 / 1 |
+| `capital-goods-production` | `sts_inpr_m.M.PRD.MIG_CAG.SCA.I21.ES` | Índice, 2021 = 100 | Desestacionalizada y corregida de calendario | Publicada: `sts_inpr_m.M.PRD.MIG_CAG.SCA.PCH_PRE.ES` | Calculada | % | 1 / 1 |
+| `household-consumption` | `namq_10_fcs.Q.CLV20_MEUR.SCA.P31_S14.ES` | Millones de euros, volúmenes encadenados (referencia 2020) | Desestacionalizada y corregida de calendario | Publicada: `namq_10_fcs.Q.CLV_PCH_PRE.SCA.P31_S14.ES` | Publicada: `namq_10_fcs.Q.CLV_PCH_SM.SCA.P31_S14.ES` | % | 0 / 1 |
+| `unemployment-rate` | `une_rt_m.M.SA.TOTAL.PC_ACT.T.ES` | % de la población activa | Desestacionalizada | Calculada | Calculada | p. p. | 1 / 1 |
+| `construction-employment-expectations` | `ei_bsbu_m_r2.M.BS-CEME-BAL.SA.ES` | Saldo de respuestas | Desestacionalizada | Calculada | Calculada | puntos | 1 / 1 |
+| `consumer-confidence` | `ei_bssi_m_r2.M.BS-CSMCI-BAL.SA.ES` | Saldo de respuestas | Desestacionalizada | Calculada | Calculada | puntos | 1 / 1 |
+| `capacity-utilisation` | `ei_bsin_q_r2.Q.BS-ICU-PC.SA.ES` | % de la capacidad | Desestacionalizada | Calculada | Calculada | p. p. | 1 / 1 |
+| `household-debt` | `nasq_10_f_bs.Q.PC_GDP.S14_S15.LIAB.F4.ES` | % del PIB | Sin ajustar | Null (R2) | Calculada | p. p. | 1 / 1 |
+| `household-financing-growth` | `DCF_M.N.ES.W0.S1M.S1.N.L.LE.FD.T._Z.XDC._T.M.V.TVA._T` | % (tasa interanual) | Sin ajustar | Calculada | Null (N1) | p. p. | 1 / 1 |
+| `household-saving-rate` | `nasq_10_ki.Q.PC.SCA.SRG_S14_S15.S14_S15.ES` | % de la renta disponible bruta | Desestacionalizada y corregida de calendario | Calculada | Calculada | p. p. | 1 / 1 |
+| `doubtful-loans-ratio` | `D_BEEA2020` | % | Sin ajustar | Null (R2) | Calculada | p. p. | 1 / 1 |
+| `home-sales` | `ETDP1826` | Número de viviendas | Sin ajustar | Null (R2) | Calculada | % | 0 / 1 |
+| `ten-year-bond-yield` | `D_G2B1I0ZP` | % | Sin ajustar | Null (R2) | Calculada | p. p. | 2 / 2 |
+| `inflation` | `prc_hicp_minr.M.RCH_A.TOTAL.ES` | % (tasa interanual) | Sin ajustar | Calculada | Null (§5) | p. p. | 1 / 1 |
+| `unemployment-rate-men` | `une_rt_m.M.SA.TOTAL.PC_ACT.M.ES` | % de la población activa | Desestacionalizada | Calculada | Calculada | p. p. | 1 / 1 |
+| `unemployment-rate-women` | `une_rt_m.M.SA.TOTAL.PC_ACT.F.ES` | % de la población activa | Desestacionalizada | Calculada | Calculada | p. p. | 1 / 1 |
+| `unemployment-rate-under-25` | `une_rt_m.M.SA.Y_LT25.PC_ACT.T.ES` | % de la población activa | Desestacionalizada | Calculada | Calculada | p. p. | 1 / 1 |
+
+En `household-financing-growth` y en `inflation` el nivel ya es una tasa interanual publicada por la fuente. Por eso su única variación es la diferencia frente al mes anterior (§5, N1).
+
+## Reglas generales
+
+Son las del contrato del paro, ampliadas:
+
+1. **Todos los campos están siempre.** «Sin dato» es `null`; nunca se omite el campo.
+2. **Los periodos van como `"2026-10"` o `"2026-Q3"`**, no como fecha completa: el navegador puede cambiar de mes una fecha completa según la zona horaria. El frontend no los convierte a un instante con hora.
+3. **Los valores son números JSON, no textos.** La API calcula con los valores exactos y redondea al final, a los decimales del indicador. Los empates se alejan de cero: con un decimal, 12,25 es 12,3 y −12,25 es −12,3. El cero va sin signo.
+4. **El frontend no calcula ni redondea.** Solo da formato: coma decimal y siempre los decimales que indican `level_decimals` y `change_decimals`. Los percentiles llevan siempre uno. JSON no distingue `10` de `10.0`, así que un 10 con un decimal se muestra como «10,0».
+5. **Los textos fijos** (nombre, bloque, unidad, ajuste) llegan escritos en español y se muestran tal cual.
+
+## Respuesta de `GET /indicators`
+
+Un objeto con un solo campo, `indicators`: la lista de los 18, con los cinco campos de la primera tabla (`id`, `name`, `block`, `frequency`, `breakdown_of`).
+
+## Respuesta de `GET /indicators/{id}`
+
+Hay **una forma por periodicidad**, y `frequency` dice cuál es: `"M"`, mensual, o `"Q"`, trimestral. En OpenAPI es una unión discriminada (*discriminated union*) por ese campo. Si algún día entra un dato semestral o anual, tendrá su propia forma.
+
+Solo cambian estos campos:
+
+| Mensual (`"M"`) | Trimestral (`"Q"`) |
+|---|---|
+| `monthly_change`, frente al mes anterior | `quarterly_change`, frente al trimestre anterior |
+| `episodes[].first_month` y `last_month` | `episodes[].first_quarter` y `last_quarter` |
+| Periodos `"2008-07"` | Periodos `"2008-Q3"` |
+
+### Campos
+
+| Campo | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `id`, `name`, `block`, `frequency` | texto | No | Primera tabla |
+| `breakdown_of` | texto | Sí | `id` del indicador principal; null si no es un desglose |
+| `unit` | texto | No | Segunda tabla. Es la unidad de `latest.value`, de `series[].value` y de `reference` y `current` en las comparaciones |
+| `adjustment` | texto | No | Segunda tabla (R1) |
+| `level_decimals` | 0, 1 o 2 | No | Decimales de `latest.value`, `series[].value`, `reference` y `current` |
+| `change_decimals` | 0, 1 o 2 | No | Decimales de `value` en las variaciones y de `difference` |
+| `late_start` | periodo | Sí | Primer periodo de la serie, solo si es posterior a 2000-01 o 2000-Q1 (R5); si no, null. Si no es null, la pantalla marca que la historia empieza tarde. Hoy solo ocurre en `home-sales`: `"2007-01"` |
+| `latest` | objeto | No | Último periodo de la serie completa. Mismos campos que un elemento de `series`. Con filtro, puede no estar en `series` |
+| `monthly_change` o `quarterly_change` | objeto | Sí | Variación del último periodo frente al anterior. Ver «Variaciones» |
+| `yearly_change` | objeto | Sí | Variación del último periodo frente al mismo de un año antes. Ver «Variaciones» |
+| `percentile` | número de 0 a 100 | Sí | Percentil del **nivel** (R11) |
+| `comparisons` | lista de objetos | No | Una por crisis, en el orden de `episodes`. Ver «Comparaciones» |
+| `series` | lista de objetos | No | Todos los periodos de la historia, en orden y sin saltos, recortados por el filtro. Vacía si el filtro no deja ninguno |
+| `series[].period` | periodo | No | |
+| `series[].value` | número | Sí | |
+| `series[].flag` | texto | Sí | Bandera de la fuente. Ver «Banderas» |
+| `episodes` | lista de objetos | No | Los tres episodios de crisis (§6), en orden. Los límites son el primer y el último periodo marcados como recesión, ambos incluidos |
+| `episodes[].label` | texto | No | `"2008"`, `"2011-2013"` o `"2020"` |
+| `source` | objeto | No | Ver «Fuente» |
+
+**Inicio de la historia.** `series` empieza en 2000-01 o 2000-Q1; si la fuente empieza después, en su primer periodo (R5). No se rellenan los periodos anteriores.
+
+**Periodo ausente.** Si a la base le falta un periodo intermedio, la API lo envía con `value` y `flag` a null, y la gráfica deja un hueco.
+
+**Último periodo vacío.** Si el último periodo existe pero no tiene valor, `latest` es ese periodo con `value` null. No se retrocede al anterior (R11). El percentil del nivel, las variaciones calculadas y el valor actual de las comparaciones también son null.
+
+### Variaciones
+
+| Campo | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `value` | número | Sí | Null si falta el dato |
+| `unit` | texto | No | `"%"`, `"p. p."` (puntos porcentuales) o `"puntos"` (R4) |
+| `calculated` | booleano | No | `true` si la calculamos nosotros: la pantalla la marca con un asterisco. `false` si la publica la fuente (R8), aunque `value` sea null |
+| `flag` | texto | Sí | Bandera de la variación publicada (R7). Siempre null en las calculadas |
+| `percentile` | número de 0 a 100 | Sí | Percentil de esta variación entre las del mismo tipo desde 2000 (R11) |
+
+**Hay dos formas de «no hay variación», y no significan lo mismo:**
+
+| Qué llega | Qué significa | Ejemplo | Qué hace la pantalla |
+|---|---|---|---|
+| El campo entero es null | El indicador **no lleva** esa variación, por R2, o por §5 y N1. Es siempre así, sea cual sea el dato | `"monthly_change": null` en `home-sales` | No muestra esa variación |
+| Un objeto con `value` null | El indicador **sí la lleva**, pero falta un dato para este periodo (R12) | `"yearly_change": {"value": null, "unit": "p. p.", "calculated": true, "flag": null, "percentile": null}` | Muestra «sin dato» |
+
+**Variación publicada:** se toma del **mismo periodo que `latest`**. Si la serie publicada no tiene ese periodo, `value`, `flag` y `percentile` son null. Nunca se usa otro periodo. Si la serie publicada no se ha cargado nunca, la respuesta es 503 (ver «Errores»).
+
+### Comparaciones
+
+Cada elemento de `comparisons` compara la situación anterior a una crisis con la actual, siempre sobre el nivel (§7):
+
+| Campo | Contenido |
+|---|---|
+| `label` | La misma etiqueta que el episodio |
+| `average` | **Media contra media:** los 12 meses (o 4 trimestres) que terminan en el pico, frente a los últimos 12 meses (o 4 trimestres) |
+| `point` | **Punto contra punto:** el último mes del trimestre del pico (o ese trimestre), frente al último dato |
+
+`average` y `point` tienen los mismos campos:
+
+| Campo | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `reference` | número | Sí | Valor antes de la crisis, en la unidad del indicador |
+| `current` | número | Sí | Valor actual, en la unidad del indicador |
+| `difference` | número | Sí | De `reference` a `current`. Null si falta cualquiera de los dos |
+| `unit` | texto | No | Unidad de `difference`: la de las variaciones del indicador (R4) |
+
+| Episodio | Media de referencia, mensual | Media de referencia, trimestral | Punto de referencia |
+|---|---|---|---|
+| 2008 | 2007-07 a 2008-06 | 2007-Q3 a 2008-Q2 | 2008-06 / 2008-Q2 |
+| 2011-2013 | 2010-01 a 2010-12 | 2010-Q1 a 2010-Q4 | 2010-12 / 2010-Q4 |
+| 2020 | 2019-01 a 2019-12 | 2019-Q1 a 2019-Q4 | 2019-12 / 2019-Q4 |
+
+- Una media a la que le falta algún periodo es null: no se calcula con los que quedan.
+- **`difference` se calcula con los valores exactos y se redondea al final.** Por eso puede no coincidir con la resta (o el porcentaje) que saldría de los dos valores que se ven. No es un error, y la pantalla no debe recalcularla. 2026-12-28. **Decide: Pablo.**
+
+### Fuente
+
+| Campo | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `source.name` | texto | No | `"Eurostat"`, `"INE"` o `"Banco de España"` |
+| `source.series_code` | texto | No | Código de la serie del nivel, como está guardado en la base. Los de las variaciones publicadas están en la segunda tabla |
+| `source.url` | texto | No | Ver la tabla siguiente |
+| `source.updated_on` | día | Sí | Última actualización de la serie del nivel según la fuente. **Siempre null en el Banco de España**, que no la publica (V4) |
+| `source.fetched_on` | día | No | Última descarga de la serie del nivel |
+
+Los días van como `"2026-12-02"`: el día natural en hora de Madrid.
+
+| Indicadores | `source.name` | `source.url` | Qué abre |
+|---|---|---|---|
+| `gdp` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table?lang=en> | «Gross domestic product (GDP) and main components (output, expenditure and income) - quarterly data» |
+| `industrial-production`, `capital-goods-production` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/sts_inpr_m/default/table?lang=en> | «Production in industry - monthly data» |
+| `household-consumption` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/namq_10_fcs/default/table?lang=en> | «Household final consumption expenditure by durability - quarterly data» |
+| `unemployment-rate`, `unemployment-rate-men`, `unemployment-rate-women`, `unemployment-rate-under-25` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/une_rt_m/default/table?lang=en> | «Unemployment by sex and age - monthly data» |
+| `construction-employment-expectations` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/ei_bsbu_m_r2/default/table?lang=en> | «Construction confidence indicator and survey results - monthly data» |
+| `consumer-confidence` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table?lang=en> | «Economic sentiment and confidence indicators by sector - monthly data» |
+| `capacity-utilisation` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/ei_bsin_q_r2/default/table?lang=en> | «Industry survey results - quarterly data» |
+| `household-debt` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/nasq_10_f_bs/default/table?lang=en> | «Financial balance sheets - quarterly data» |
+| `household-saving-rate` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table?lang=en> | «Key indicators for sector accounts - quarterly data» |
+| `inflation` | Eurostat | <https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en> | «Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - indices and rates of change, monthly data» |
+| `home-sales` | INE | <https://www.ine.es/jaxiT3/Tabla.htm?t=6150> | Tabla 6150, «Compraventa de viviendas según régimen y estado» |
+| `ten-year-bond-yield` | Banco de España | <https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a0210.pdf> | PDF del Boletín Estadístico, cuadro 2.10, columna 10 |
+| `household-financing-growth` | Banco de España | <https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a0321.pdf> | PDF del Boletín Estadístico, cuadro 3.21, columna 3 |
+| `doubtful-loans-ratio` | Banco de España | <https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a0403.pdf> | PDF del Boletín Estadístico, cuadro 4.3, columna 12 |
+
+- Se comprobó el contenido de cada página el 2026-12-28 (la de `une_rt_m`, el 2026-12-23). El código HTTP no basta: Eurostat responde 200 también a un conjunto de datos que no existe.
+- Llevan a la tabla, no a nuestra serie. **No consta que ninguno sea permanente**, tampoco los PDF del Banco de España.
+- Los enlaces del Banco de España se abren en ventana nueva, y hay que citarlo también cuando hay cálculos (§9).
+
+## Banderas
+
+La API envía el código de la fuente tal cual y no inventa ninguno (R7). La pantalla muestra su significado; si no conoce el código, lo muestra sin traducir.
+
+| Fuente | Código | Significado |
+|---|---|---|
+| Eurostat | `b` | Ruptura de la serie |
+| Eurostat | `c` | Confidencial |
+| Eurostat | `d` | Definición distinta (ver metadatos) |
+| Eurostat | `e` | Estimado |
+| Eurostat | `f` | Previsión |
+| Eurostat | `n` | No significativo |
+| Eurostat | `p` | Provisional |
+| Eurostat | `u` | Fiabilidad baja |
+| Eurostat | `z` | No aplicable |
+| INE | `Provisional` | Provisional. El INE lo escribe con la palabra entera en `TipoDato`; los datos con «Definitivo» llegan con `flag` null |
+
+- Códigos de Eurostat: [Symbols and abbreviations](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Tutorial:Symbols_and_abbreviations) (consultado el 2026-12-23; traducción nuestra). Una combinación de varios se trata como un código desconocido.
+- **Banco de España:** su API no marca los datos provisionales, así que `flag` es siempre null. No significa que el dato sea definitivo.
+- En la producción industrial y en la de bienes de equipo, toda la serie lleva `p` (Q9).
+
+## Errores
+
+El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles internos y sin repetir lo que se envió. Se comprueban en este orden, y se responde con el primero que falla:
+
+| Orden | Código | Cuándo | `detail` |
+|---|---|---|---|
+| 1 | 404 | El indicador no existe, **aunque los parámetros también estén mal** | `"Indicador no encontrado."` |
+| 2 | 422 | Parámetro desconocido: un nombre mal escrito no se ignora en silencio | `"Parámetro desconocido."` |
+| 3 | 422 | `from` o `to` repetido o vacío (`from=`) | `"Parámetro repetido o vacío."` |
+| 4 | 422 | Serie mensual: periodo imposible (`2008-13`) o con otro formato (`2008-Q3`) | `"Periodo no válido. Formato esperado: 2008-07."` |
+| 4 | 422 | Serie trimestral: periodo imposible (`2008-Q5`) o con otro formato (`2008-07`) | `"Periodo no válido. Formato esperado: 2008-Q3."` |
+| 5 | 422 | `from` posterior a `to` | `"El periodo inicial es posterior al final."` |
+| 6 | 503 | La base de datos no está disponible, o falta por cargar una serie que el indicador necesita | `"Los datos no están disponibles en este momento."` |
+
+- **Serie sin cargar:** no existe en la base, nunca se ha descargado (`last_fetched_at` vacío) o no tiene ningún periodo desde 2000. Vale para la serie del nivel y para las de las variaciones publicadas.
+- El motivo de un 503 solo se escribe en el registro del servidor, sin contraseñas ni cadenas de conexión.
+- `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
+- Un año `0000` es un periodo imposible.
+- La pantalla se guía por el código HTTP, no por el texto.
+
+## Requisitos para el pull request de los endpoints
+
+Puntos encontrados al preparar este contrato. Lo que hoy hacen FastAPI o nuestro código **no** lo cumple. Los tres primeros se comprobaron el 2026-12-28 con FastAPI 0.165.2, en una prueba fuera del repositorio. Cada uno debe llevar su prueba.
+
+1. **404 antes que 422.** FastAPI valida los parámetros antes de entrar en la función: un indicador inexistente con un parámetro desconocido da 422. Debe dar 404.
+2. **`detail` como texto.** En los 422 automáticos de FastAPI, `detail` es una lista de objetos en inglés que repite lo enviado. Debe ser el texto de la tabla, también en el esquema OpenAPI ([FastAPI · Handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/)).
+3. **Parámetro repetido o vacío.** `?from=2008-01&from=2009-01` y `?from=` se aceptan sin aviso. Deben dar 422.
+4. **No rellenar antes del inicio real.** `every_period_since_2000` (`analytics/series.py`) rellena desde 2000-01. En las compraventas añadiría 84 meses vacíos, de 2000-01 a 2006-12, contra R5.
+5. **Redondeo a 0 y 2 decimales.** `analytics/rounding.py` solo redondea a uno.
+
+## Conexión y versiones
+
+- **CORS y variables de entorno:** no cambian. Ver el [contrato del paro](contrato-tasa-de-paro.md#conexión-entre-la-pantalla-y-la-api); al sustituirlo, esa sección pasa a este documento.
+- **Añadir un campo es compatible.** La pantalla ignora los campos que no conoce.
+- **Quitar un campo, renombrarlo o cambiar su tipo** exige cambiar este contrato, la API y la pantalla en el mismo pull request.
+- **Sin `/v1` en la dirección:** el único cliente es nuestra pantalla y se cambia a la vez que la API. Haría falta versionar cuando haya un cliente que no controlemos (otra persona, una aplicación instalada o una API anunciada como pública) y un cambio incompatible pueda romperlo.
+- **Respecto al contrato del paro:** se conservan todos sus campos y reglas; solo se añaden campos. Cambia una cosa en las peticiones: hoy un parámetro desconocido se ignora, y con este contrato dará 422.
+
+## Ejemplos
+
+Datos **ficticios**: los valores, las banderas y las fechas de actualización y descarga son inventados. El rótulo va en el nombre del fichero porque dentro del JSON sería un campo fuera del contrato. Los nombres, los códigos, los enlaces, los episodios y los textos fijos son los reales.
+
+| Fichero | Qué enseña |
+|---|---|
+| [`indicator-monthly.fictitious.json`](examples/indicator-monthly.fictitious.json) | Mensual completo: la tasa de paro, con las dos variaciones calculadas |
+| [`indicator-quarterly.fictitious.json`](examples/indicator-quarterly.fictitious.json) | Trimestral: el PIB, con las dos variaciones publicadas y su bandera |
+| [`indicator-change-not-calculated.fictitious.json`](examples/indicator-change-not-calculated.fictitious.json) | Compraventa de viviendas: `monthly_change` null, historia desde 2007-01 y bandera del INE |
+| [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
+
+[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
+
+## Fuera del contrato
+
+Récords, papel de cada indicador (adelantado, coincidente o retrasado) y semáforo.

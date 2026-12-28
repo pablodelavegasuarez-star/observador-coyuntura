@@ -6,6 +6,7 @@
   - Respuestas a las preguntas Q1-Q11 y N1-N4 (§12): sesión de tutor del 2026-11-24. **Decide: Pablo.**
   - Reglas de cálculo R11 y R12 (§2): bloque 4, 2026-12-23. **Decide: Pablo.**
   - Precisiones de cálculo en R4, R11 (§2), récord (§4) y comparaciones (§7): bloque 4, 2026-12-23. **Decide: Pablo.**
+  - Nombres públicos (§1), decimales al mostrar (§2) y redondeo de la diferencia (§7): bloque 5, 2026-12-28. **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -51,6 +52,22 @@ Quince indicadores en seis bloques. El papel (adelantado, coincidente o retrasad
 
 La deuda de los hogares se sigue con dos medidas: el saldo en % del PIB (#17) y la financiación que publica el Banco de España (#20).
 
+### Nombres públicos y orden
+
+Son los que ve el usuario, en este orden. 2026-12-28. **Decide: Pablo.** Los identificadores de la API están en su [contrato](../api/contrato-indicadores.md).
+
+| Bloque | Nombres públicos |
+|---|---|
+| Actividad | PIB (#4) · Producción industrial (#5) · Producción de bienes de equipo (#6) · Consumo de los hogares (#25) |
+| Empleo | Tasa de paro (#1) · Expectativas de empleo en la construcción (#16) |
+| Confianza | Confianza del consumidor (#11) · Utilización de la capacidad productiva (#15) |
+| Hogares y crédito | Deuda de los hogares (#17) · Crecimiento de la financiación a los hogares (#20) · Tasa de ahorro de los hogares (#26) · Ratio de créditos dudosos (#22) |
+| Vivienda | Compraventa de viviendas (#29) |
+| Mercados y precios | Bono a 10 años (#19) · Inflación (IPCA) (#30) |
+| Desgloses de la tasa de paro (bloque Empleo) | Tasa de paro de hombres · Tasa de paro de mujeres · Tasa de paro de menores de 25 años |
+
+Los desgloses no cuentan como indicadores: el cuadro sigue teniendo quince.
+
 ## 2. Reglas generales R1-R12
 
 | Regla | Contenido |
@@ -86,6 +103,19 @@ Qué variaciones publica cada fuente con el ajuste elegido (consultas a las API 
 | #29 compraventas | Ninguna: en la API del INE, la tabla 6150 solo tiene series de «Número»; las tablas 6155 y 49280 son anuales | Interanual |
 | #19 bono | Ninguna | Interanual |
 | #20 financiación, #30 IPCA | La tasa interanual (es la serie que se muestra) | Diferencia en p. p. de la tasa frente al mes anterior |
+
+### Decimales al mostrar
+
+Se calcula siempre con el valor exacto y se redondea al final, solo para mostrar. 2026-12-28. **Decide: Pablo.**
+
+| Indicador | Nivel | Variaciones |
+|---|---|---|
+| Compraventa de viviendas (#29) | 0 | 1 |
+| PIB (#4) y consumo de los hogares (#25) | 0 | 1 |
+| Bono a 10 años (#19) | 2 | 2 |
+| Los demás | 1 | 1 |
+
+Todos los percentiles llevan 1. En las comparaciones (§7), la referencia y el valor actual llevan los decimales del nivel, y la diferencia, los de la variación.
 
 ## 3. Fichas por indicador
 
@@ -448,6 +478,7 @@ Periodos de referencia que resultan de los picos de §6:
 - **Valor actual:** el del último periodo de la serie, o la media de los 12 meses (o 4 trimestres) que terminan en él. Si el último periodo está vacío, es «sin dato»; no se retrocede al anterior (como en R11).
 - **Media incompleta:** una media a la que le falta algún periodo es «sin dato». No se calcula con los que quedan.
 - Si la referencia o el valor actual es «sin dato», la diferencia también lo es.
+- **Redondeo de la diferencia:** se calcula con los valores exactos y se redondea al final. 2026-12-28. **Decide: Pablo.**
 
 **Aviso de metodología:** la referencia de 2011 ya está deprimida por la crisis de 2008.
 
@@ -475,6 +506,7 @@ Solo se anotan; se construyen en el bloque 6.
 - **Página de metodología** con todas las decisiones de este documento:
   - episodios y convención NBER, con la **ambigüedad del texto del Comité de Fechado de la AEE** (§6, Q1);
   - periodos de referencia de las comparaciones, la medida que se compara y el aviso sobre 2011 (§7);
+  - **redondeo de las comparaciones:** la diferencia se calcula con los valores exactos y se redondea al final, así que puede no coincidir con la resta de los valores que se ven (§7);
   - revisiones (R7);
   - estimaciones del paro mensual, citando a Eurostat (§4, punto a);
   - series que empiezan tarde (R5; en este cuadro, las compraventas desde 2007-01);

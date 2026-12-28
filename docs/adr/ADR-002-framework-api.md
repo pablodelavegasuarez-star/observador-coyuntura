@@ -1,9 +1,9 @@
 # ADR-002 · Framework de la API
 
-- **Estado:** parcialmente sustituida (2026-11-24): la estructura de carpetas, por el [ADR-006](ADR-006-estructura-del-sistema.md); la comprobación de tipos, por el [ADR-010](ADR-010-comprobacion-de-tipos-python.md). Sigue vigente para FastAPI, provisional hasta el bloque 5.
+- **Estado:** parcialmente sustituida (2026-11-24): la estructura de carpetas, por el [ADR-006](ADR-006-estructura-del-sistema.md); la comprobación de tipos, por el [ADR-010](ADR-010-comprobacion-de-tipos-python.md). Sigue vigente para FastAPI, **confirmado el 2026-12-28** (ver «Confirmación»).
 - **Fecha:** 2026-11-18
 - **Decide:** Pablo
-- **Revisar:** en la semana 5, cuando la API tenga endpoints reales y se prepare la migración a Cloud Run (ver [ADR-001](ADR-001-despliegue.md)).
+- **Revisar:** hecho el 2026-12-28; estaba previsto para la semana 5, cuando la API tuviera endpoints reales. La migración a Cloud Run se trata en el [ADR-001](ADR-001-despliegue.md).
 
 ## Contexto
 
@@ -44,3 +44,12 @@ Motivos:
 - **Obligación de diseño:** la lógica de cálculo no importa nada de FastAPI. La API es una capa fina que llama a la capa de cálculos; eso mantiene bajo el coste de cambiar de framework.
 - **Comprobación de tipos provisional:** se adopta **mypy en modo estricto** de forma provisional hasta el ADR de la semana 2 (mypy frente a pyright).
 - **Decisión pendiente, estructura de carpetas:** la estructura `backend/src/observatorio/api/` y `backend/tests/` es provisional hasta el ADR de la semana 2, que fijará la estructura de carpetas y los nombres de las capas.
+
+## Confirmación · 2026-12-28
+
+**FastAPI deja de ser provisional. Decide: Pablo.** La revisión estaba prevista para cuando la API tuviera endpoints reales. El de la tasa de paro está en producción desde el 2026-12-24.
+
+- **Para qué se usa:** genera el contrato OpenAPI y valida las entradas, los dos motivos de la decisión inicial.
+- **Comprobado con la versión 0.165.2:** OpenAPI distingue las respuestas mensuales de las trimestrales por el campo `frequency`.
+- **Lo que hay que ajustar:** por defecto, sus errores de validación no siguen el [contrato de los indicadores](../api/contrato-indicadores.md#requisitos-para-el-pull-request-de-los-endpoints) (orden entre 404 y 422, texto de `detail` y parámetros repetidos). Se resuelve en el pull request de los endpoints, sin cambiar de framework.
+- **Cloud Run:** la migración sigue pendiente ([ADR-001](ADR-001-despliegue.md)) y no depende de esta decisión.
