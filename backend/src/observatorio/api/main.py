@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from observatorio.api import indicators
+from observatorio.api import errors, front_page, indicators
 from observatorio.api.settings import (
     create_engine_from_environment,
     read_allowed_origins,
@@ -54,7 +54,8 @@ def create_app() -> FastAPI:
     )
     app.get("/health")(health)
     app.include_router(indicators.router)
-    app.add_exception_handler(HTTPException, indicators.contract_errors)
+    app.include_router(front_page.router)
+    app.add_exception_handler(HTTPException, errors.contract_errors)
     return app
 
 

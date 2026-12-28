@@ -13,10 +13,11 @@
 |---|---|---|
 | `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
+| `GET /front-page` | Qué indicadores destaca la portada, con sus textos | Ninguno |
 
 Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
 
-`GET /indicators/`, con barra final, responde igual que `GET /indicators`, sin redirección y con las mismas reglas; la dirección oficial, la única que aparece en OpenAPI, es la que no lleva barra. 2026-12-28. **Decide: Pablo.**
+`GET /indicators/`, con barra final, responde igual que `GET /indicators`, sin redirección y con las mismas reglas; la dirección oficial, la única que aparece en OpenAPI, es la que no lleva barra. 2026-12-28. **Decide: Pablo.** `GET /front-page/` sigue la misma regla.
 
 ### Filtro por fechas
 
@@ -228,6 +229,30 @@ Los días van como `"2026-12-02"`: el día natural en hora de Madrid.
 - Llevan a la tabla, no a nuestra serie. **No consta que ninguno sea permanente**, tampoco los PDF del Banco de España.
 - Los enlaces del Banco de España se abren en ventana nueva, y hay que citarlo también cuando hay cálculos (§9).
 
+## Respuesta de `GET /front-page`
+
+Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4](../diseno/especificacion-pantallas.md#41-qué-indicador-abre) de la especificación de las pantallas. No lleva sus datos: se piden a `GET /indicators/{id}`. Solo participan los 15 indicadores del cuadro, no los desgloses del paro. 2026-12-28. **Decide: Pablo.**
+
+| Campo de la portada | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `lead` | objeto | Sí | El indicador que abre (4.1). Null si ningún indicador tiene dato en su último periodo |
+| `lead.id` | texto | No | |
+| `lead.headline` | texto | No | Titular (4.4) |
+| `lead.change` | texto | No | Qué variación acompaña al titular. Ver más abajo. Su valor puede ser null: el titular es entonces el que no lleva variación |
+| `unusual` | lista de objetos | No | Lo que se sale de lo normal (4.2): como mucho tres, del más raro al menos raro, sin el que abre |
+| `unusual[].id` | texto | No | |
+| `unusual[].change` | texto | No | La variación que decide |
+| `unusual[].phrase` | texto | No | Frase de rareza de esa variación (4.3) |
+| `latest_updates` | lista de objetos | No | Últimas actualizaciones, en el orden de 4.1: como mucho cinco. La primera es `lead` |
+| `latest_updates[].id` | texto | No | |
+| `latest_updates[].headline` | texto | No | Titular (4.4) |
+| `latest_updates[].first_captured_on` | día | No | Día, en hora de Madrid, en que guardamos por primera vez el último periodo del nivel |
+
+- **`change`** es el nombre del campo de `GET /indicators/{id}` donde está esa variación: `"monthly_change"`, `"quarterly_change"` o `"yearly_change"`.
+- **Los textos se muestran tal cual.** El asterisco de las variaciones calculadas no va en ellos: lo dice `calculated`.
+- **Un indicador que no se puede calcular se omite** (serie sin cargar, o base cero o negativa) y se anota en el registro del servidor. Los demás salen igual. 2026-12-28. **Decide: Pablo.**
+- **Una sola lectura:** toda la respuesta sale de la misma foto de la base (*snapshot*). Las peticiones posteriores a `GET /indicators/{id}` son otras lecturas: si una ingesta termina entre medias, pueden traer un dato más nuevo que el titular. Se corrige al recargar.
+
 ## Banderas
 
 La API envía el código de la fuente tal cual y no inventa ninguno (R7). La pantalla muestra su significado; si no conoce el código, lo muestra sin traducir.
@@ -270,6 +295,7 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 - **Identificador muy largo:** si la petición pasa de unos 64 KB, el servidor (uvicorn) la rechaza con un 400 o corta la conexión antes de que llegue a la API, y no se aplica esta tabla.
 - El motivo de un 503 solo se escribe en el registro del servidor, sin contraseñas ni cadenas de conexión.
 - `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
+- `GET /front-page` tampoco admite parámetros. Da 503 si la base no está disponible o si no se puede calcular **ninguno** de los 15 indicadores. Un error inesperado da 500: no se tapa. 2026-12-28. **Decide: Pablo.**
 - Un año `0000` es un periodo imposible.
 - La pantalla se guía por el código HTTP, no por el texto.
 
@@ -303,6 +329,7 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`indicator-quarterly.fictitious.json`](examples/indicator-quarterly.fictitious.json) | Trimestral: el PIB, con las dos variaciones publicadas y su bandera |
 | [`indicator-change-not-calculated.fictitious.json`](examples/indicator-change-not-calculated.fictitious.json) | Compraventa de viviendas: `monthly_change` null, historia desde 2007-01 y bandera del INE |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
+| [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones |
 | [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | La tasa de paro solo con los campos que lee la pantalla actual, con tres banderas |
 | [`unemployment-rate-no-data.fictitious.json`](examples/unemployment-rate-no-data.fictitious.json) | Lo mismo, sin dato en 2014-05 y en el último mes, y sin fecha de actualización |
 

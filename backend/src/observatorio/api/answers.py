@@ -37,6 +37,7 @@ from observatorio.analytics.series import (
     every_period_since_2000,
 )
 from observatorio.api.definitions import (
+    Calculated,
     ChangeOrigin,
     Definition,
     Published,
@@ -101,11 +102,8 @@ def build_answer(
     NotLoadedError if a series is missing, and UndefinedChangeError if a
     percent change has a zero or negative base (rule R4).
     """
-    for code in definition.series_codes:
-        _check_loaded(code, stored.get(code), definition.frequency)
+    history = checked_history(definition, stored)
     level = stored[definition.series_code]
-    # From before 2000 too: the changes of the year 2000 need it (rule R5).
-    history = _series(level, definition.frequency)
     shown = every_period_since_2000(history)
     start, latest = shown.observations[0].period, shown.observations[-1]
     filtered = between(shown, first, last).observations
@@ -211,6 +209,35 @@ def build_answer(
     )
 
 
+def checked_history(definition: Definition, stored: Stored) -> Series:
+    """The level, also from before 2000: the changes of 2000 need it (rule R5).
+
+    NotLoadedError if any of the series that the indicator needs is missing.
+    """
+    for code in definition.series_codes:
+        _check_loaded(code, stored.get(code), definition.frequency)
+    return _series(stored[definition.series_code], definition.frequency)
+
+
+def changes_up_to_latest(
+    definition: Definition,
+    origin: Published | Calculated,
+    calculate: Callable[[Series, ChangeUnit], Series],
+    history: Series,
+    stored: Stored,
+) -> Series:
+    """Every change, not rounded, published or calculated.
+
+    It ends at the last period of the level. The ingestion stores each series
+    on its own, so the published one may end before or after: only that period
+    counts, and it is empty if it is missing.
+    """
+    if isinstance(origin, Published):
+        published = _series(stored[origin.series_code], definition.frequency)
+        return ending_at(published, history.observations[-1].period)
+    return calculate(history, definition.calculation_unit)
+
+
 def _check_loaded(code: str, stored: StoredSeries | None, frequency: Frequency) -> None:
     if stored is None:
         raise NotLoadedError(f"series {code} is not in the database")
@@ -236,18 +263,12 @@ def _change(
     """The change of the last period of the level, published or calculated."""
     if origin is None:
         return None
+    changes = changes_up_to_latest(definition, origin, calculate, history, stored)
     flag = None
     if isinstance(origin, Published):
-        published = stored[origin.series_code]
         latest = history.observations[-1].period
-        # The ingestion stores each series on its own, so the published one
-        # may end before or after the level: only this period counts.
-        changes = ending_at(_series(published, definition.frequency), latest)
-        flag = next(
-            (o.flag for o in published.observations if o.period == latest), None
-        )
-    else:
-        changes = calculate(history, definition.calculation_unit)
+        observations = stored[origin.series_code].observations
+        flag = next((o.flag for o in observations if o.period == latest), None)
     return Change(
         value=_number(changes.observations[-1].value, definition.change_decimals),
         unit=definition.change_unit,
@@ -290,8 +311,8 @@ def _source(definition: Definition, level: StoredSeries) -> IndicatorSource:
         name=definition.source.name,
         series_code=definition.series_code,
         url=definition.url,
-        updated_on=None if updated is None else _day_in_madrid(updated),
-        fetched_on=_day_in_madrid(fetched),
+        updated_on=None if updated is None else day_in_madrid(updated),
+        fetched_on=day_in_madrid(fetched),
     )
 
 
@@ -299,7 +320,8 @@ def _number(value: Decimal | None, decimals: int) -> float | None:
     return None if value is None else float(round_half_away(value, decimals))
 
 
-def _day_in_madrid(instant: datetime) -> date:
+def day_in_madrid(instant: datetime) -> date:
+    """The calendar day of an instant in Madrid."""
     # Loaded here, not on import: without a time zone database on the server,
     # the indicators would fail but /health would not.
     return instant.astimezone(ZoneInfo("Europe/Madrid")).date()

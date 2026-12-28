@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 4 (cierra cuatro huecos de la versión 3: asterisco del titular, banderas de la ficha, fechas y unidad en pantalla)
+- **Versión:** 5 (cierra los huecos de la portada que aparecieron al construir su respuesta de la API: empates, extremos, periodo y unidad de los textos, e indicadores que faltan)
 - **Fecha:** 2026-12-28 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada A4 y ficha con selector (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -72,7 +72,16 @@ De arriba abajo:
 
 **Últimas actualizaciones** sigue el mismo orden. Los desgloses del paro no tienen línea propia: van con la tasa de paro.
 
-**Caso aceptado:** si la fuente retira un periodo y luego lo repone, se pierde su primera captura (R9) y cuenta como nuevo.
+**Precisiones.** 2026-12-28. **Decide: Pablo.**
+
+- La fecha es la de la **serie del nivel**, no la de la variación publicada, en día natural de Madrid. Si el nivel llega antes que su variación, sale el titular sin variación (4.4).
+- Si llegan varios periodos a la vez, cuenta el último.
+- Si no se puede calcular un indicador (falta alguna de sus series, o una variación en % tiene base cero o negativa), se omite y salen los demás. Un error inesperado no se tapa.
+
+**Casos aceptados:**
+
+- Si la fuente retira un periodo y luego lo repone, se pierde su primera captura (R9) y cuenta como nuevo.
+- Si un periodo llega vacío y la fuente lo rellena días después, conserva la fecha del día en que llegó vacío. Puede que nunca abra la portada. 2026-12-28. **Decide: Pablo.**
 
 Los tres desgloses del paro no compiten. Un indicador sin último dato tampoco.
 
@@ -81,7 +90,8 @@ Los tres desgloses del paro no compiten. Un indicador sin último dato tampoco.
 - Se mide con el percentil de las variaciones del último periodo, la corta y la anual: cuánto se aleja de 50. Cuenta la que más se aleja.
 - El percentil del **nivel** no se usa: el PIB está casi siempre en máximos y saldría siempre.
 - Una variación sin percentil no cuenta.
-- **Lo que se sale de lo normal:** los tres más raros, sin contar el que abre la portada; si empatan, el orden del contrato. Con el aviso: «No significa que sean buenos ni malos».
+- Si la corta y la anual se alejan lo mismo, decide la corta. Los percentiles se comparan sin redondear; solo se redondean al mostrarlos. 2026-12-28. **Decide: Pablo.**
+- **Lo que se sale de lo normal:** los tres más raros, sin contar el que abre la portada; si empatan, el orden del contrato. Si solo hay dos con percentil, sin contar el que abre, se muestran dos. Con el aviso: «No significa que sean buenos ni malos».
 
 ### 4.3 Frase de rareza
 
@@ -92,6 +102,13 @@ La frase acompaña siempre a la variación que decide, que se muestra delante co
 | Positiva | 50 o más | Subió más que en el {p} % de los {meses/trimestres} desde {año} |
 | Negativa | Menos de 50 | Desde {año}, solo en el {p} % de los {meses/trimestres} bajó más |
 | Cualquier otro caso | | La variación fue mayor que en el {p} % de los {meses/trimestres} desde {año} |
+| Positiva | Exactamente 100 | Ninguna subida mayor desde {año} |
+| Negativa | Exactamente 0 | Ninguna bajada mayor desde {año} |
+| Cualquier otro caso | Exactamente 100 | Ninguna variación mayor desde {año} |
+| Cualquier otro caso | Exactamente 0 | Ninguna variación menor desde {año} |
+
+- Las cuatro últimas filas, los extremos, mandan sobre las tres primeras. 2026-12-28. **Decide: Pablo.**
+- {p} lleva siempre un decimal: «5,0 %». Que la variación sea positiva o negativa lo decide el valor redondeado que se muestra, como en 4.4. Los límites (0, 50 y 100) se miran sin redondear. 2026-12-28. **Decide: Pablo.**
 
 {año} es el primero en el que existe **esa variación** desde 2000. En las compraventas, la anual empieza en 2008, aunque los datos empiecen en 2007.
 
@@ -119,9 +136,29 @@ La frase acompaña siempre a la variación que decide, que se muestra delante co
 
 - Si el nivel de la financiación es negativo, se dice «cae un {N} % anual», sin comparar con el mes anterior.
 - Si la inflación es negativa: «Los precios bajan un {N} % anual en {P}». Si es 0,0: «Los precios no varían en un año, en {P}».
-- Sin la variación que toca: «{Nombre}: {N}, {P}».
+- Estas frases de nivel negativo o 0,0 no necesitan la variación: se usan aunque falte. 2026-12-28. **Decide: Pablo.**
+- {P} lleva siempre el año: «octubre de 2026», «tercer trimestre de 2026». 2026-12-28. **Decide: Pablo.**
+- Sin la variación que toca: «{Nombre}: {N}, {P}», con la unidad de la tabla siguiente. 2026-12-28. **Decide: Pablo.**
 - El titular no lleva asterisco (P3).
 - Son frases fijas con huecos. No se redactan noticias ni se explican causas.
+
+| Sin variación | {N} con su unidad |
+|---|---|
+| PIB | {N} millones de euros |
+| Producción industrial | índice {N} (2021 = 100) |
+| Bienes de equipo | índice {N} (2021 = 100) |
+| Consumo de los hogares | {N} millones de euros |
+| Tasa de paro | {N} % |
+| Empleo previsto en la construcción | {N} puntos |
+| Confianza del consumidor | {N} puntos |
+| Uso de la capacidad productiva | {N} % |
+| Deuda de los hogares | {N} % del PIB |
+| Financiación a los hogares | {N} % anual |
+| Tasa de ahorro | {N} % de la renta |
+| Créditos dudosos | {N} % |
+| Compraventa de viviendas | {N} ventas |
+| Bono a 10 años | {N} % |
+| Inflación | {N} % anual |
 
 Debajo del titular, las tres comparaciones con antes de cada crisis (5.2), y a la derecha el gráfico del **nivel** con las crisis marcadas.
 
@@ -182,7 +219,7 @@ Salen de la lista del §9 de la especificación del cuadro. Texto breve en la fi
 
 ## 6. Qué le falta a la API
 
-Hay que añadirlo al contrato antes de construir las pantallas. Todo son campos o respuestas nuevas: no rompe nada.
+Nada pendiente para la portada ni para la ficha. Todo han sido campos o respuestas nuevas: no rompe nada.
 
 **Ya en el [contrato](../api/contrato-indicadores.md), para la ficha** (2026-12-28):
 
@@ -190,11 +227,12 @@ Hay que añadirlo al contrato antes de construir las pantallas. Todo son campos 
 - Periodo de cada punto de referencia de las comparaciones, para situar los círculos en el gráfico.
 - «Qué mide» y nombre técnico (P12). Los desgloses del paro llevan el «Qué mide» de la tasa de paro. **Decide: Pablo.**
 
-**Falta, para la portada:**
+**Ya en el contrato, para la portada** (`GET /front-page`, 2026-12-28):
 
-- Fecha de primera captura del último periodo.
+- Fecha de primera captura del último periodo, en las últimas actualizaciones.
 - Qué indicador abre la portada, cuáles se salen de lo normal (con la variación que lo decide) y las últimas actualizaciones.
 - Los textos: titular y frase de rareza (P12).
+- Solo dice qué indicadores salen y con qué textos. Sus datos se piden a `GET /indicators/{id}`. 2026-12-28. **Decide: Pablo.**
 
 ## 7. Efecto conocido al empezar
 

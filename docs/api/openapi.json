@@ -229,6 +229,64 @@
           }
         }
       }
+    },
+    "/front-page": {
+      "get": {
+        "tags": [
+          "front page"
+        ],
+        "summary": "Qué destaca la portada",
+        "description": "Qué indicador abre, cuáles se salen de lo normal y cuáles se han actualizado, con sus textos. Los datos se piden a `/indicators/{id}`. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "read_front_page_front_page_get",
+        "responses": {
+          "200": {
+            "description": "Los indicadores de cada apartado, en orden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrontPageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lleva algún parámetro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hay datos disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "1": {
+                    "summary": "Los datos no están disponibles en este momento.",
+                    "value": {
+                      "detail": "Los datos no están disponibles en este momento."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -366,6 +424,45 @@
         ],
         "title": "ErrorResponse",
         "description": "Body of every error, without internal details."
+      },
+      "FrontPageResponse": {
+        "properties": {
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Lead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unusual": {
+            "items": {
+              "$ref": "#/components/schemas/UnusualIndicator"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Unusual"
+          },
+          "latest_updates": {
+            "items": {
+              "$ref": "#/components/schemas/LatestUpdate"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Latest Updates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead",
+          "unusual",
+          "latest_updates"
+        ],
+        "title": "FrontPageResponse",
+        "description": "Body of GET /front-page."
       },
       "HealthResponse": {
         "properties": {
@@ -524,6 +621,102 @@
         ],
         "title": "IndicatorSummary",
         "description": "What identifies an indicator; it needs no database."
+      },
+      "LatestUpdate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "first_captured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "First Captured On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "headline",
+          "first_captured_on"
+        ],
+        "title": "LatestUpdate",
+        "description": "An indicator in the list of the latest updates (4.1)."
+      },
+      "Lead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "monthly_change",
+              "quarterly_change",
+              "yearly_change"
+            ],
+            "title": "Change"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "headline",
+          "change"
+        ],
+        "title": "Lead",
+        "description": "The indicator that opens the front page (4.1)."
       },
       "MonthlyCrisisComparison": {
         "properties": {
@@ -1162,6 +1355,56 @@
         ],
         "title": "QuarterlyObservation",
         "description": "One quarter of the series; value null means \"no data\"."
+      },
+      "UnusualIndicator": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "monthly_change",
+              "quarterly_change",
+              "yearly_change"
+            ],
+            "title": "Change"
+          },
+          "phrase": {
+            "type": "string",
+            "title": "Phrase"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "change",
+          "phrase"
+        ],
+        "title": "UnusualIndicator",
+        "description": "An indicator out of the ordinary (4.2)."
       }
     }
   }
