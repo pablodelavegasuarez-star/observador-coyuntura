@@ -54,7 +54,7 @@ export default function HistoryDetails({ data }: Props): JSX.Element {
   const notes = groupNotes(series);
   const periodAt = (index: number): string => series[index]?.period ?? "";
   return (
-    <section>
+    <>
       <details>
         <summary>Ver los datos del gráfico</summary>
         <h3>Crisis señaladas</h3>
@@ -111,6 +111,6 @@ export default function HistoryDetails({ data }: Props): JSX.Element {
           </table>
         </details>
       </details>
-    </section>
+    </>
   );
 }

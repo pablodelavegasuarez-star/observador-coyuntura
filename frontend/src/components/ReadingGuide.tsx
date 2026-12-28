@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { shortChange, type Indicator } from "../api/indicator";
-import { describeFlag, isProvisional } from "../format/format";
+import type { Indicator } from "../api/indicator";
+import { capitalise, describeFlag, isProvisional } from "../format/format";
 import { NOTICES } from "../notices";
 
 const WITHOUT_SEASONS =
@@ -18,32 +18,35 @@ interface Props {
 
 export default function ReadingGuide({ data }: Props): JSX.Element {
   const { flag } = data.latest;
-  const hasProvisional = [
-    flag,
-    shortChange(data)?.flag ?? null,
-    data.yearly_change?.flag ?? null,
-  ].some(isProvisional);
   const notice = NOTICES[data.id];
   return (
     <section aria-labelledby="reading-title">
       <h2 id="reading-title">Cómo leer este dato</h2>
-      <p>{data.what_it_measures}.</p>
-      {data.technical_name !== null && (
-        <p>Nombre técnico: {data.technical_name}.</p>
-      )}
-      <p>
-        {data.adjustment}: {ADJUSTMENTS[data.adjustment]}
-      </p>
-      {notice !== undefined && <p>{notice}</p>}
-      {flag !== null && !isProvisional(flag) && (
-        <p>Marca de la fuente en el último dato: {describeFlag(flag)}.</p>
-      )}
-      <p className="note">
-        * Calculado por nosotros a partir de los datos de la fuente.
-      </p>
-      {hasProvisional && (
-        <p className="note">(p) Dato provisional: la fuente puede revisarlo.</p>
-      )}
+      <div className="guide">
+        <div>
+          <h3>Qué mide</h3>
+          <p>{data.what_it_measures}.</p>
+          {data.technical_name !== null && (
+            <p>Nombre técnico: {data.technical_name}.</p>
+          )}
+        </div>
+        <div>
+          <h3>{data.adjustment}</h3>
+          <p>{capitalise(ADJUSTMENTS[data.adjustment])}</p>
+        </div>
+        {notice !== undefined && (
+          <div>
+            <h3>{notice.title}</h3>
+            <p>{notice.text}</p>
+          </div>
+        )}
+        {flag !== null && !isProvisional(flag) && (
+          <div>
+            <h3>Marca de la fuente en el último dato</h3>
+            <p>{describeFlag(flag)}.</p>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

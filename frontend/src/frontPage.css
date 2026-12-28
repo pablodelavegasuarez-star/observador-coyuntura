@@ -1,36 +1,13 @@
 /* The front page. Everything hangs from .front, so that the page of an
    indicator does not change. The values are in tokens.css. */
-.front section {
-  margin: 0;
-}
-
 .front ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.front .page-header + .content > section,
-.page-context section {
-  padding: var(--space-section) 0;
-}
-
-.front .page-header + .content,
-.front .page-context .content {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 .front .content > section + section {
   border-top: var(--width-line) solid var(--color-line);
-}
-
-.front section > h2 {
-  font-size: var(--size-section);
-}
-
-.front .page-context section > h2 {
-  font-size: var(--size-section-context);
 }
 
 .front li h3,
@@ -68,14 +45,6 @@
 .lead-texts .lead-period {
   min-height: 1.5em;
   font-weight: 700;
-}
-
-.today-dot {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--color-today);
 }
 
 .lead-period .today-dot {
@@ -348,10 +317,6 @@
 
 .piece-status p {
   margin: 0;
-}
-
-.page-context {
-  background: var(--color-context);
 }
 
 .context-notes {

@@ -12,19 +12,20 @@ export default function ChartSection({ data }: Props): JSX.Element {
   const scaleNotice = data && SCALE_NOTICES[data.id];
   return (
     <section aria-labelledby="chart-title">
-      <h2 id="chart-title">Evolución</h2>
+      <h2 id="chart-title" className="visually-hidden">
+        Evolución
+      </h2>
       <div className="chart">
         {data === null && <p>Gráfico no disponible.</p>}
         {data && <BigChart data={data} />}
       </div>
       {data && (
         <p className="chart-note">
-          {data.unit}.{" "}
           {data.late_start !== null && (
             <strong>Datos desde {firstYear(data)}. </strong>
           )}
-          Las franjas señalan las crisis, y los círculos, el dato de justo antes
-          de cada una.{scaleNotice && <strong> {scaleNotice}</strong>}
+          Franjas: las crisis. Círculos blancos: justo antes de cada una. Punto
+          naranja: hoy.{scaleNotice && <strong> {scaleNotice}</strong>}
         </p>
       )}
     </section>

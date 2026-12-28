@@ -1,6 +1,4 @@
 import { expect, test } from "vitest";
-import styles from "./index.css?raw";
-import frontStyles from "./frontPage.css?raw";
 import tokens from "./tokens.css?raw";
 
 type Rgb = readonly [number, number, number];
@@ -107,10 +105,48 @@ test("the line and the latest point stand out as graphics", () => {
   );
 });
 
-// Rule P7 of docs/diseno/especificacion-pantallas.md: 3.1:1 is not enough.
-test("the dark orange is never a text colour", () => {
+const styles = import.meta.glob<string>("./*.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const code = import.meta.glob<string>(
+  ["./**/*.{ts,tsx}", "!./**/*.test.{ts,tsx}"],
+  { query: "?raw", import: "default", eager: true },
+);
+
+/** Selectors whose text is of the colour of today. */
+function orangeTexts(css: string): string[] {
+  const rules = css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g);
+  return [...rules]
+    .filter(([, , body]) =>
+      /(?<![\w-])color:\s*var\(--color-today(-soft)?\)/.test(body ?? ""),
+    )
+    .map(([, selector]) => (selector ?? "").trim().replace(/\s+/g, " "));
+}
+
+test("finds any text in orange, also among other selectors", () => {
+  expect(
+    orangeTexts(
+      ".a { color: var(--color-today); } @media (x) { .b, .c { top: 0; color: var(--color-today) } } .d { background: var(--color-today); border-color: var(--color-today); }",
+    ),
+  ).toEqual([".a", ".b, .c"]);
+});
+
+// Rule P7 of docs/diseno/especificacion-pantallas.md. On the header, 3.1:1 is
+// not enough. App.test.tsx checks that this label is on white.
+test("the dark orange is only the text of «Hoy», which is on white", () => {
+  expect(Object.keys(styles)).toContain("./indicatorPage.css");
+  expect(Object.values(styles).flatMap(orangeTexts)).toEqual([
+    ".distance-today-label",
+  ]);
+  for (const text of Object.values(code)) {
+    expect(text).not.toMatch(/(?<![\w-])color:\s*["'`]var\(--color-today/);
+  }
+  expect(contrast(hex("--color-today"), page)).toBeGreaterThanOrEqual(TEXT);
   expect(contrast(hex("--color-today"), darkest)).toBeLessThan(TEXT);
-  expect(styles + frontStyles).not.toMatch(/[^-]color:\s*var\(--color-today\)/);
 });
 
 test("the fonts have their adjusted fallback next to them", () => {
