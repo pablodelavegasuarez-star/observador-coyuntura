@@ -15,7 +15,7 @@ En construcción. Es un proyecto de aprendizaje. La web publicada muestra un pri
 - un gráfico desde 2000 con las crisis de 2008, 2011-2013 y 2020 señaladas;
 - los avisos sobre los datos, una tabla con todos los meses y la fuente (Eurostat).
 
-Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
+Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). Cómo serán la portada y la ficha de cada indicador está en la [especificación de las pantallas](docs/diseno/especificacion-pantallas.md). El semáforo, los demás indicadores y el panel con usuario aún no están en la web.
 
 ## API publicada
 
