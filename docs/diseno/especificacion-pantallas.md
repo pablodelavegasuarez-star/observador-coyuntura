@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 6 (la portada construida: título fijo, jerarquía, bloques de color y formato en móvil)
+- **Versión:** 7 (estilo común: marca, navegación, ancho y títulos; las cuatro cifras de la portada, en cajas)
 - **Fecha:** 2026-12-28 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada A4 y ficha con selector (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -53,6 +53,11 @@ La ficha dice, en «Cómo leer este dato», el nombre técnico: el que había an
 
 Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Radiografía** y **Metodología**. Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
 
+**Barra de navegación, la misma en todas las páginas.** 2026-12-28. **Decide: Pablo.**
+
+- La marca (§8) a la izquierda y las páginas a la derecha, a 15 px, con una línea fina debajo de lado a lado. En móvil, las páginas van debajo de la marca.
+- La página actual va en negrita y subrayada en azul, y también se marca para el lector de pantalla (`aria-current`). En una ficha se marca «Indicadores», la sección en la que está.
+
 ### Direcciones
 
 2026-12-28. **Decide: Pablo.**
@@ -96,9 +101,14 @@ Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las fra
 **Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
 
 - **Título fijo de la página:** «La economía española, hoy», pequeño, encima del titular. Está aunque falle `GET /front-page`.
-- **Jerarquía de la cabecera**, de arriba abajo: título fijo; periodo en negrita, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande; la variación que lo acompaña, destacada aparte; y las tres comparaciones.
-- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008».
-- **Cuatro cifras fijas:** cifra muy grande, y unidad pequeña en color secundario. En móvil, en 2 × 2; en los más estrechos, donde no caben bien, en una columna.
+- **Primero se lee el dato y después el gráfico.** Es el criterio de toda la web. 2026-12-28. **Decide: Pablo.**
+- **Jerarquía de la cabecera**, de arriba abajo: título fijo, en azul y negrita; periodo en negrita, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande (60 px en ordenador y 36 px en móvil); la variación que lo acompaña, en su recuadro (§8); y las tres comparaciones. La cabecera reserva el sitio del titular más largo de los 15, para que nada se mueva al cargar. 2026-12-28. **Decide: Pablo.**
+- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008». En ordenador, la cifra a 18 px y el texto a 16 px, en color secundario.
+- **Cuatro cifras fijas:** cajas de 2 × 2 separadas por líneas finas. 2026-12-28. **Decide: Pablo.**
+  - De arriba abajo: nombre, cifra con su «%» del mismo tamaño, unidad como llega de la API, variación en azul con su símbolo, y periodo y fuente. La variación sigue la regla de las tarjetas (4.5).
+  - En ordenador, la cifra a 60 px y, a la derecha, el gráfico pequeño, más bajo que el texto para que no compita con ella. Si la ventana no llega a 1.120 px de ancho, sin gráfico.
+  - En móvil, sin gráfico, la cifra a 42 px y una línea fina entre columnas. En los más estrechos (menos de 360 px), en una columna.
+  - El nombre es el enlace a la ficha, en el color del texto; se subraya al señalarlo.
 - **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API.
 - **Textos cortos:** «Frente a hace un año», no «Frente al mismo mes del año anterior».
 - Se guía con tamaño, peso y espacio, no con más colores.
@@ -309,12 +319,24 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Fondo de la página | `#FFFFFF` |
 | Cabecera | Degradado a 105°: `#FFF1E6` (0 %), `#FCDDCA` (42 %), `#F5B795` (100 %) |
 | Fondo del contexto de la portada (notas y fuentes) | `#ECEAE8` |
+| Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
+| Franjas del dibujo de la marca | `rgba(178, 58, 22, .2)` |
 | Franjas de crisis | `#FBE7DB` sobre blanco; `rgba(178, 58, 22, .17)` sobre la cabecera |
 | Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera; `#C9C4C0` sobre el gris |
 
 - **Letra:** STIX Two Text para nombre, titulares y cifras grandes; Libre Franklin para todo lo demás. La primera nació para publicaciones científicas; la segunda viene de la tradición de la prensa.
 - **Las letras se sirven desde nuestra web**, no desde Google: ninguna visita se comunica a un tercero.
 - Un solo modo, claro.
+
+**Estilo común a todas las páginas.** Se define una sola vez. 2026-12-28. **Decide: Pablo.**
+
+- **Marca:** una línea con dos franjas y un punto naranja, y «Observador de coyuntura» en una línea, a 30 px en ordenador y 25 px en móvil (21 px en los más estrechos). El naranja de la marca significa «hoy», igual que en los gráficos. El lector de pantalla solo oye el nombre.
+- **Icono de la pestaña:** la misma línea y el punto, simplificados y sin franjas, sobre un cuadro salmón claro para que se vea igual en pestañas claras y oscuras.
+- **Ancho del contenido:** 1.216 px, con 32 px de margen a cada lado; 16 px en móvil.
+- **Títulos de sección:** 36 px, y 30 px en el bloque gris. En móvil, 28 px. La ficha los recibe con su rediseño.
+- **Variación sobre la cabecera:** recuadro blanco translúcido, plazo en pequeño y cifra en azul a 22 px, con ▲, ▼ o = según el valor redondeado que se muestra. El símbolo se oculta al lector de pantalla. Sin dato, no hay símbolo. La ficha lo recibe con su rediseño.
+- **Gráfico grande:** el último dato, escrito a la derecha de su punto, con sitio reservado para cifras largas. Si los años del eje no caben, se escribe uno de cada dos o tres.
+
 - **Portada, tres bloques de color:** salmón en degradado (titular), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
 - **Portada, naranja:** solo para «hoy», como marca; nunca como texto sobre el salmón o el gris. 2026-12-28. **Decide: Pablo.**
 - **Portada, espacios:** en ordenador, 72 px arriba y abajo de cada sección y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.**
