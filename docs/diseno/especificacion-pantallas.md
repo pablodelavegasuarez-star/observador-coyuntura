@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 5 (cierra los huecos de la portada que aparecieron al construir su respuesta de la API: empates, extremos, periodo y unidad de los textos, e indicadores que faltan)
+- **Versión:** 6 (la portada construida: título fijo, jerarquía, bloques de color y formato en móvil)
 - **Fecha:** 2026-12-28 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada A4 y ficha con selector (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -75,7 +75,8 @@ Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Ra
 | Bono a 10 años | `/indicadores/bono-del-estado` |
 | Inflación | `/indicadores/inflacion` |
 
-- `/indicadores` es el índice, por bloques. Hasta que haya portada, `/` muestra la ficha del paro.
+- `/` es la portada, y «Portada» va en la navegación. La ficha del paro sigue en `/indicadores/tasa-de-paro`. 2026-12-28. **Decide: Pablo.**
+- `/indicadores` es el índice, por bloques.
 - Los grupos del paro van en `?grupo=`: `hombres`, `mujeres` o `menores-de-25`. Total no lleva parámetro, y un grupo desconocido muestra Total.
 - Una dirección que no existe muestra «Página no encontrada», con un enlace a los indicadores.
 - Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo no se pierden ni el foco ni la posición.
@@ -89,6 +90,20 @@ De arriba abajo:
 3. **Lo que se sale de lo normal:** tres indicadores.
 4. **Últimas actualizaciones:** los cinco datos más recientes.
 5. **Los 15 indicadores**, agrupados en los seis bloques.
+
+Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de 2011 y las fuentes. 2026-12-28. **Decide: Pablo.**
+
+**Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
+
+- **Título fijo de la página:** «La economía española, hoy», pequeño, encima del titular. Está aunque falle `GET /front-page`.
+- **Jerarquía de la cabecera**, de arriba abajo: título fijo; periodo en negrita, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande; la variación que lo acompaña, destacada aparte; y las tres comparaciones.
+- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008».
+- **Cuatro cifras fijas:** cifra muy grande, y unidad pequeña en color secundario. En móvil, en 2 × 2; en los más estrechos, donde no caben bien, en una columna.
+- **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API.
+- **Textos cortos:** «Frente a hace un año», no «Frente al mismo mes del año anterior».
+- Se guía con tamaño, peso y espacio, no con más colores.
+
+**Si el titular y las cifras vienen de lecturas distintas.** Cuando han llegado los 15 indicadores se vuelve a pedir `GET /front-page`. Si ha cambiado, se piden los datos una sola vez más y la portada se actualiza en su sitio, sin avisar. Si aun así no cuadran, se corrige al recargar, como dice el [contrato](../api/contrato-indicadores.md#respuesta-de-get-front-page). 2026-12-28. **Decide: Pablo.**
 
 ### 4.1 Qué indicador abre
 
@@ -187,11 +202,13 @@ La frase acompaña siempre a la variación que decide, que se muestra delante co
 | Bono a 10 años | {N} % |
 | Inflación | {N} % anual |
 
-Debajo del titular, las tres comparaciones con antes de cada crisis (5.2), y a la derecha el gráfico del **nivel** con las crisis marcadas.
+Debajo del titular, la variación y las tres comparaciones con antes de cada crisis (solo punto contra punto), y a la derecha el gráfico del **nivel** con las crisis marcadas.
 
 ### 4.5 Tarjetas de los 15 indicadores
 
 Nombre, frase explicativa, cifra, variación, periodo y gráfico pequeño del nivel desde 2000. Las fechas de actualización y de descarga no van en las tarjetas, sino en la ficha (§5). 2026-12-28. **Decide: Pablo.**
+
+**En móvil, formato compacto:** nombre, cifra, variación y periodo, con el gráfico al lado y sin «Qué mide». En ordenador se mantiene. 2026-12-28. **Decide: Pablo.**
 
 | Indicador en pantalla | Cifra principal | Qué mide |
 |---|---|---|
@@ -291,12 +308,16 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Dato de hoy | `#C2390E` |
 | Fondo de la página | `#FFFFFF` |
 | Cabecera | Degradado a 105°: `#FFF1E6` (0 %), `#FCDDCA` (42 %), `#F5B795` (100 %) |
+| Fondo del contexto de la portada (notas y fuentes) | `#ECEAE8` |
 | Franjas de crisis | `#FBE7DB` sobre blanco; `rgba(178, 58, 22, .17)` sobre la cabecera |
-| Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera |
+| Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera; `#C9C4C0` sobre el gris |
 
 - **Letra:** STIX Two Text para nombre, titulares y cifras grandes; Libre Franklin para todo lo demás. La primera nació para publicaciones científicas; la segunda viene de la tradición de la prensa.
 - **Las letras se sirven desde nuestra web**, no desde Google: ninguna visita se comunica a un tercero.
 - Un solo modo, claro.
+- **Portada, tres bloques de color:** salmón en degradado (titular), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
+- **Portada, naranja:** solo para «hoy», como marca; nunca como texto sobre el salmón o el gris. 2026-12-28. **Decide: Pablo.**
+- **Portada, espacios:** en ordenador, 72 px arriba y abajo de cada sección y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente

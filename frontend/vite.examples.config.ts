@@ -4,11 +4,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import {
-  homeSalesExample,
+  exampleOf,
+  frontPageExample,
   listExample,
   monthlyExample,
   noDataExample,
-  quarterlyExample,
 } from "./src/test/examples";
 
 const EXAMPLES = {
@@ -16,9 +16,8 @@ const EXAMPLES = {
   "no-data": { unemployment: noDataExample, port: 5175 },
 };
 
-/** The indicators without an example answer 404, as if they had failed. */
+/** Those without an example of their own repeat the figures of another one. */
 function exampleApi(unemployment: typeof monthlyExample): Plugin {
-  const examples = [unemployment, quarterlyExample, homeSalesExample];
   return {
     name: "example-api",
     configureServer(server) {
@@ -32,10 +31,11 @@ function exampleApi(unemployment: typeof monthlyExample): Plugin {
       for (const { id } of listExample.indicators) {
         answer(
           `/indicators/${id}`,
-          examples.find((example) => example.id === id),
+          id === unemployment.id ? unemployment : exampleOf(id),
         );
       }
       answer("/indicators", listExample);
+      answer("/front-page", frontPageExample);
     },
     transformIndexHtml: () => [
       {

@@ -1,12 +1,7 @@
 import type { JSX } from "react";
-import type { Difference, Indicator } from "../api/indicator";
-import {
-  NO_DATA,
-  PERIOD_WORDS,
-  formatDifference,
-  formatLevel,
-} from "../format/format";
-import { CalculatedMark } from "./Marks";
+import type { Indicator } from "../api/indicator";
+import { PERIOD_WORDS, formatLevel } from "../format/format";
+import DifferenceText from "./DifferenceText";
 
 /** Place on the line, from 0 to 100. Scaling a drawing is not calculating. */
 function placeOnLine(value: number, minimum: number, maximum: number): number {
@@ -39,23 +34,6 @@ function HistoryLine({ name, value, className, data }: LineProps): JSX.Element {
           />
         )}
       </div>
-    </>
-  );
-}
-
-interface DifferenceProps {
-  readonly result: Difference;
-  readonly decimals: number;
-}
-
-/** "0,5 puntos menos*", "igual*" or "sin dato". */
-function DifferenceText({ result, decimals }: DifferenceProps): JSX.Element {
-  return result.difference === null ? (
-    <>{NO_DATA}</>
-  ) : (
-    <>
-      {formatDifference(result, result.difference, decimals)}
-      <CalculatedMark />
     </>
   );
 }

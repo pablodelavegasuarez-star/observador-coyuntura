@@ -120,6 +120,12 @@ export function formatDay(day: string): string {
   return `${String(Number(day.slice(8)))} de ${formatPeriod(day)}`;
 }
 
+/** A sentence of the API, unchanged, whose figures do not get separated from
+    their "%" at the end of a line. */
+export function keepTogether(text: string): string {
+  return text.replaceAll(" %", "\u00a0%");
+}
+
 export function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

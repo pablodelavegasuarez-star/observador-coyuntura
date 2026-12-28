@@ -1,6 +1,6 @@
 // A pretend API for the tests: it answers with the examples of the contract.
 import { afterEach, beforeEach, vi } from "vitest";
-import { exampleOf, listExample } from "./examples";
+import { exampleOf, frontPageExample, listExample } from "./examples";
 
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
@@ -11,16 +11,26 @@ type Answers = Record<string, () => Response | Promise<Response>>;
 /** Starts at an address, and lets a test change the answer of an indicator. */
 export function pretendApi(): {
   readonly answers: Answers;
+  /** The addresses asked, in order. */
+  readonly asked: string[];
   readonly open: (address: string) => void;
 } {
   const answers: Answers = {};
+  const asked: string[] = [];
   beforeEach(() => {
     vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
     vi.stubGlobal("scrollTo", vi.fn());
     vi.stubGlobal("fetch", (url: string) => {
-      const path = url.replace("http://api.test/indicators", "");
-      const id = path.slice(1);
-      const body = path === "" ? listExample : exampleOf(id);
+      const path = url.replace("http://api.test/", "");
+      // "" is the list and "front-page", the front page.
+      const id = path.replace(/^indicators\/?/, "");
+      asked.push(path);
+      const body =
+        path === "front-page"
+          ? frontPageExample
+          : id === ""
+            ? listExample
+            : exampleOf(id);
       return Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),
@@ -31,6 +41,7 @@ export function pretendApi(): {
     for (const id of Object.keys(answers)) {
       delete answers[id];
     }
+    asked.length = 0;
     window.history.replaceState(null, "", "/");
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -39,6 +50,7 @@ export function pretendApi(): {
   });
   return {
     answers,
+    asked,
     open: (address) => {
       window.history.replaceState(null, "", address);
     },

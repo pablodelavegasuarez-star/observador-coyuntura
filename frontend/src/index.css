@@ -99,6 +99,12 @@ button {
   margin-bottom: var(--space-l);
 }
 
+/* On a phone they go together to the second line. */
+.site-links {
+  display: flex;
+  gap: var(--space-l);
+}
+
 .brand {
   color: var(--color-text);
   font-family: var(--font-title);

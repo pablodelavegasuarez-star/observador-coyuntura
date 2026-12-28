@@ -6,6 +6,7 @@ import App from "./App";
 import "./fonts.css";
 import "./tokens.css";
 import "./index.css";
+import "./frontPage.css";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {

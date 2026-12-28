@@ -7,6 +7,10 @@
   --color-today: #c2390e;
   --color-page: #ffffff;
   --color-line: #e6dad3;
+  /* On white; its version for the header is below. */
+  --color-crisis: #fbe7db;
+  --color-context: #eceae8;
+  --color-line-on-context: #c9c4c0;
   --color-line-on-header: rgba(140, 62, 32, 0.28);
   --color-crisis-on-header: rgba(178, 58, 22, 0.17);
 
@@ -30,16 +34,32 @@
   --size-subtitle: 1.25rem;
   --size-title: 1.75rem;
   --size-figure: 4rem;
+  /* Front page. */
+  --size-headline: 2.25rem;
+  --size-fixed-figure: 3rem;
+  --size-card-figure: 1.75rem;
+  --size-change: 1.75rem;
 
   --space-xs: 0.25rem;
   --space-s: 0.5rem;
   --space-m: 1rem;
   --space-l: 1.5rem;
   --space-xl: 2.5rem;
+  /* Front page: above and below each section, and between columns. */
+  --space-section: 2.5rem;
+  --space-columns: 1.5rem;
 
   --width-content: 64rem;
   --width-text: 42rem;
   --height-chart: 22rem;
+  --height-small-chart: 3.5rem;
+  --width-small-chart: 7.5rem;
+  --height-lead: 48rem;
+  /* An item of these two lists, with its text in two lines. */
+  --height-unusual: 8.25rem;
+  --height-update: 4.0625rem;
+  --height-update-day: 2rem;
+  --height-fixed: 5rem;
   --width-line-name: 15rem;
   /* The figure, its period and its place in the history. */
   --height-figures: 10.5rem;
@@ -51,9 +71,48 @@
   --radius: 4px;
 }
 
+/* The four figures go two by two. */
+@media (min-width: 22.5rem) {
+  :root {
+    --height-fixed: 8.5rem;
+  }
+}
+
+/* The headlines of the updates fit in one line. */
+@media (min-width: 40rem) {
+  :root {
+    --height-update: 2.5625rem;
+    --height-fixed: 9.5rem;
+  }
+}
+
+/* Room for two columns. */
+@media (min-width: 56rem) {
+  :root {
+    --size-headline: 2.75rem;
+    --size-fixed-figure: 4rem;
+    --size-change: 2.25rem;
+    --space-section: 4.5rem;
+    --space-columns: 3.5rem;
+    --height-lead: 34rem;
+    --width-small-chart: 12rem;
+    --height-unusual: 9.75rem;
+  }
+}
+
+@media (min-width: 70rem) {
+  :root {
+    --size-headline: 3.25rem;
+  }
+}
+
 /* On the narrowest phones, the longest texts take one line more. */
 @media (max-width: 22rem) {
   :root {
     --height-figures: 12rem;
+    --width-small-chart: 5rem;
+    --height-unusual: 9.75rem;
+    --height-update: 5.5625rem;
+    --height-fixed: 5.625rem;
   }
 }

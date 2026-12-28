@@ -82,7 +82,7 @@ test("does not show a change that the indicator does not have", async () => {
 
 test("says «sin dato» instead of zero, and does not go back a month", async () => {
   answers["unemployment-rate"] = () => jsonResponse(noDataExample);
-  const text = await visit("/");
+  const text = await visit("/indicadores/tasa-de-paro");
   expect(text).toContain("sin datoDe la población activaOctubre de 2026");
   expect(text).toContain("Frente al mes anteriorsin dato");
   expect(text).toContain("Posición en su historia: sin dato.");
@@ -171,8 +171,7 @@ test("changes the whole page with the group and keeps focus and place", async ()
       id: "unemployment-rate-men",
       history_minimum: 6.1,
     });
-  // From the root: the address changes, but it is the same page.
-  await visit("/");
+  await visit("/indicadores/tasa-de-paro");
   const men = screen.getByRole("link", { name: /^Hombres/ });
   expect(men.textContent).toContain("21,2 %");
   men.focus();

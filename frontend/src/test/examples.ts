@@ -1,12 +1,14 @@
 // Fictitious data of the API contract, for the tests and the local examples.
+import frontPage from "../../../docs/api/examples/front-page.fictitious.json";
 import homeSales from "../../../docs/api/examples/indicator-change-not-calculated.fictitious.json";
 import list from "../../../docs/api/examples/indicator-list.fictitious.json";
 import monthly from "../../../docs/api/examples/indicator-monthly.fictitious.json";
 import quarterly from "../../../docs/api/examples/indicator-quarterly.fictitious.json";
-import type { Indicator, IndicatorList } from "../api/indicator";
+import type { FrontPage, Indicator, IndicatorList } from "../api/indicator";
 
 // The import types text fields as plain strings; indicator.test.ts proves that
 // the examples have these shapes.
+export const frontPageExample = frontPage as unknown as FrontPage;
 export const listExample = list as IndicatorList;
 export const monthlyExample = monthly as Extract<Indicator, { frequency: "M" }>;
 export const quarterlyExample = quarterly as Extract<
