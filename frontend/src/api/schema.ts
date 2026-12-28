@@ -5,10 +5,13 @@ export interface ApiSchemas {
   Change: Change;
   ComparisonResult: ComparisonResult;
   ErrorResponse: ErrorResponse;
+  FrontPageResponse: FrontPageResponse;
   HealthResponse: HealthResponse;
   IndicatorListResponse: IndicatorListResponse;
   IndicatorSource: IndicatorSource;
   IndicatorSummary: IndicatorSummary;
+  LatestUpdate: LatestUpdate;
+  Lead: Lead;
   MonthlyCrisisComparison: MonthlyCrisisComparison;
   MonthlyEpisode: MonthlyEpisode;
   MonthlyIndicatorResponse: MonthlyIndicatorResponse;
@@ -17,6 +20,7 @@ export interface ApiSchemas {
   QuarterlyEpisode: QuarterlyEpisode;
   QuarterlyIndicatorResponse: QuarterlyIndicatorResponse;
   QuarterlyObservation: QuarterlyObservation;
+  UnusualIndicator: UnusualIndicator;
 }
 /**
  * Change of the last period, published by the source or calculated (R8).
@@ -45,6 +49,108 @@ export interface ComparisonResult {
  */
 export interface ErrorResponse {
   detail: string;
+}
+/**
+ * Body of GET /front-page.
+ */
+export interface FrontPageResponse {
+  lead: Lead | null;
+  /**
+   * @maxItems 3
+   */
+  unusual:
+    | []
+    | [UnusualIndicator]
+    | [UnusualIndicator, UnusualIndicator]
+    | [UnusualIndicator, UnusualIndicator, UnusualIndicator];
+  /**
+   * @maxItems 5
+   */
+  latest_updates:
+    | []
+    | [LatestUpdate]
+    | [LatestUpdate, LatestUpdate]
+    | [LatestUpdate, LatestUpdate, LatestUpdate]
+    | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate]
+    | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate];
+}
+/**
+ * The indicator that opens the front page (4.1).
+ */
+export interface Lead {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  headline: string;
+  change: "monthly_change" | "quarterly_change" | "yearly_change";
+}
+/**
+ * An indicator out of the ordinary (4.2).
+ */
+export interface UnusualIndicator {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  change: "monthly_change" | "quarterly_change" | "yearly_change";
+  phrase: string;
+}
+/**
+ * An indicator in the list of the latest updates (4.1).
+ */
+export interface LatestUpdate {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  headline: string;
+  first_captured_on: string;
 }
 /**
  * Body returned by the health check endpoint.

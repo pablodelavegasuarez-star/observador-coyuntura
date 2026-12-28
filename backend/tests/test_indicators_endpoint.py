@@ -979,9 +979,9 @@ def test_openapi_describes_both_answers_and_the_errors_as_they_are(
     schema = new_client(None).get("/openapi.json").json()
     paths = {path: item for path, item in schema["paths"].items() if path != "/health"}
 
-    assert list(paths) == ["/indicators", "/indicators/{id}"]
+    assert list(paths) == ["/indicators", "/indicators/{id}", "/front-page"]
     assert all(list(item) == ["get"] for item in paths.values())
-    listed, one = (item["get"] for item in paths.values())
+    listed, one, _ = (item["get"] for item in paths.values())
     assert list(listed["responses"]) == ["200", "422"]
     assert list(one["responses"]) == ["200", "404", "422", "503"]
     assert [p["name"] for p in one["parameters"]] == ["id", "from", "to"]

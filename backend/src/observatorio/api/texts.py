@@ -1,6 +1,7 @@
 """What is written about each indicator, in Spanish and ready to show (P12).
 
-The only place for these texts. Same content as the tables of
+The only place for these texts; the sentences of the front page are in
+phrases.py. Same content as the tables of
 docs/diseno/especificacion-pantallas.md ("Nombres públicos" and section 4.5);
 the tests compare them. The names of the breakdowns are in the contract.
 """

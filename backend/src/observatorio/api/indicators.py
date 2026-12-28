@@ -11,18 +11,24 @@ from datetime import date
 from typing import Annotated, Any, Final, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
-from fastapi.exception_handlers import http_exception_handler
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.responses import Response
 
 from observatorio.analytics.changes import UndefinedChangeError
 from observatorio.analytics.series import Frequency
 from observatorio.api.answers import NotLoadedError, build_answer
 from observatorio.api.definitions import DEFINITIONS, Definition
+from observatorio.api.errors import (
+    INDICATORS_PATH,
+    NOT_ALLOWED,
+    NOT_FOUND,
+    UNAVAILABLE,
+    UNKNOWN_PARAMETER,
+    describe,
+    error_in_openapi,
+    get_engine,
+)
 from observatorio.api.indicator_models import (
-    ErrorResponse,
     IndicatorListResponse,
     IndicatorResponse,
     IndicatorSummary,
@@ -30,35 +36,17 @@ from observatorio.api.indicator_models import (
 from observatorio.api.periods import parse_period
 from observatorio.storage.queries import read_series
 
-PREFIX: Final = "/indicators"
-NOT_ALLOWED = "Operación no permitida."
-NOT_FOUND = "Indicador no encontrado."
-UNKNOWN_PARAMETER = "Parámetro desconocido."
 REPEATED_OR_EMPTY = "Parámetro repetido o vacío."
 WRONG_PERIOD = {
     Frequency.MONTHLY: "Periodo no válido. Formato esperado: 2008-07.",
     Frequency.QUARTERLY: "Periodo no válido. Formato esperado: 2008-Q3.",
 }
 WRONG_ORDER = "El periodo inicial es posterior al final."
-UNAVAILABLE = "Los datos no están disponibles en este momento."
 
 BY_ID: Final[Mapping[str, Definition]] = {d.id: d for d in DEFINITIONS}
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix=PREFIX, tags=["indicators"])
-
-
-def _error(description: str, *details: str) -> dict[str, Any]:
-    """An error in OpenAPI, with every text it can carry."""
-    examples = {
-        f"{number}": {"summary": detail, "value": {"detail": detail}}
-        for number, detail in enumerate(details, start=1)
-    }
-    return {
-        "model": ErrorResponse,
-        "description": description,
-        "content": {"application/json": {"examples": examples}},
-    }
+router = APIRouter(prefix=INDICATORS_PATH, tags=["indicators"])
 
 
 def _date_parameter(name: str, description: str) -> dict[str, Any]:
@@ -72,12 +60,6 @@ def _date_parameter(name: str, description: str) -> dict[str, Any]:
     }
 
 
-def get_engine(request: Request) -> Engine | None:
-    """The engine created with the application; None without configuration."""
-    engine: Engine | None = request.app.state.engine
-    return engine
-
-
 # async: it needs no database, so it must not wait for the threads that a
 # database that hangs could use up (see health in main.py).
 # With a final slash it is the same list, but OpenAPI only shows one address.
@@ -88,7 +70,7 @@ def get_engine(request: Request) -> Engine | None:
     description="No admite parámetros ni necesita la base de datos. Cualquier "
     f"método distinto de GET responde 405: «{NOT_ALLOWED}»",
     response_description="Los 18 indicadores, en el orden del cuadro",
-    responses={422: _error("Lleva algún parámetro", UNKNOWN_PARAMETER)},
+    responses={422: error_in_openapi("Lleva algún parámetro", UNKNOWN_PARAMETER)},
 )
 async def list_indicators(request: Request) -> IndicatorListResponse:
     """What identifies each indicator, without data."""
@@ -118,15 +100,15 @@ async def list_indicators(request: Request) -> IndicatorListResponse:
     response_description="El indicador: una forma si es mensual y otra si es "
     "trimestral, según `frequency`",
     responses={
-        404: _error("El indicador no existe", NOT_FOUND),
-        422: _error(
+        404: error_in_openapi("El indicador no existe", NOT_FOUND),
+        422: error_in_openapi(
             "Algún parámetro no es válido",
             UNKNOWN_PARAMETER,
             REPEATED_OR_EMPTY,
             *WRONG_PERIOD.values(),
             WRONG_ORDER,
         ),
-        503: _error("No hay datos disponibles", UNAVAILABLE),
+        503: error_in_openapi("No hay datos disponibles", UNAVAILABLE),
     },
     openapi_extra={
         "parameters": [
@@ -159,24 +141,9 @@ def read_indicator(
         stored = read_series(engine, definition.source.code, definition.series_codes)
         return build_answer(definition, stored, first, last)
     except SQLAlchemyError as error:
-        _unavailable(definition, f"database error {_describe(error)}")
+        _unavailable(definition, f"database error {describe(error)}")
     except (NotLoadedError, UndefinedChangeError) as error:
         _unavailable(definition, str(error))
-
-
-async def contract_errors(request: Request, error: Exception) -> Response:
-    """Write the errors of the router itself as the contract says.
-
-    A method that is not GET, and the few addresses that match no route (an
-    identifier with a line break). The other errors are left as they are.
-    """
-    assert isinstance(error, StarletteHTTPException)
-    path = request.scope["path"]
-    if path == PREFIX or path.startswith(f"{PREFIX}/"):
-        detail = {404: NOT_FOUND, 405: NOT_ALLOWED}.get(error.status_code)
-        if detail is not None:
-            error = HTTPException(error.status_code, detail, error.headers)
-    return await http_exception_handler(request, error)
 
 
 def _read_dates(
@@ -196,13 +163,6 @@ def _read_dates(
     if first is not None and last is not None and first > last:
         raise HTTPException(422, WRONG_ORDER)
     return first, last
-
-
-def _describe(error: SQLAlchemyError) -> str:
-    """Type and SQLSTATE code; never the message, which may name the server."""
-    original = getattr(error, "orig", None)
-    code = getattr(original, "sqlstate", None)
-    return f"{type(original or error).__name__} (SQLSTATE {code})"
 
 
 def _unavailable(definition: Definition, reason: str) -> NoReturn:
