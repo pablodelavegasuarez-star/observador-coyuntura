@@ -15,6 +15,8 @@
 
 Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
 
+`GET /indicators/`, con barra final, responde igual que `GET /indicators`, sin redirección y con las mismas reglas; la dirección oficial, la única que aparece en OpenAPI, es la que no lleva barra. 2026-12-28. **Decide: Pablo.**
+
 ### Filtro por fechas
 
 - `from` y `to` son el primer y el último periodo de `series`, **ambos incluidos**. Se puede enviar uno, los dos o ninguno.

@@ -3,7 +3,7 @@
 - **Estado:** aceptada
 - **Fecha:** 2026-11-18
 - **Decide:** Pablo
-- **Revisar:** si se agotan los minutos gratuitos, si el repositorio deja de estar en GitHub o en la migración a Cloud Run (semana 5, ver [ADR-001](ADR-001-despliegue.md)).
+- **Revisar:** si se agotan los minutos gratuitos, si el repositorio deja de estar en GitHub o en la migración a Cloud Run (final del bloque 6, ver [ADR-001](ADR-001-despliegue.md)).
 
 ## Contexto
 

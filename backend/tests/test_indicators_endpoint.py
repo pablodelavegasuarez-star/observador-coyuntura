@@ -599,7 +599,7 @@ def test_filter_only_cuts_the_series(
 UNKNOWN_IDS = [
     "invented",
     "GDP",
-    "",
+    "/",
     "gdp/",
     "a/b",
     "gdp ",
@@ -719,10 +719,21 @@ def test_invalid_parameters_are_422(
     assert response.json() == {"detail": detail}
 
 
+def test_list_with_a_final_slash_is_the_same_list(new_client: NewClient) -> None:
+    """A direct answer: a redirect would cost the client a second request."""
+    client = new_client(None)
+
+    response = client.get("/indicators/", follow_redirects=False)
+
+    assert response.status_code == 200
+    assert response.json() == client.get("/indicators").json()
+
+
+@pytest.mark.parametrize("path", ["/indicators", "/indicators/"])
 @pytest.mark.parametrize("query", ["from=2008-07", "x=1", "x", "=", "from="])
-def test_list_takes_no_parameters(new_client: NewClient, query: str) -> None:
+def test_list_takes_no_parameters(new_client: NewClient, path: str, query: str) -> None:
     """Case 17."""
-    response = new_client(None).get(f"/indicators?{query}")
+    response = new_client(None).get(f"{path}?{query}")
 
     assert response.status_code == 422
     assert response.json() == {"detail": UNKNOWN_PARAMETER}
@@ -731,7 +742,8 @@ def test_list_takes_no_parameters(new_client: NewClient, query: str) -> None:
 @pytest.mark.usefixtures("long_history")
 def test_no_input_gives_a_500(client: TestClient) -> None:
     """Every odd text in every place; the client raises unexpected errors."""
-    odd = [quote(text, safe="") for text in (*UNKNOWN_IDS, SQL_INJECTION, "9999-12")]
+    texts = ("", *UNKNOWN_IDS, SQL_INJECTION, "9999-12")
+    odd = [quote(text, safe="") for text in texts]
     for text, indicator, name in product(
         odd, ("unemployment-rate", "gdp"), ("from", "to", None)
     ):
@@ -745,7 +757,14 @@ def test_no_input_gives_a_500(client: TestClient) -> None:
     "method", ["POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "PROPFIND"]
 )
 @pytest.mark.parametrize(
-    "path", ["/indicators", URL, "/indicators/invented", f"{URL}?from=2008-13"]
+    "path",
+    [
+        "/indicators",
+        "/indicators/",
+        URL,
+        "/indicators/invented",
+        f"{URL}?from=2008-13",
+    ],
 )
 def test_other_methods_are_405(new_client: NewClient, method: str, path: str) -> None:
     """Case 19. It goes before the 404 and the 422."""

@@ -80,6 +80,8 @@ def get_engine(request: Request) -> Engine | None:
 
 # async: it needs no database, so it must not wait for the threads that a
 # database that hangs could use up (see health in main.py).
+# With a final slash it is the same list, but OpenAPI only shows one address.
+@router.get("/", include_in_schema=False)
 @router.get(
     "",
     summary="Lista de los 18 indicadores",
