@@ -1,6 +1,7 @@
 """Reading a stored series through the read-only engine of the API."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
@@ -12,7 +13,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from observatorio.storage.database import create_read_only_engine
-from observatorio.storage.queries import StoredSeries, read_series
+from observatorio.storage.queries import (
+    CapturedSeries,
+    StoredSeries,
+    read_captured_series,
+    read_series,
+)
 from observatorio.storage.repository import (
     ObservationData,
     get_or_create_series,
@@ -24,6 +30,7 @@ CODE = "TEST.M.SERIES"
 OTHER = "TEST.M.CHANGES"
 UPDATED = datetime(2026, 1, 14, 10, 0, tzinfo=UTC)
 FETCHED = datetime(2026, 1, 15, 10, 0, tzinfo=UTC)
+NEXT = datetime(2026, 3, 15, 10, 0, tzinfo=UTC)
 JAN = ObservationData(date(2025, 1, 1), Decimal("10.5"), None)
 FEB = ObservationData(date(2025, 2, 1), None, "c")
 
@@ -86,6 +93,37 @@ def test_unknown_series_is_left_out(
     assert read_series(read_only_engine, "eurostat", [OTHER]) == {}
     assert list(read_series(read_only_engine, "eurostat", [CODE, OTHER])) == [CODE]
     assert read_series(read_only_engine, "ine", [CODE]) == {}
+
+
+def test_series_of_several_sources_with_their_first_capture(
+    clean_engine: Engine, read_only_engine: Engine
+) -> None:
+    """The same code in two sources is two series."""
+    later = datetime(2026, 2, 15, 10, 0, tzinfo=UTC)
+    revised = ObservationData(FEB.period, Decimal("10.7"), None)
+    for source, runs in (
+        # The second period comes later, and then it is revised.
+        ("eurostat", [([JAN], FETCHED), ([JAN, FEB], later), ([JAN, revised], NEXT)]),
+        # Only the first period is revised.
+        ("ine", [([JAN, FEB], FETCHED), ([replace(JAN, flag="p"), FEB], NEXT)]),
+        ("bde", [([], FETCHED)]),
+    ):
+        for observations, at in runs:
+            with Session(clean_engine) as session, session.begin():
+                series = get_or_create_series(session, source, CODE, "M")
+                sync_observations(session, series, observations, at)
+
+    keys = [("eurostat", CODE), ("ine", CODE), ("bde", CODE), ("bde", OTHER)]
+
+    assert read_captured_series(read_only_engine, keys) == {
+        ("eurostat", CODE): CapturedSeries(
+            StoredSeries(None, None, (JAN, revised)), later
+        ),
+        ("ine", CODE): CapturedSeries(
+            StoredSeries(None, None, (replace(JAN, flag="p"), FEB)), FETCHED
+        ),
+        ("bde", CODE): CapturedSeries(StoredSeries(None, None, ()), None),
+    }
 
 
 def test_ingestion_between_the_two_queries_is_not_mixed_in(
