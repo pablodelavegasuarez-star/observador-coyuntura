@@ -21,15 +21,18 @@ from observatorio.storage.repository import (
 
 # Fictitious series and values.
 CODE = "TEST.M.SERIES"
+OTHER = "TEST.M.CHANGES"
 UPDATED = datetime(2026, 1, 14, 10, 0, tzinfo=UTC)
 FETCHED = datetime(2026, 1, 15, 10, 0, tzinfo=UTC)
 JAN = ObservationData(date(2025, 1, 1), Decimal("10.5"), None)
 FEB = ObservationData(date(2025, 2, 1), None, "c")
 
 
-def store(engine: Engine, observations: list[ObservationData]) -> None:
+def store(
+    engine: Engine, observations: list[ObservationData], code: str = CODE
+) -> None:
     with Session(engine) as session, session.begin():
-        series = get_or_create_series(session, "eurostat", CODE, "M")
+        series = get_or_create_series(session, "eurostat", code, "M")
         series.source_updated_at = UPDATED
         series.last_fetched_at = FETCHED
         sync_observations(session, series, observations, FETCHED)
@@ -47,35 +50,64 @@ def test_series_is_read_in_order(
 ) -> None:
     store(clean_engine, [FEB, JAN])
 
-    assert read_series(read_only_engine, "eurostat", CODE) == StoredSeries(
-        UPDATED, FETCHED, (JAN, FEB)
-    )
+    assert read_series(read_only_engine, "eurostat", [CODE]) == {
+        CODE: StoredSeries(UPDATED, FETCHED, (JAN, FEB))
+    }
 
 
-def test_unknown_series_is_none(clean_engine: Engine, read_only_engine: Engine) -> None:
+def test_several_series_are_not_mixed_up(
+    clean_engine: Engine, read_only_engine: Engine
+) -> None:
+    store(clean_engine, [JAN, FEB])
+    store(clean_engine, [JAN], OTHER)
+    store(clean_engine, [FEB], "TEST.M.NOT_ASKED_FOR")
+
+    assert read_series(read_only_engine, "eurostat", [CODE, OTHER]) == {
+        CODE: StoredSeries(UPDATED, FETCHED, (JAN, FEB)),
+        OTHER: StoredSeries(UPDATED, FETCHED, (JAN,)),
+    }
+
+
+def test_series_without_observations(
+    clean_engine: Engine, read_only_engine: Engine
+) -> None:
+    store(clean_engine, [])
+
+    assert read_series(read_only_engine, "eurostat", [CODE]) == {
+        CODE: StoredSeries(UPDATED, FETCHED, ())
+    }
+
+
+def test_unknown_series_is_left_out(
+    clean_engine: Engine, read_only_engine: Engine
+) -> None:
     store(clean_engine, [JAN])
 
-    assert read_series(read_only_engine, "eurostat", "OTHER") is None
-    assert read_series(read_only_engine, "ine", CODE) is None
+    assert read_series(read_only_engine, "eurostat", [OTHER]) == {}
+    assert list(read_series(read_only_engine, "eurostat", [CODE, OTHER])) == [CODE]
+    assert read_series(read_only_engine, "ine", [CODE]) == {}
 
 
 def test_ingestion_between_the_two_queries_is_not_mixed_in(
     clean_engine: Engine, read_only_engine: Engine
 ) -> None:
-    store(clean_engine, [JAN])
+    """The level and its published change always belong to the same moment."""
+    codes = [CODE, OTHER]
+    for code in codes:
+        store(clean_engine, [JAN], code)
 
     def ingest_after_first_query(*args: object) -> None:
         if "FROM series" in str(args[2]):
-            store(clean_engine, [JAN, FEB])
+            for code in codes:
+                store(clean_engine, [JAN, FEB], code)
 
     event.listen(read_only_engine, "after_cursor_execute", ingest_after_first_query)
-    during = read_series(read_only_engine, "eurostat", CODE)
+    during = read_series(read_only_engine, "eurostat", codes)
     event.remove(read_only_engine, "after_cursor_execute", ingest_after_first_query)
-    after = read_series(read_only_engine, "eurostat", CODE)
+    after = read_series(read_only_engine, "eurostat", codes)
 
-    assert during is not None and after is not None
-    assert during.observations == (JAN,)
-    assert after.observations == (JAN, FEB)
+    assert [during[code].observations for code in codes] == [(JAN,), (JAN,)]
+    assert [after[code].observations for code in codes] == [(JAN, FEB), (JAN, FEB)]
 
 
 def test_writing_is_refused(clean_engine: Engine, read_only_engine: Engine) -> None:
@@ -114,4 +146,4 @@ def test_connection_cut_by_the_server_is_replaced(
     with clean_engine.connect() as connection:
         connection.execute(text("SELECT pg_terminate_backend(:pid)"), {"pid": pid})
 
-    assert read_series(read_only_engine, "eurostat", CODE) is not None
+    assert CODE in read_series(read_only_engine, "eurostat", [CODE])

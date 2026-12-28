@@ -1,18 +1,22 @@
 """Response models of GET /indicators and GET /indicators/{id}.
 
-Contract: docs/api/contrato-indicadores.md. No endpoint uses them yet: until
-the pull request of the endpoints, /indicators/unemployment-rate keeps its own
-models (unemployment_rate.py). As there, the models check what the API sends,
-not what the frontend accepts.
+Contract: docs/api/contrato-indicadores.md. The models check what the API
+sends: every field is always present, "no data" is null, and nothing is
+converted from another type. They do not describe what the frontend accepts:
+it must ignore fields it does not know.
 """
 
 from collections.abc import Iterable, Iterator
 from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, model_validator
-
-from observatorio.api.unemployment_rate import ContractModel, Month, OneDecimal
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 IndicatorId = Literal[
     "gdp",
@@ -49,11 +53,27 @@ Adjustment = Literal[
 ]
 ChangeUnitText = Literal["%", "p. p.", "puntos"]
 
+# "2026-10": a full date could change month with the browser's time zone.
+Month = Annotated[str, Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
 # "2008-Q3", the counterpart of Month for quarterly series.
 Quarter = Annotated[str, Field(pattern=r"^[0-9]{4}-Q[1-4]$")]
 
 Decimals = Annotated[int, Field(ge=0, le=2)]
-Percentile = Annotated[OneDecimal, Field(ge=0, le=100)]
+
+
+def _one_decimal(value: float) -> float:
+    if round(value, 1) != value:
+        raise ValueError("The API sends percentiles rounded to one decimal.")
+    return value
+
+
+Percentile = Annotated[float, AfterValidator(_one_decimal), Field(ge=0, le=100)]
+
+
+class ContractModel(BaseModel):
+    """Strict base: no missing, unknown or converted fields."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
 
 class MonthlyObservation(ContractModel):
@@ -217,6 +237,12 @@ class QuarterlyIndicatorResponse(_IndicatorResponse):
             [self.quarterly_change, self.yearly_change],
         )
         return self
+
+
+class ErrorResponse(ContractModel):
+    """Body of every error, without internal details."""
+
+    detail: str
 
 
 # OpenAPI tells both shapes apart by the value of "frequency".

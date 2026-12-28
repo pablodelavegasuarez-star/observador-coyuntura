@@ -10,6 +10,8 @@ from observatorio.analytics.series import (
     Frequency,
     Observation,
     Series,
+    between,
+    ending_at,
     every_period_since_2000,
     shift_months,
 )
@@ -86,3 +88,55 @@ def test_missing_quarters_are_added_by_quarter() -> None:
 @pytest.mark.parametrize("values", [{}, {"1999-12": "9"}])
 def test_nothing_since_2000_gives_an_empty_series(values: dict[str, str]) -> None:
     assert every_period_since_2000(monthly({**values})).observations == ()
+
+
+def test_nothing_is_added_before_a_late_start() -> None:
+    """Home sales start in 2007: the years before are not empty months (R5)."""
+    series = monthly({"2007-01": "5", "2007-03": "7"})
+
+    assert every_period_since_2000(series) == monthly(
+        {"2007-01": "5", "2007-02": None, "2007-03": "7"}
+    )
+
+
+@pytest.mark.parametrize(
+    ("first", "last", "expected"),
+    [
+        (None, None, ["2026-01", "2026-02", "2026-03"]),
+        (date(2026, 2, 1), None, ["2026-02", "2026-03"]),
+        (None, date(2026, 2, 1), ["2026-01", "2026-02"]),
+        (date(2026, 2, 1), date(2026, 2, 1), ["2026-02"]),
+        (date(2027, 1, 1), None, []),
+        (None, date(1960, 12, 1), []),
+        (date(9999, 12, 1), date(9999, 12, 1), []),
+    ],
+)
+def test_between_includes_both_ends(
+    first: date | None, last: date | None, expected: list[str]
+) -> None:
+    series = monthly({"2026-01": "1", "2026-02": None, "2026-03": "3"})
+
+    periods = [f"{o.period:%Y-%m}" for o in between(series, first, last).observations]
+    assert periods == expected
+
+
+@pytest.mark.parametrize(
+    ("last", "expected"),
+    [
+        (date(2026, 3, 1), {"2026-01": "1", "2026-02": None, "2026-03": "3"}),
+        # Later periods are dropped.
+        (date(2026, 1, 1), {"2026-01": "1"}),
+        # The period asked for is missing: added empty, never replaced.
+        (
+            date(2026, 4, 1),
+            {"2026-01": "1", "2026-02": None, "2026-03": "3", "2026-04": None},
+        ),
+        (date(2025, 12, 1), {"2025-12": None}),
+    ],
+)
+def test_ending_at_always_ends_at_that_period(
+    last: date, expected: dict[str, str | None]
+) -> None:
+    series = monthly({"2026-01": "1", "2026-02": None, "2026-03": "3"})
+
+    assert ending_at(series, last) == monthly(expected)

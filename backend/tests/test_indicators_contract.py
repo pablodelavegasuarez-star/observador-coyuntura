@@ -27,14 +27,20 @@ from observatorio.analytics.episodes import (
 )
 from observatorio.analytics.percentiles import percentile
 from observatorio.analytics.series import Frequency, Observation, Series, shift_months
+from observatorio.api.definitions import (
+    DEFINITIONS,
+    ChangeOrigin,
+    Definition,
+    Published,
+)
 from observatorio.api.indicator_models import (
+    ErrorResponse,
     IndicatorId,
     IndicatorListResponse,
     IndicatorResponse,
     MonthlyIndicatorResponse,
     QuarterlyIndicatorResponse,
 )
-from observatorio.api.unemployment_rate import UnemploymentRateResponse
 from observatorio.ingestion.catalogue import load_catalogue
 
 MONTHLY = "indicator-monthly.fictitious.json"
@@ -242,17 +248,34 @@ def test_openapi_tells_both_shapes_apart_by_frequency() -> None:
     assert set(schema["discriminator"]["mapping"]) == {"M", "Q"}
 
 
-def test_only_adds_fields_to_the_current_unemployment_rate_answer() -> None:
+def test_only_adds_fields_to_the_answer_that_the_frontend_reads() -> None:
     current = load("unemployment-rate.fictitious.json")
     document = load(MONTHLY)
 
-    # The same data without the new fields is the answer of today.
+    # The frontend still reads the first contract, whose examples it keeps.
     for key in document.keys() - current.keys():
         del document[key]
     for change in ("monthly_change", "yearly_change"):
         del document[change]["flag"], document[change]["percentile"]
     assert document == current
-    UnemploymentRateResponse.model_validate_json(json.dumps(document))
+
+
+def test_no_data_example_of_the_frontend_covers_every_empty_value() -> None:
+    document = load("unemployment-rate-no-data.fictitious.json")
+
+    assert document["latest"]["value"] is None
+    assert document["monthly_change"]["value"] is None
+    assert document["yearly_change"]["value"] is None
+    assert document["percentile"] is None
+    assert document["source"]["updated_on"] is None
+    # A month in the middle is empty too, not only the last one.
+    assert any(item["value"] is None for item in document["series"][:-1])
+
+
+def test_error_body() -> None:
+    assert ErrorResponse.model_validate_json('{"detail": "x"}').detail == "x"
+    with pytest.raises(ValidationError):
+        ErrorResponse.model_validate_json('{"detail": "x", "cause": "y"}')
 
 
 # --- The figures of the examples ---
@@ -400,3 +423,58 @@ def test_example_matches_its_row_of_the_contract(name: str) -> None:
     assert [[r[1], r[2].strip("<>")] for r in sources] == [
         [document["source"]["name"], document["source"]["url"]]
     ]
+
+
+# --- The definitions of the API ---
+
+
+def test_definitions_match_the_first_table_of_the_contract() -> None:
+    assert [
+        [
+            str(number),
+            d.id,
+            d.name,
+            d.block,
+            d.frequency.value,
+            d.breakdown_of or "null",
+        ]
+        for number, d in enumerate(DEFINITIONS, start=1)
+    ] == table("Orden")
+
+
+def origin_matches(origin: ChangeOrigin, cell: str) -> bool:
+    if origin is None:
+        return cell.startswith("Null")
+    if isinstance(origin, Published):
+        return cell == f"Publicada: `{origin.series_code}"
+    return cell == "Calculada"
+
+
+@pytest.mark.parametrize("definition", DEFINITIONS, ids=lambda d: d.id)
+def test_definition_matches_its_data_in_the_contract(definition: Definition) -> None:
+    row = next(row for row in table("`id`") if row[0] == definition.id)
+
+    assert row[1:4] == [definition.series_code, definition.unit, definition.adjustment]
+    assert origin_matches(definition.short_change, row[4]), row[4]
+    assert origin_matches(definition.yearly_change, row[5]), row[5]
+    assert row[6:] == [
+        definition.change_unit,
+        f"{definition.level_decimals} / {definition.change_decimals}",
+    ]
+    sources = [r for r in table("Indicadores") if f"`{definition.id}`" in f"`{r[0]}`"]
+    assert [[r[1], r[2].strip("<>")] for r in sources] == [
+        [definition.source.name, definition.url]
+    ]
+
+
+def test_definitions_match_the_catalogue() -> None:
+    """Same source, code and frequency, and every series is used once."""
+    used = [
+        (d.source.code, code, d.frequency.value)
+        for d in DEFINITIONS
+        for code in d.series_codes
+    ]
+
+    assert sorted(used) == sorted(
+        (entry.source, entry.source_code, entry.frequency) for entry in load_catalogue()
+    )

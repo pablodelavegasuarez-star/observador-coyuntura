@@ -24,6 +24,10 @@ class ChangeUnit(Enum):
     PERCENT = "percent"
 
 
+class UndefinedChangeError(ValueError):
+    """A percent change over a zero or negative base (rule R4)."""
+
+
 def monthly_change(series: Series, unit: ChangeUnit) -> Series:
     """Change of each month against the month before."""
     if series.frequency is not Frequency.MONTHLY:
@@ -48,14 +52,17 @@ def change(
 ) -> Decimal | None:
     """Change from base to current; None if either is missing.
 
-    A percent change over a zero or negative base is not defined: ValueError.
+    A percent change over a zero or negative base is not defined:
+    UndefinedChangeError.
     """
     if current is None or base is None:
         return None
     if unit is ChangeUnit.POINTS:
         return current - base
     if base <= 0:
-        raise ValueError(f"Percent change: the base must be above zero, not {base}.")
+        raise UndefinedChangeError(
+            f"Percent change: the base must be above zero, not {base}."
+        )
     return (current - base) * 100 / base
 
 

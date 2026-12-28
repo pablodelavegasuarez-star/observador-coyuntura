@@ -8,6 +8,7 @@ from analytics_helpers import consecutive, monthly
 
 from observatorio.analytics.changes import (
     ChangeUnit,
+    UndefinedChangeError,
     monthly_change,
     quarterly_change,
     yearly_change,
@@ -62,7 +63,7 @@ def test_percent_change_is_not_rounded() -> None:
 @pytest.mark.parametrize("base", ["0", "-5"])
 def test_percent_change_over_a_base_not_above_zero_is_rejected(base: str) -> None:
     series = monthly({"2026-01": base, "2026-02": "4"})
-    with pytest.raises(ValueError, match="base must be above zero"):
+    with pytest.raises(UndefinedChangeError, match="base must be above zero"):
         monthly_change(series, ChangeUnit.PERCENT)
     # In points, survey balances cross zero all the time.
     points = monthly_change(series, ChangeUnit.POINTS)

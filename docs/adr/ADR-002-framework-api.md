@@ -51,5 +51,5 @@ Motivos:
 
 - **Para qué se usa:** genera el contrato OpenAPI y valida las entradas, los dos motivos de la decisión inicial.
 - **Comprobado con la versión 0.165.2:** OpenAPI distingue las respuestas mensuales de las trimestrales por el campo `frequency`.
-- **Lo que hay que ajustar:** por defecto, sus errores de validación no siguen el [contrato de los indicadores](../api/contrato-indicadores.md#requisitos-para-el-pull-request-de-los-endpoints) (orden entre 404 y 422, texto de `detail` y parámetros repetidos). Se resuelve en el pull request de los endpoints, sin cambiar de framework.
+- **Lo que hay que ajustar:** por defecto, sus errores de validación no siguen el [contrato de los indicadores](../api/contrato-indicadores.md#errores) (orden entre 404 y 422, texto de `detail` y parámetros repetidos). Resuelto en el pull request de los endpoints, sin cambiar de framework: los parámetros se comprueban en `api/indicators.py`, en el orden del contrato.
 - **Cloud Run:** la migración sigue pendiente ([ADR-001](ADR-001-despliegue.md)) y no depende de esta decisión.
