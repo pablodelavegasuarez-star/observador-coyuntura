@@ -184,11 +184,17 @@ Salen de la lista del §9 de la especificación del cuadro. Texto breve en la fi
 
 Hay que añadirlo al contrato antes de construir las pantallas. Todo son campos o respuestas nuevas: no rompe nada.
 
+**Ya en el [contrato](../api/contrato-indicadores.md), para la ficha** (2026-12-28):
+
 - Mínimo y máximo de la historia, para la barra.
 - Periodo de cada punto de referencia de las comparaciones, para situar los círculos en el gráfico.
+- «Qué mide» y nombre técnico (P12). Los desgloses del paro llevan el «Qué mide» de la tasa de paro. **Decide: Pablo.**
+
+**Falta, para la portada:**
+
 - Fecha de primera captura del último periodo.
 - Qué indicador abre la portada, cuáles se salen de lo normal (con la variación que lo decide) y las últimas actualizaciones.
-- Los textos: titular, frase de rareza y «Qué mide» (P12).
+- Los textos: titular y frase de rareza (P12).
 
 ## 7. Efecto conocido al empezar
 

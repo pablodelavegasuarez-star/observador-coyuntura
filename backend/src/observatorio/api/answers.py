@@ -20,9 +20,11 @@ from observatorio.analytics.changes import (
 from observatorio.analytics.episodes import (
     EPISODES,
     Comparison,
+    Episode,
     compare_averages,
     compare_points,
 )
+from observatorio.analytics.extremes import extremes
 from observatorio.analytics.percentiles import percentile
 from observatorio.analytics.rounding import round_half_away
 from observatorio.analytics.series import (
@@ -44,12 +46,13 @@ from observatorio.api.indicator_models import (
     Block,
     Change,
     ComparisonResult,
-    CrisisComparison,
     IndicatorId,
     IndicatorSource,
+    MonthlyCrisisComparison,
     MonthlyEpisode,
     MonthlyIndicatorResponse,
     MonthlyObservation,
+    QuarterlyCrisisComparison,
     QuarterlyEpisode,
     QuarterlyIndicatorResponse,
     QuarterlyObservation,
@@ -72,6 +75,8 @@ class _CommonFields(TypedDict):
 
     id: IndicatorId
     name: str
+    technical_name: str | None
+    what_it_measures: str
     block: Block
     breakdown_of: Literal["unemployment-rate"] | None
     unit: str
@@ -80,7 +85,8 @@ class _CommonFields(TypedDict):
     change_decimals: int
     yearly_change: Change | None
     percentile: float | None
-    comparisons: list[CrisisComparison]
+    history_minimum: float | None
+    history_maximum: float | None
     source: IndicatorSource
 
 
@@ -105,9 +111,14 @@ def build_answer(
     filtered = between(shown, first, last).observations
     flags = {o.period: o.flag for o in level.observations}
 
+    found = extremes(history)
+    lowest, highest = (found.minimum, found.maximum) if found else (None, None)
+
     common = _CommonFields(
         id=definition.id,
         name=definition.texts.name,
+        technical_name=definition.texts.technical_name,
+        what_it_measures=definition.texts.what_it_measures,
         block=definition.block,
         breakdown_of=definition.breakdown_of,
         unit=definition.unit,
@@ -118,7 +129,8 @@ def build_answer(
             definition, definition.yearly_change, yearly_change, history, stored
         ),
         percentile=_number(percentile(history), PERCENTILE_DECIMALS),
-        comparisons=_comparisons(definition, history),
+        history_minimum=_number(lowest, definition.level_decimals),
+        history_maximum=_number(highest, definition.level_decimals),
         source=_source(definition, level),
     )
 
@@ -131,6 +143,8 @@ def build_answer(
         for e in EPISODES
         if (periods := e.recession_periods(definition.frequency))
     ]
+
+    comparisons = _comparisons(definition, history)
 
     if definition.frequency is Frequency.MONTHLY:
 
@@ -149,6 +163,15 @@ def build_answer(
             monthly_change=_change(
                 definition, definition.short_change, monthly_change, history, stored
             ),
+            comparisons=[
+                MonthlyCrisisComparison(
+                    label=episode.label,
+                    average=average,
+                    point=point,
+                    point_reference_period=text(reference),
+                )
+                for episode, average, point, reference in comparisons
+            ],
             series=[month(o) for o in filtered],
             episodes=[
                 MonthlyEpisode(label=label, first_month=start, last_month=end)
@@ -171,6 +194,15 @@ def build_answer(
         quarterly_change=_change(
             definition, definition.short_change, quarterly_change, history, stored
         ),
+        comparisons=[
+            QuarterlyCrisisComparison(
+                label=episode.label,
+                average=average,
+                point=point,
+                point_reference_period=text(reference),
+            )
+            for episode, average, point, reference in comparisons
+        ],
         series=[quarter(o) for o in filtered],
         episodes=[
             QuarterlyEpisode(label=label, first_quarter=start, last_quarter=end)
@@ -225,7 +257,10 @@ def _change(
     )
 
 
-def _comparisons(definition: Definition, history: Series) -> list[CrisisComparison]:
+def _comparisons(
+    definition: Definition, history: Series
+) -> list[tuple[Episode, ComparisonResult, ComparisonResult, date]]:
+    """Per crisis: average, point and the period of the point before it."""
     unit = definition.calculation_unit
 
     def result(comparison: Comparison) -> ComparisonResult:
@@ -237,10 +272,11 @@ def _comparisons(definition: Definition, history: Series) -> list[CrisisComparis
         )
 
     return [
-        CrisisComparison(
-            label=episode.label,
-            average=result(compare_averages(history, episode, unit)),
-            point=result(compare_points(history, episode, unit)),
+        (
+            episode,
+            result(compare_averages(history, episode, unit)),
+            result(compare_points(history, episode, unit)),
+            episode.reference_point(definition.frequency),
         )
         for episode in EPISODES
     ]

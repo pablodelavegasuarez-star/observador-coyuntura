@@ -1,6 +1,8 @@
 {
   "id": "gdp",
   "name": "PIB",
+  "technical_name": null,
+  "what_it_measures": "Lo que produce el país, descontada la subida de precios",
   "block": "Actividad",
   "breakdown_of": null,
   "frequency": "Q",
@@ -29,6 +31,8 @@
     "percentile": 19.6
   },
   "percentile": 92.5,
+  "history_minimum": 100000,
+  "history_maximum": 146767,
   "comparisons": [
     {
       "label": "2008",
@@ -43,7 +47,8 @@
         "current": 144980,
         "difference": 35.6,
         "unit": "%"
-      }
+      },
+      "point_reference_period": "2008-Q2"
     },
     {
       "label": "2011-2013",
@@ -58,7 +63,8 @@
         "current": 144980,
         "difference": 25.2,
         "unit": "%"
-      }
+      },
+      "point_reference_period": "2010-Q4"
     },
     {
       "label": "2020",
@@ -73,7 +79,8 @@
         "current": 144980,
         "difference": 14.7,
         "unit": "%"
-      }
+      },
+      "point_reference_period": "2019-Q4"
     }
   ],
   "series": [

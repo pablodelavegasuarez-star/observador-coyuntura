@@ -125,12 +125,26 @@ class ComparisonResult(ContractModel):
     unit: ChangeUnitText
 
 
-class CrisisComparison(ContractModel):
+class _CrisisComparison(ContractModel):
     """The two comparisons with the time before one crisis."""
 
     label: str
     average: ComparisonResult
     point: ComparisonResult
+
+
+class MonthlyCrisisComparison(_CrisisComparison):
+    """Comparisons of a monthly series with the time before one crisis."""
+
+    # The month of point.reference, even if it has no data.
+    point_reference_period: Month
+
+
+class QuarterlyCrisisComparison(_CrisisComparison):
+    """Comparisons of a quarterly series with the time before one crisis."""
+
+    # The quarter of point.reference, even if it has no data.
+    point_reference_period: Quarter
 
 
 class MonthlyEpisode(ContractModel):
@@ -182,6 +196,9 @@ class _IndicatorResponse(ContractModel):
 
     id: IndicatorId
     name: str
+    # The longer name, only for the indicators whose public name is shorter.
+    technical_name: str | None
+    what_it_measures: str
     block: Block
     breakdown_of: Literal["unemployment-rate"] | None
     unit: str
@@ -191,7 +208,10 @@ class _IndicatorResponse(ContractModel):
     yearly_change: Change | None
     # Of the level, since 2000 (rule R11).
     percentile: Percentile | None
-    comparisons: list[CrisisComparison]
+    # Of the level, since 2000, whatever the date filter; null if no period
+    # has data. No period: the same figure may appear in several.
+    history_minimum: float | None
+    history_maximum: float | None
     source: IndicatorSource
 
 
@@ -204,6 +224,7 @@ class MonthlyIndicatorResponse(_IndicatorResponse):
     # The last month of the whole series, whatever the date filter.
     latest: MonthlyObservation
     monthly_change: Change | None
+    comparisons: list[MonthlyCrisisComparison]
     # Empty if the date filter leaves nothing.
     series: list[MonthlyObservation]
     episodes: list[MonthlyEpisode]
@@ -225,6 +246,7 @@ class QuarterlyIndicatorResponse(_IndicatorResponse):
     # The last quarter of the whole series, whatever the date filter.
     latest: QuarterlyObservation
     quarterly_change: Change | None
+    comparisons: list[QuarterlyCrisisComparison]
     # Empty if the date filter leaves nothing.
     series: list[QuarterlyObservation]
     episodes: list[QuarterlyEpisode]
@@ -253,13 +275,14 @@ IndicatorResponse = Annotated[
 
 
 def _check_decimals(
-    response: _IndicatorResponse,
+    response: MonthlyIndicatorResponse | QuarterlyIndicatorResponse,
     observations: Iterable[MonthlyObservation | QuarterlyObservation],
     changes: Iterable[Change | None],
 ) -> None:
     """Reject a figure with more decimals than the indicator shows."""
     results = [r for c in response.comparisons for r in (c.average, c.point)]
     levels = [o.value for o in observations]
+    levels += [response.history_minimum, response.history_maximum]
     levels += [value for r in results for value in (r.reference, r.current)]
     differences = [c.value for c in changes if c is not None]
     differences += [r.difference for r in results]

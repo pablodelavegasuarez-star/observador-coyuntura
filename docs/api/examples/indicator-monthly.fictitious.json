@@ -1,6 +1,8 @@
 {
   "id": "unemployment-rate",
   "name": "Tasa de paro",
+  "technical_name": null,
+  "what_it_measures": "Qué parte de quienes trabajan o buscan trabajo no lo encuentra",
   "block": "Empleo",
   "breakdown_of": null,
   "frequency": "M",
@@ -29,6 +31,8 @@
     "percentile": 0.0
   },
   "percentile": 16.8,
+  "history_minimum": 20.0,
+  "history_maximum": 26.5,
   "comparisons": [
     {
       "label": "2008",
@@ -43,7 +47,8 @@
         "current": 21.2,
         "difference": -1.0,
         "unit": "p. p."
-      }
+      },
+      "point_reference_period": "2008-06"
     },
     {
       "label": "2011-2013",
@@ -58,7 +63,8 @@
         "current": 21.2,
         "difference": -5.0,
         "unit": "p. p."
-      }
+      },
+      "point_reference_period": "2010-12"
     },
     {
       "label": "2020",
@@ -73,7 +79,8 @@
         "current": 21.2,
         "difference": 1.0,
         "unit": "p. p."
-      }
+      },
+      "point_reference_period": "2019-12"
     }
   ],
   "series": [
