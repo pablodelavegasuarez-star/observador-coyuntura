@@ -141,6 +141,12 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npm run format:check
 
+      # The types of the API must come from docs/api/openapi.json (ADR-016).
+      # backend-checks compares that file with the API itself.
+      - name: API types match the OpenAPI document
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run api-types:check
+
       - name: Type check (tsc)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npm run typecheck
