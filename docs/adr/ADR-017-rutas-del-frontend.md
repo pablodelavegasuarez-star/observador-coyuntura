@@ -37,8 +37,18 @@ El peso se midió el 2026-12-28, compilando con Vite una página mínima con y s
 
 ### Configuración en Render
 
-Una dirección como `/indicadores/pib` no es un fichero. Comprobado el 2026-12-28 en la web publicada: da 404. Hace falta una regla en el panel, pestaña «Redirects/Rewrites»: Source `/*`, Destination `/index.html`, Action `Rewrite` ([Render · Using Client-Side Routing](https://render.com/docs/deploy-create-react-app)).
+Una dirección como `/indicadores/pib` no es un fichero, y sin configurar nada daba 404 (comprobado el 2026-12-28 en la web publicada). Se arregla con una regla en el panel, pestaña «Redirects/Rewrites»: Source `/*`, Destination `/index.html`, Action `Rewrite` ([Render · Using Client-Side Routing](https://render.com/docs/deploy-create-react-app)).
 
-- Los ficheros que existen no se ven afectados: «Render does not apply redirect or rewrite rules to a path if a resource exists at that path» ([Render · Redirects and Rewrites](https://render.com/docs/redirects-rewrites)).
-- **Efecto secundario:** pedir un fichero de una versión anterior puede devolver `index.html` en vez de un 404. Le pasa a quien tiene la web abierta mientras se publica otra versión, porque el gráfico se descarga aparte. La ficha sigue visible y ofrece recargar la página, que trae los nombres nuevos.
-- **No documentado:** qué código HTTP devuelve la regla, si exige volver a desplegar y si la heredan las copias de prueba. Se comprobará en la web publicada. Es de esperar que una dirección inexistente responda 200, aunque se vea «Página no encontrada».
+**Pablo la puso el 2026-12-28 y funcionó sin volver a desplegar.** La documentación no dice si hace falta. Comprobado ese día en la web publicada:
+
+| Se pide | Responde |
+| --- | --- |
+| `/indicadores/pib` | 200, con `index.html` |
+| Una dirección que no existe, sin extensión | 200, con `index.html`: el código no es 404 aunque se vea «Página no encontrada» |
+| Un fichero que existe (`/favicon.svg`) | 200, con el fichero |
+| Un `.js`, `.css` o `.png` que no existe | 404: la regla no se aplica |
+
+- **Ficheros que existen:** «Render does not apply redirect or rewrite rules to a path if a resource exists at that path» ([Render · Redirects and Rewrites](https://render.com/docs/redirects-rewrites)).
+- **Ficheros que no existen:** el 404 no está documentado, así que no contamos con él.
+- **Quien tiene la web abierta mientras se publica otra versión** puede pedir el fichero del gráfico con el nombre antiguo, porque se descarga aparte. Responda la web 404 o `index.html`, el resultado es el mismo: la ficha sigue visible y ofrece recargar la página, que trae los nombres nuevos.
+- **Sin comprobar:** si las copias de prueba heredan la regla. No está documentado.

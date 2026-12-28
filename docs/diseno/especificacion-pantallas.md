@@ -256,7 +256,7 @@ Salen de la lista del §9 de la especificación del cuadro. Texto breve en la fi
 | Bono a 10 años | En 2011 y 2012 reflejó la crisis de deuda (la prima de riesgo), más que adelantarse a ella. |
 | Inflación | Es la subida de los precios en un año. La variación compara esa cifra con la del mes anterior; no es lo que subieron los precios en el mes. |
 
-Los otros nueve no llevan aviso propio: el §9 no recoge ninguno. Textos validados: 2026-12-28. **Decide: Pablo.**
+Los otros ocho no llevan aviso propio: el §9 no recoge ninguno. Textos validados: 2026-12-28. **Decide: Pablo.**
 
 ## 6. Qué le falta a la API
 
