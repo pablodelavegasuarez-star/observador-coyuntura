@@ -1,35 +1,87 @@
 import { expect, test } from "vitest";
 import {
+  capitalise,
   describeFlag,
-  formatChange,
   formatDay,
-  formatMonth,
+  formatDifference,
+  formatLevel,
   formatNumber,
+  formatPeriod,
+  formatRange,
+  formatSigned,
+  formatUnit,
+  isProvisional,
+  splitUnit,
 } from "./format";
 
-test.each([
-  [21.2, "21,2"],
-  [10, "10,0"],
-  [0, "0,0"],
-])("formats the number %d as %s", (value, text) => {
-  expect(formatNumber(value)).toBe(text);
+test("writes numbers in Spanish with the decimals of the indicator", () => {
+  expect(formatNumber(10, 1)).toBe("10,0");
+  expect(formatNumber(-1.5, 1)).toBe("−1,5");
+  expect(formatNumber(3.9, 2)).toBe("3,90");
+  expect(formatNumber(359294, 0)).toBe("359.294");
 });
 
-test.each([
-  [0.3, "+0,3"],
-  [-3.6, "−3,6"],
-  [0, "0,0"],
-])("formats the change %d as %s", (value, text) => {
-  expect(formatChange(value)).toBe(text);
+test("writes the sign of a change, and none for zero", () => {
+  expect(formatSigned(0.3, 1)).toBe("+0,3");
+  expect(formatSigned(-0.3, 1)).toBe("−0,3");
+  expect(formatSigned(0, 1)).toBe("0,0");
 });
 
-test("writes months and days without any time zone", () => {
-  expect(formatMonth("2000-01")).toBe("enero de 2000");
-  expect(formatMonth("2026-12")).toBe("diciembre de 2026");
+test("says «puntos» for percentage points", () => {
+  expect(formatUnit("p. p.")).toBe("puntos");
+  expect(formatUnit("puntos")).toBe("puntos");
+  expect(formatUnit("%")).toBe("%");
+});
+
+test("keeps the «%» next to the figure", () => {
+  expect(splitUnit("% del PIB")).toEqual({ symbol: "%", rest: "del PIB" });
+  expect(splitUnit("% (tasa interanual)").rest).toBe("tasa interanual");
+  expect(splitUnit("%")).toEqual({ symbol: "%", rest: "" });
+  expect(splitUnit("Número de viviendas").symbol).toBe("");
+  expect(formatLevel(10.3, { unit: "% del PIB", level_decimals: 1 })).toBe(
+    "10,3 %",
+  );
+  expect(formatLevel(8569, { unit: "Viviendas", level_decimals: 0 })).toBe(
+    "8569",
+  );
+  expect(formatLevel(null, { unit: "%", level_decimals: 1 })).toBe("sin dato");
+});
+
+test("says a difference with words instead of a sign", () => {
+  const points = {
+    reference: 1,
+    current: 1,
+    difference: 0,
+    unit: "p. p.",
+  } as const;
+  expect(formatDifference(points, -0.5, 1)).toBe("0,5 puntos menos");
+  expect(formatDifference({ ...points, unit: "%" }, 20.7, 1)).toBe(
+    "20,7 % más",
+  );
+  expect(formatDifference(points, 0, 1)).toBe("igual");
+});
+
+test("writes months, quarters and days without time zones", () => {
+  expect(formatPeriod("2026-01")).toBe("enero de 2026");
+  expect(formatPeriod("2026-12")).toBe("diciembre de 2026");
+  expect(formatPeriod("2026-Q3")).toBe("tercer trimestre de 2026");
+  expect(formatRange("2020-01", "2020-06")).toBe(
+    "de enero de 2020 a junio de 2020",
+  );
+  expect(formatRange("2020-Q1", "2020-Q2")).toBe(
+    "del primer trimestre de 2020 al segundo trimestre de 2020",
+  );
   expect(formatDay("2026-12-02")).toBe("2 de diciembre de 2026");
+  expect(capitalise("octubre de 2026")).toBe("Octubre de 2026");
 });
 
-test("explains known flags and shows unknown ones untranslated", () => {
-  expect(describeFlag("p")).toBe("Provisional");
+test("explains the flags it knows", () => {
+  expect(describeFlag("b")).toBe("Ruptura de la serie");
   expect(describeFlag("bp")).toBe("bp");
+  expect(["p", "Provisional", "b", null].map(isProvisional)).toEqual([
+    true,
+    true,
+    false,
+    false,
+  ]);
 });

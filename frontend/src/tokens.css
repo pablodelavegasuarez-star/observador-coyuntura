@@ -40,8 +40,16 @@
   --width-content: 64rem;
   --width-text: 42rem;
   --height-chart: 22rem;
+  --height-figures: 20.25rem;
   --height-control: 2.75rem;
   --width-line: 1px;
   --width-focus: 3px;
   --radius: 4px;
+}
+
+/* On the narrowest phones, the longest texts take one line more. */
+@media (max-width: 22rem) {
+  :root {
+    --height-figures: 21.75rem;
+  }
 }

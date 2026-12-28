@@ -1,112 +1,264 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import App from "./App";
 import { SLOW_NOTICE_MS } from "./components/Loading";
-import { completeExample, jsonResponse, noDataExample } from "./test/examples";
+import { INDICATOR_PAGES, pagePath } from "./pages";
+import { jsonResponse, pretendApi } from "./test/api";
+import {
+  homeSalesExample,
+  monthlyExample,
+  noDataExample,
+  quarterlyExample,
+} from "./test/examples";
 
-const fetchMock = vi.fn<typeof fetch>();
-
-beforeEach(() => {
-  vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
-  vi.stubGlobal("fetch", fetchMock);
-});
-
-afterEach(() => {
-  fetchMock.mockReset();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
+const { answers, open } = pretendApi();
 
 function pageText(): string {
   return document.body.textContent;
 }
 
-test("shows the complete example", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(completeExample));
+/** Opens an address and waits for the data. */
+async function visit(address: string): Promise<string> {
+  open(address);
   render(<App />);
+  await screen.findByRole("heading", { name: "Hoy frente a las crisis" });
+  return pageText();
+}
 
-  await screen.findByRole("heading", { level: 2, name: "Tasa de paro" });
-  expect(
-    screen.getByRole("heading", { level: 1, name: "Observador de coyuntura" }),
-  ).toBeInstanceOf(HTMLHeadingElement);
-  const text = pageText();
-  expect(text).toContain("21,2 % de la población activa");
-  expect(text).toContain("Último mes: octubre de 2026 · Provisional");
-  expect(text).toContain("Frente al mes anterior−0,3 p. p.*");
-  expect(text).toContain("Frente al mismo mes del año anterior−3,6 p. p.*");
-  expect(text).toContain("* Variación calculada por nosotros");
+function heading(): HTMLElement {
+  return screen.getByRole("heading", { level: 1 });
+}
+
+test("shows a monthly indicator whole", async () => {
+  const text = await visit("/indicadores/tasa-de-paro");
+  expect(heading().textContent).toBe("Tasa de paro");
+  expect(document.title).toBe("Tasa de paro · Observador de coyuntura");
+  expect(text).toContain("21,2 %");
+  expect(text).toContain("De la población activaOctubre de 2026");
   expect(text).toContain(
-    "Más alto que en el 16,8 % de los demás meses desde 2000.",
+    "Frente al mes anterior−0,3 puntos* (calculado por nosotros) (p)(dato provisional)",
   );
-  expect(text).toContain("Desestacionalizada");
+  expect(text).toContain("Frente al mismo mes del año anterior−3,6 puntos*");
+  expect(text).toContain(
+    "Ha sido más bajo en el 16,8 % de los meses desde 2000.",
+  );
+  expect(text).toContain("Mínimo: 20,0 %");
+  expect(text).toContain("Máximo: 26,5 %");
+  expect(text).toContain("Hoy: 21,2 %");
+  expect(text).toContain("Antes de 2008: 22,2 %");
+  expect(text).toContain(
+    "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
+  );
+  expect(text).toContain("Con la media de 12 meses: 1,4 puntos más*");
+  expect(text).toContain("Los últimos meses son estimaciones provisionales");
+  expect(text).toContain("(p) Dato provisional: la fuente puede revisarlo.");
   expect(text).toContain("2011-2013: de enero de 2011 a junio de 2013");
-  expect(text).toContain("Definición distinta (ver metadatos): marzo de 2005");
-  expect(text).toContain("2 de diciembre de 2026");
   expect(text).toContain("3 de diciembre de 2026");
-  expect(screen.getByRole("link").getAttribute("href")).toBe(
-    completeExample.source.url,
-  );
+  expect(text).not.toContain("p. p.");
 });
 
-test("shows the example without data", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(noDataExample));
-  render(<App />);
+test("shows a quarterly indicator with the changes of the source", async () => {
+  const text = await visit("/indicadores/pib");
+  expect(heading().textContent).toBe("PIB");
+  expect(text).toContain("ActividadPIB");
+  expect(text).toContain("144.980");
+  expect(text).toContain("Tercer trimestre de 2026");
+  // Published by the source: provisional, but not calculated by us.
+  expect(text).toContain("Frente al trimestre anterior−0,9 % (p)");
+  expect(text).toContain("Frente al mismo trimestre del año anterior−0,6 %");
+  expect(text).toContain("de los trimestres desde 2000");
+  expect(text).toContain("Con la media de 4 trimestres: 36,6 % más*");
+});
 
-  await screen.findByRole("heading", { level: 2, name: "Tasa de paro" });
-  const text = pageText();
-  expect(text).toContain("Sin datoÚltimo mes: octubre de 2026");
-  expect(text).toContain("Frente al mes anteriorSin dato*");
-  expect(text).toContain(
-    "Comparación con los demás meses desde 2000: sin dato.",
-  );
+test("does not show a change that the indicator does not have", async () => {
+  const text = await visit("/indicadores/compraventa-de-viviendas");
+  expect(text).not.toContain("Frente al mes anterior");
+  expect(text).toContain("Frente al mismo mes del año anterior+11,7 %*");
+  expect(text).toContain("Datos desde 2007.");
+  expect(text).toContain("de los meses desde 2007");
+  expect(text).toContain("INE: tabla de datos");
+});
+
+test("says «sin dato» instead of zero, and does not go back a month", async () => {
+  answers["unemployment-rate"] = () => jsonResponse(noDataExample);
+  const text = await visit("/");
+  expect(text).toContain("sin datoDe la población activaOctubre de 2026");
+  expect(text).toContain("Frente al mes anteriorsin dato");
+  expect(text).toContain("Posición en su historia: sin dato.");
+  expect(text).toContain("Hoy: sin dato");
+  expect(text).toContain("Frente a justo antes de la crisis de 2008: sin dato");
   expect(text).toContain("Sin dato: mayo de 2014, octubre de 2026");
   expect(text).toContain("Última actualización de la fuenteSin dato");
-  expect(text).not.toContain("null");
+  expect(text).not.toMatch(/null|NaN/);
 });
 
-test("lists every month in the table", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(noDataExample));
-  render(<App />);
+test("explains the flag of the latest value, and joins long runs", async () => {
+  const series = quarterlyExample.series.map((item) => ({
+    ...item,
+    flag: "e",
+  }));
+  answers.gdp = () =>
+    jsonResponse({
+      ...quarterlyExample,
+      series,
+      latest: { ...quarterlyExample.latest, flag: "e" },
+    });
+  const text = await visit("/indicadores/pib");
+  expect(text).toContain("Marca de la fuente en el último dato: Estimado.");
+  expect(text).toContain(
+    "Estimado: del primer trimestre de 2000 al tercer trimestre de 2026",
+  );
+});
 
-  const table = await screen.findByRole("table", { hidden: true });
-  const rows = within(table).getAllByRole("row", { hidden: true });
-  expect(rows).toHaveLength(noDataExample.series.length + 1);
-  expect(rows[1]?.textContent).toBe("enero de 200026,5");
+test("opens the Banco de España in a new window", async () => {
+  answers["ten-year-bond-yield"] = () =>
+    jsonResponse({
+      ...homeSalesExample,
+      id: "ten-year-bond-yield",
+      technical_name: "Nombre largo",
+      source: {
+        ...homeSalesExample.source,
+        name: "Banco de España",
+        updated_on: null,
+      },
+    });
+  const text = await visit("/indicadores/bono-del-estado");
+  const link = screen.getByRole("link", { name: /^Banco de España/ });
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(text).toContain("El Banco de España no la publica");
+  expect(text).toContain("Nombre técnico: Nombre largo.");
+  expect(text).toContain("(la prima de riesgo)");
+});
+
+test("lists every period in the table", async () => {
+  await visit("/indicadores/pib");
+  const rows = within(screen.getByRole("table", { hidden: true })).getAllByRole(
+    "row",
+    { hidden: true },
+  );
+  expect(rows).toHaveLength(quarterlyExample.series.length + 1);
+  expect(rows[1]?.textContent).toBe("primer trimestre de 2000100.000");
+});
+
+test.each(INDICATOR_PAGES)("$slug has its page", async (page) => {
+  await visit(pagePath(page));
+  expect(heading().textContent).toBe(page.name);
+});
+
+test("changes the whole page with the group and keeps focus and place", async () => {
+  answers["unemployment-rate-men"] = () =>
+    jsonResponse({
+      ...monthlyExample,
+      id: "unemployment-rate-men",
+      history_minimum: 6.1,
+    });
+  // From the root: the address changes, but it is the same page.
+  await visit("/");
+  const men = screen.getByRole("link", { name: /^Hombres/ });
+  expect(men.textContent).toContain("21,2 %");
+  men.focus();
+  fireEvent.click(men);
+
+  expect(window.location.pathname + window.location.search).toBe(
+    "/indicadores/tasa-de-paro?grupo=hombres",
+  );
+  expect(heading().textContent).toBe("Tasa de paro de hombres");
+  expect(document.title).toContain("Tasa de paro de hombres");
+  expect(pageText()).toContain("Mínimo: 6,1 %");
+  expect(document.activeElement).toBe(men);
+  expect(men.getAttribute("aria-current")).toBe("true");
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  expect(
+    screen.getAllByRole("status").map(({ textContent }) => textContent),
+  ).toContain("Tasa de paro de hombres: 21,2 %, octubre de 2026");
+});
+
+test("opens the group of the address", async () => {
+  await visit("/indicadores/tasa-de-paro?grupo=menores-de-25");
+  expect(heading().textContent).toBe("Tasa de paro de menores de 25 años");
+  expect(pageText()).toContain("La escala de este gráfico es distinta");
+});
+
+test("if a group fails the others go on, and it can be retried", async () => {
+  answers["unemployment-rate-women"] = () => jsonResponse({}, 503);
+  await visit("/indicadores/tasa-de-paro");
+  const women = screen.getByRole("link", { name: /^Mujeres/ });
+  expect(women.textContent).toContain("no disponible");
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  fireEvent.click(women);
+  expect(screen.getByRole("alert").textContent).toContain(
+    "Datos no disponibles",
+  );
+  delete answers["unemployment-rate-women"];
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  await screen.findByRole("heading", { name: "Hoy frente a las crisis" });
+  expect(women.textContent).toContain("21,2 %");
+});
+
+test("on another page, the focus goes to its heading", async () => {
+  await visit("/indicadores/pib");
+  expect(document.activeElement).toBe(document.body);
+  fireEvent.click(screen.getByRole("link", { name: "Indicadores" }));
+  expect(document.activeElement).toBe(heading());
+  expect(heading().textContent).toBe("Indicadores");
+  expect(document.title).toBe("Indicadores · Observador de coyuntura");
+  expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+});
+
+test("the index has the 15 by blocks, and leads to them", async () => {
+  open("/indicadores");
+  render(<App />);
+  await screen.findByRole("heading", { name: "Mercados y precios" });
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
+  const links = within(screen.getByRole("main")).getAllByRole("listitem");
+  expect(links).toHaveLength(15);
+  fireEvent.click(screen.getByRole("link", { name: "PIB" }));
+  await screen.findByRole("heading", { name: "Hoy frente a las crisis" });
+  expect(window.location.pathname).toBe("/indicadores/pib");
+});
+
+test("the index can be retried", async () => {
+  answers[""] = () => jsonResponse({}, 500);
+  open("/indicadores");
+  render(<App />);
+  await screen.findByRole("alert");
+  delete answers[""];
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  await screen.findByRole("link", { name: "Inflación" });
+});
+
+test("an unknown address says so and links to the indicators", () => {
+  open("/indicadores/otro");
+  render(<App />);
+  expect(heading().textContent).toBe("Página no encontrada");
+  expect(
+    screen
+      .getByRole("link", { name: "Ver los indicadores" })
+      .getAttribute("href"),
+  ).toBe("/indicadores");
 });
 
 test("says that it is loading and, if it takes long, why", async () => {
   vi.useFakeTimers();
-  fetchMock.mockReturnValue(new Promise(() => undefined));
+  answers.gdp = () => new Promise(() => undefined);
+  open("/indicadores/pib");
   render(<App />);
-
-  const status = screen.getByRole("status");
-  expect(status.textContent).toBe("Cargando los datos…");
+  expect(heading().textContent).toBe("PIB");
+  expect(pageText()).toContain("Cargando los datos…");
   await act(() => vi.advanceTimersByTimeAsync(SLOW_NOTICE_MS));
-  expect(status.textContent).toContain("alrededor de un minuto");
+  expect(pageText()).toContain("alrededor de un minuto");
 });
 
-test.each<[string, Response]>([
-  ["an error of the API", jsonResponse({ detail: "x" }, 503)],
-  ["a malformed answer", jsonResponse({ ...completeExample, series: null })],
-])("says that there is no data after %s, and retries", async (_name, bad) => {
-  fetchMock.mockResolvedValueOnce(bad);
+test.each<[string, unknown]>([
+  ["a malformed answer", { ...quarterlyExample, series: null }],
+  ["the answer of another indicator", monthlyExample],
+])("does not show %s", async (_name, body) => {
+  answers.gdp = () => jsonResponse(body);
+  open("/indicadores/pib");
   render(<App />);
-
-  const alert = await screen.findByRole("alert");
-  expect(alert.textContent).toContain("Datos no disponibles");
-
-  fetchMock.mockResolvedValueOnce(jsonResponse(completeExample));
-  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-  await screen.findByRole("heading", { level: 2, name: "Tasa de paro" });
-  expect(screen.queryByRole("alert")).toBeNull();
-});
-
-test("ignores a field it does not know", async () => {
-  fetchMock.mockResolvedValue(
-    jsonResponse({ ...completeExample, new_field: "nuevo" }),
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Datos no disponibles",
   );
-  render(<App />);
-  await screen.findByRole("heading", { level: 2, name: "Tasa de paro" });
-  expect(pageText()).not.toContain("nuevo");
+  expect(pageText()).toContain("Gráfico no disponible.");
 });

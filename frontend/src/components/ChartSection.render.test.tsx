@@ -1,33 +1,31 @@
-import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import App from "../App";
-import { completeExample, jsonResponse } from "../test/examples";
+import { reloadPage } from "../reloadPage";
+import { pretendApi } from "../test/api";
 
 // The file of the chart arrives, but drawing it fails.
-vi.mock("./UnemploymentChart", () => ({
+vi.mock("./HistoryChart", () => ({
   default: () => {
     throw new Error("Drawing failure of the test");
   },
 }));
+vi.mock("../reloadPage", () => ({ reloadPage: vi.fn() }));
 
-beforeEach(() => {
-  vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
-  vi.stubGlobal("fetch", () => Promise.resolve(jsonResponse(completeExample)));
+pretendApi();
+
+test("keeps the page and offers to reload if the chart fails while drawing", async () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
-
-test("keeps the card if the chart fails while drawing", async () => {
   render(<App />);
-  await screen.findByText("Gráfico no disponible.");
-  expect(
-    screen.getByRole("heading", { level: 2, name: "Tasa de paro" }),
-  ).toBeTruthy();
-  expect(document.body.textContent).toContain("21,2 % de la población activa");
+  const button = await screen.findByRole("button", {
+    name: "Recargar la página",
+  });
+  const text = document.body.textContent;
+  expect(text).toContain("No se ha podido mostrar el gráfico.");
+  expect(text).toContain("21,2 %");
+  expect(text).toContain("Hoy frente a las crisis");
   expect(screen.queryByRole("alert")).toBeNull();
+
+  fireEvent.click(button);
+  expect(reloadPage).toHaveBeenCalledTimes(1);
 });

@@ -1,8 +1,13 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import type { MonthlyValue } from "../api/unemploymentRate";
-import { completeExample, noDataExample } from "../test/examples";
-import UnemploymentChart from "./UnemploymentChart";
+import type { Indicator } from "../api/indicator";
+import {
+  homeSalesExample,
+  monthlyExample,
+  noDataExample,
+  quarterlyExample,
+} from "../test/examples";
+import HistoryChart from "./HistoryChart";
 
 // jsdom does not measure: give the chart a size so that it draws.
 beforeEach(() => {
@@ -23,10 +28,8 @@ beforeEach(() => {
   };
 });
 
-function draw(series: readonly MonthlyValue[]): HTMLElement {
-  return render(
-    <UnemploymentChart series={series} episodes={completeExample.episodes} />,
-  ).container;
+function draw(data: Indicator): HTMLElement {
+  return render(<HistoryChart data={data} />).container;
 }
 
 /** Separate strokes of the line: each "M" lifts the pen. */
@@ -35,48 +38,53 @@ function strokes(container: HTMLElement): number {
   return path?.getAttribute("d")?.match(/M/g)?.length ?? 0;
 }
 
-test("names the three crises over their bands", () => {
-  const container = draw(completeExample.series);
-  expect(container.querySelectorAll(".recharts-reference-area")).toHaveLength(
-    3,
-  );
-  for (const { label } of completeExample.episodes) {
-    expect(container.textContent).toContain(label);
-  }
-});
+test.each([monthlyExample, quarterlyExample, homeSalesExample])(
+  "names the crises and circles the point before each one: $id",
+  (example) => {
+    const container = draw(example);
+    expect(container.querySelectorAll(".recharts-reference-area")).toHaveLength(
+      3,
+    );
+    for (const { label } of example.episodes) {
+      expect(container.textContent).toContain(label);
+    }
+    expect(container.querySelectorAll(".reference-point")).toHaveLength(3);
+  },
+);
 
 test("leaves a gap in a month without data", () => {
-  expect(strokes(draw(completeExample.series))).toBe(1);
-  expect(strokes(draw(noDataExample.series))).toBe(2);
+  expect(strokes(draw(monthlyExample))).toBe(1);
+  expect(strokes(draw(noDataExample))).toBe(2);
 });
 
 test("draws a dot for a month between two empty ones", () => {
-  const series = completeExample.series.map((item) =>
+  const series = monthlyExample.series.map((item) =>
     item.period === "2014-04" || item.period === "2014-06"
       ? { ...item, value: null }
       : item,
   );
   expect(
-    draw(series).querySelectorAll("circle:not(.latest-point)"),
+    draw({ ...monthlyExample, series }).querySelectorAll(
+      "circle:not(.latest-point, .reference-point)",
+    ),
   ).toHaveLength(1);
 });
 
 test("marks the latest month, and no other month if it is empty", () => {
-  const point = draw(completeExample.series).querySelectorAll(".latest-point");
+  const point = draw(monthlyExample).querySelectorAll(".latest-point");
   expect(point).toHaveLength(1);
   expect(point[0]?.getAttribute("fill")).toBe("var(--color-today)");
   // The last month of this example has no data.
-  expect(
-    draw(noDataExample.series).querySelectorAll(".latest-point"),
-  ).toHaveLength(0);
+  expect(draw(noDataExample).querySelectorAll(".latest-point")).toHaveLength(0);
 });
 
-test("says «Sin dato» when the keyboard reaches an empty month", async () => {
-  const container = draw(
-    completeExample.series.map((item) =>
+test("says «sin dato» when the keyboard reaches an empty month", async () => {
+  const container = draw({
+    ...monthlyExample,
+    series: monthlyExample.series.map((item) =>
       item.period === "2000-02" ? { ...item, value: null } : item,
     ),
-  );
+  });
   const chart = container.querySelector("svg.recharts-surface");
   if (chart === null) {
     throw new Error("The chart was not drawn");
@@ -92,6 +100,6 @@ test("says «Sin dato» when the keyboard reaches an empty month", async () => {
   const tooltip = container.querySelector<HTMLElement>(
     ".recharts-tooltip-wrapper",
   );
-  expect(tooltip?.textContent).toBe("Sin datofebrero de 2000");
+  expect(tooltip?.textContent).toBe("sin datofebrero de 2000");
   expect(tooltip?.style.visibility).toBe("visible");
 });
