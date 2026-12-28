@@ -1,0 +1,421 @@
+/* The page of an indicator. Everything hangs from .sheet or is only used in it.
+   The values are in tokens.css. */
+.sheet p {
+  margin: 0;
+}
+
+.sheet .page-header .content {
+  padding-bottom: var(--space-xl);
+}
+
+.block {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.sheet h1 {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--size-name);
+  line-height: 1.1;
+}
+
+/* On a phone, two lines, the length of "menores de 25 años": choosing a group
+   does not move the page. */
+@media (max-width: 39.99rem) {
+  .with-groups h1 {
+    min-height: 2.2em;
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-s);
+  margin: var(--space-m) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-xs);
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.625rem;
+  border: var(--width-line) solid var(--color-accent);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-box-on-header);
+  font-size: var(--size-small);
+  text-decoration: none;
+}
+
+/* On narrow phones the figure goes under the name in all of them, also
+   while it loads: the row does not grow when it arrives. */
+@media (max-width: 24rem) {
+  .groups a {
+    flex-direction: column;
+  }
+}
+
+.groups [aria-current] {
+  color: var(--color-page);
+  background: var(--color-accent);
+}
+
+/* The figure first and then the chart: on a phone, under it. */
+.indicator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-l) var(--space-columns);
+  align-items: center;
+  margin-top: var(--space-l);
+}
+
+/* Room for the lines of this indicator: nothing moves when the data arrive. */
+.figures {
+  min-height: calc(
+    var(--height-figures) + var(--unit-lines) * var(--height-text-line) +
+      var(--changes) * var(--height-change)
+  );
+}
+
+.latest-period {
+  font-weight: 700;
+}
+
+.latest-period .today-dot {
+  margin-right: var(--space-s);
+}
+
+.latest strong {
+  font-family: var(--font-title);
+  font-size: var(--size-figure);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.latest .no-data {
+  font-size: var(--size-name);
+}
+
+.latest-unit {
+  color: var(--color-text-secondary);
+}
+
+.changes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin-top: var(--space-m);
+}
+
+/* The two figures stay at the same height if only one of the terms takes two
+   lines. */
+.sheet .change-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem;
+}
+
+.sheet .change-box-value {
+  font-size: var(--size-change-pair);
+}
+
+.sheet .latest-place {
+  margin-top: var(--space-m);
+  padding-top: 0.75rem;
+  border-top: var(--width-line) solid var(--color-line-on-header);
+  font-family: var(--font-title);
+  font-size: var(--size-place);
+  line-height: 1.4;
+}
+
+/* Fixed height: the page does not jump when the chart arrives. */
+.chart {
+  height: var(--height-chart);
+}
+
+.sheet .chart-note {
+  margin-top: var(--space-s);
+  font-size: var(--size-small);
+}
+
+/* Today against the crises: one row for each, with the same scale. */
+.sheet .crisis-key {
+  margin-bottom: var(--space-m);
+  color: var(--color-text-secondary);
+}
+
+.crisis-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crisis-rows li {
+  padding: var(--space-l) 0;
+  border-top: var(--width-line) solid var(--color-line);
+}
+
+.crisis-row {
+  display: grid;
+  gap: 0.75rem var(--space-columns);
+  align-items: center;
+}
+
+.crisis-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-m);
+}
+
+.crisis-name > span,
+.crisis-difference > span {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.crisis-difference > strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: var(--size-difference);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The label of today is above the line and the other one below it: they never
+   touch, however close the two values are. */
+.distance {
+  position: relative;
+  height: 5.5rem;
+  /* Half a mark, so that it does not stick out. */
+  margin: 0 0.625rem;
+}
+
+.distance::before {
+  position: absolute;
+  top: 2.6875rem;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-line);
+  content: "";
+}
+
+.distance-label {
+  position: absolute;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* The only text in orange: it is on white. */
+.distance-today-label {
+  top: 0;
+  color: var(--color-today);
+}
+
+.distance-then-label {
+  bottom: 0;
+  color: var(--color-accent);
+}
+
+/* Orange at the end of today and blue at the other one. */
+.distance-gap {
+  position: absolute;
+  top: 2.25rem;
+  height: 1rem;
+}
+
+.from-today {
+  background: linear-gradient(
+    90deg,
+    var(--color-today-soft),
+    var(--color-accent)
+  );
+}
+
+.from-then {
+  background: linear-gradient(
+    270deg,
+    var(--color-today-soft),
+    var(--color-accent)
+  );
+}
+
+.distance-then {
+  position: absolute;
+  top: 2.125rem;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.625rem;
+  border: var(--width-focus) solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-page);
+}
+
+.distance-today {
+  position: absolute;
+  top: 1.75rem;
+  width: 4px;
+  height: 2rem;
+  margin-left: -2px;
+  background: var(--color-today);
+}
+
+/* How to read it, on grey. */
+.sheet .page-context section {
+  padding-bottom: var(--space-l);
+}
+
+.sheet .page-context section:last-child {
+  padding-bottom: var(--space-section);
+}
+
+.sheet .page-context .minor {
+  padding-top: var(--space-l);
+  border-top: var(--width-line) solid var(--color-line-on-context);
+}
+
+.sheet .minor h2 {
+  margin: 0;
+  font-size: var(--size-section-minor);
+}
+
+.sheet summary h2 {
+  display: inline;
+}
+
+.guide {
+  display: grid;
+  gap: var(--space-m) var(--space-columns);
+}
+
+.guide h3 {
+  margin-bottom: var(--space-xs);
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.minor > p,
+.minor details > p {
+  margin-top: var(--space-s);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-m) var(--space-columns);
+  margin: var(--space-m) 0 0;
+}
+
+.facts dt {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* The codes of the series are long and have no spaces. */
+.source {
+  overflow-wrap: anywhere;
+}
+
+/* On a phone, the source is a small note, all in a row. */
+@media (max-width: 39.99rem) {
+  .facts.source {
+    display: block;
+    margin-top: var(--space-s);
+    color: var(--color-text-secondary);
+    font-size: var(--size-small);
+  }
+
+  .source div,
+  .source dt,
+  .source dd {
+    display: inline;
+  }
+
+  .source dt::after {
+    content: ": ";
+  }
+
+  .source dd::after {
+    content: ". ";
+  }
+}
+
+/* In one row only where the four fit with their figures: if they took a second
+   row when the figures arrive, the page would move. */
+@media (min-width: 48rem) {
+  .groups {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .groups a {
+    padding: 0.625rem var(--space-m);
+    font-size: var(--size-body);
+  }
+}
+
+@media (min-width: 40rem) {
+  .facts.source {
+    column-gap: var(--space-l);
+  }
+
+  .guide {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    margin-top: var(--space-m);
+  }
+
+  .sheet .page-context section {
+    padding-bottom: var(--space-xl);
+  }
+
+  .sheet .page-context .minor {
+    padding-top: var(--space-xl);
+  }
+}
+
+@media (min-width: 56rem) {
+  .indicator {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .sheet .page-header .content {
+    padding-bottom: 3.5rem;
+  }
+
+  .sheet .change-box {
+    padding: 0.75rem var(--space-m);
+  }
+
+  .crisis-rows li {
+    padding: 2rem 0;
+  }
+
+  .crisis-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 16rem;
+  }
+
+  .crisis-name {
+    display: block;
+  }
+
+  .crisis-name > span,
+  .crisis-difference > span {
+    display: block;
+  }
+}

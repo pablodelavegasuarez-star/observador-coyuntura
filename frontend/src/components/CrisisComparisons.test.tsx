@@ -1,102 +1,224 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import type { Indicator } from "../api/indicator";
-import { monthlyExample, quarterlyExample } from "../test/examples";
+import {
+  monthlyExample,
+  noDataExample,
+  quarterlyExample,
+} from "../test/examples";
 import CrisisComparisons from "./CrisisComparisons";
 
-/** Place of today's mark when the history goes from 10 to 30. */
-function placeOfToday(value: number, minimum = 10, maximum = 30): string {
-  const { container } = render(
-    <CrisisComparisons
-      data={{
-        ...monthlyExample,
-        history_minimum: minimum,
-        history_maximum: maximum,
-        latest: { ...monthlyExample.latest, value },
-      }}
-    />,
-  );
-  return container.querySelector<HTMLElement>(".today")?.style.left ?? "";
+interface Case {
+  readonly today: number | null;
+  readonly then: number | null;
+  readonly difference: number | null;
+  readonly minimum?: number | null;
+  readonly maximum?: number | null;
 }
 
+/** An indicator whose three crises have the same values. */
+function withCase(
+  { today, then, difference, minimum = 10, maximum = 30 }: Case,
+  base: Indicator = monthlyExample,
+): Indicator {
+  return {
+    ...base,
+    history_minimum: minimum,
+    history_maximum: maximum,
+    latest: { ...base.latest, value: today },
+    comparisons: base.comparisons.map((item) => ({
+      ...item,
+      point: { ...item.point, reference: then, current: today, difference },
+    })),
+  } as Indicator;
+}
+
+/** The first row: its drawing, its visible difference and its sentence. */
+function firstRow(data: Indicator) {
+  const { container } = render(<CrisisComparisons data={data} />);
+  const row = container.querySelector("li")!;
+  const style = (name: string): CSSStyleDeclaration | undefined =>
+    row.querySelector<HTMLElement>(name)?.style;
+  return {
+    today: style(".distance-today")?.left,
+    then: style(".distance-then")?.left,
+    gap: [style(".distance-gap")?.left, style(".distance-gap")?.width],
+    direction: row.querySelector(".distance-gap")?.classList[1],
+    labels: [...row.querySelectorAll<HTMLElement>(".distance-label")].map(
+      ({ textContent, style: { left, transform } }) => [
+        textContent,
+        left,
+        transform,
+      ],
+    ),
+    difference: row.querySelector(".crisis-difference")?.textContent,
+    sentence: row.querySelector(".visually-hidden")?.textContent,
+  };
+}
+
+const MARK = "* (calculado por nosotros)";
+
+test("today below: the bar goes from today, on the left, to then", () => {
+  const row = firstRow(withCase({ today: 15, then: 20, difference: -5 }));
+  expect(row).toMatchObject({
+    today: "25%",
+    then: "50%",
+    gap: ["25%", "25%"],
+    direction: "from-today",
+    difference: `5,0 puntos menos${MARK}que justo antes de la crisis`,
+  });
+});
+
+test("today above: the orange end is on the right", () => {
+  const row = firstRow(withCase({ today: 25, then: 20, difference: 5 }));
+  expect(row).toMatchObject({
+    today: "75%",
+    gap: ["50%", "25%"],
+    direction: "from-then",
+    difference: `5,0 puntos más${MARK}que justo antes de la crisis`,
+  });
+});
+
+test("negative values", () => {
+  const row = firstRow(
+    withCase({
+      today: -5,
+      then: -15,
+      difference: 10,
+      minimum: -20,
+      maximum: 0,
+    }),
+  );
+  expect(row).toMatchObject({ today: "75%", then: "25%", gap: ["25%", "50%"] });
+  expect(row.labels.map(([text]) => text)).toEqual([
+    "Hoy −5,0 %",
+    "Entonces −15,0 %",
+  ]);
+});
+
+test("the same today as then", () => {
+  const row = firstRow(withCase({ today: 20, then: 20, difference: 0 }));
+  expect(row).toMatchObject({
+    today: "50%",
+    then: "50%",
+    gap: ["50%", "0%"],
+    difference: `Igual${MARK}que justo antes de la crisis`,
+  });
+});
+
+// Moved back by the same share of its width, the text ends where the line does.
 test.each([
-  ["the minimum, on the left", 10, "0%"],
-  ["a quarter of the way", 15, "25%"],
-  ["the middle", 20, "50%"],
-  ["the maximum, on the right", 30, "100%"],
-])("places a value at %s", (_name, value, place) => {
-  expect(placeOfToday(value)).toBe(place);
+  ["minimum", 10, "0%", "translateX(0%)"],
+  ["maximum", 30, "100%", "translateX(-100%)"],
+])("at the %s the text stays inside", (_name, today, left, transform) => {
+  const row = firstRow(withCase({ today, then: 20, difference: 1 }));
+  expect(row.today).toBe(left);
+  expect(row.labels[0]?.slice(1)).toEqual([left, transform]);
 });
 
-test("places negative values too", () => {
-  expect(placeOfToday(-15, -20, 0)).toBe("25%");
+test("almost equal values keep each one its text, over and under the line", () => {
+  const row = firstRow(withCase({ today: 20, then: 20.1, difference: -0.1 }));
+  expect(row.today).toBe("50%");
+  expect(parseFloat(row.then ?? "")).toBeCloseTo(50.5);
+  expect(row.labels.map(([text]) => text)).toEqual([
+    "Hoy 20,0 %",
+    "Entonces 20,1 %",
+  ]);
 });
 
-test("places each value before a crisis in its own line", () => {
+test("long figures, and quarters with their short name", () => {
+  const data = withCase(
+    {
+      today: 359_294,
+      then: 297_654,
+      difference: 20.7,
+      minimum: 228_493,
+      maximum: 359_294,
+    },
+    quarterlyExample,
+  );
+  const row = firstRow(data);
+  expect(row.labels[0]).toEqual(["Hoy 359.294", "100%", "translateX(-100%)"]);
+  expect(document.body.textContent).toContain(
+    "Crisis de 2008 2.º trimestre de 2008",
+  );
+  expect(row.sentence).toBe(
+    `Crisis de 2008, segundo trimestre de 2008. Hoy, 359.294. Entonces, 297.654. 20,7 % más${MARK} que justo antes de la crisis.`,
+  );
+});
+
+test("without today's value there is no mark of today and no bar", () => {
+  const row = firstRow(noDataExample);
+  expect(row).toMatchObject({
+    today: undefined,
+    gap: [undefined, undefined],
+    difference: "Sin dato",
+    sentence:
+      "Crisis de 2008, junio de 2008. Hoy, sin dato. Entonces, 22,2 %. Diferencia: sin dato.",
+  });
+  expect(row.then).toBeDefined();
+  expect(row.labels[0]?.[0]).toBe("Hoy sin dato");
+});
+
+test("without the value of then, today is still drawn", () => {
+  const row = firstRow(withCase({ today: 20, then: null, difference: null }));
+  expect(row).toMatchObject({
+    today: "50%",
+    then: undefined,
+    difference: "Sin dato",
+  });
+  expect(row.labels[1]?.[0]).toBe("Entonces sin dato");
+});
+
+test("without any history, nothing is drawn and nothing breaks", () => {
+  const row = firstRow(
+    withCase({
+      today: null,
+      then: null,
+      difference: null,
+      minimum: null,
+      maximum: null,
+    }),
+  );
+  expect(row).toMatchObject({ today: undefined, then: undefined });
+  expect(document.body.textContent).toContain(
+    "del mínimo desde 2000 (sin dato) al máximo (sin dato)",
+  );
+  expect(document.body.innerHTML).not.toMatch(/NaN|null|undefined/);
+});
+
+test("the three rows have the same scale", () => {
   const { container } = render(
     <CrisisComparisons
       data={{
         ...monthlyExample,
         history_minimum: 10,
         history_maximum: 30,
+        latest: { ...monthlyExample.latest, value: 15 },
         comparisons: monthlyExample.comparisons.map((item, index) => ({
           ...item,
-          point: { ...item.point, reference: [10, 15, 30][index] ?? null },
+          point: { ...item.point, reference: [10, 20, 30][index] ?? null },
         })),
       }}
     />,
   );
-  const marks = container.querySelectorAll<HTMLElement>(".mark:not(.today)");
-  expect([...marks].map(({ style }) => style.left)).toEqual([
-    "0%",
-    "25%",
-    "100%",
-  ]);
+  const places = (name: string): string[] =>
+    [...container.querySelectorAll<HTMLElement>(name)].map(
+      ({ style }) => style.left,
+    );
+  expect(places(".distance-today")).toEqual(["25%", "25%", "25%"]);
+  expect(places(".distance-then")).toEqual(["0%", "50%", "100%"]);
 });
 
-/** Text of the item of a crisis, as a screen reader finds it. */
-function crisisText(data: Indicator, label: string): string | undefined {
-  render(<CrisisComparisons data={data} />);
-  return screen
-    .getAllByRole("listitem")
-    .map(({ textContent }) => textContent)
-    .find((text) => text.startsWith(`Antes de ${label}:`));
-}
-
-const MARK = "* (calculado por nosotros)";
-
-test("keeps the value before a crisis and its comparison together", () => {
-  expect(crisisText(monthlyExample, "2008")).toBe(
-    `Antes de 2008: 22,2 %Hoy, 1,0 puntos menos${MARK}Con la media de 12 meses: 1,0 puntos menos${MARK}`,
+test("a screen reader hears one sentence for each row, and not the drawing", () => {
+  const { container } = render(<CrisisComparisons data={monthlyExample} />);
+  for (const row of container.querySelectorAll("li")) {
+    const [sentence, drawing, ...rest] = row.children;
+    expect(sentence?.closest("[aria-hidden]")).toBeNull();
+    expect(drawing?.getAttribute("aria-hidden")).toBe("true");
+    expect(rest).toEqual([]);
+  }
+  expect(container.querySelector("li p")?.textContent).toBe(
+    `Crisis de 2008, junio de 2008. Hoy, 21,2 %. Entonces, 22,2 %. 1,0 puntos menos${MARK} que justo antes de la crisis.`,
   );
-});
-
-test("a quarterly indicator compares with the average of 4 quarters", () => {
-  expect(crisisText(quarterlyExample, "2020")).toBe(
-    `Antes de 2020: 126.347Hoy, 14,7 % más${MARK}Con la media de 4 trimestres: 16,6 % más${MARK}`,
-  );
-});
-
-test.each([
-  ["equal", 0, `Hoy, igual${MARK}`],
-  ["unknown", null, "Hoy: sin dato"],
-])("says it when the difference is %s", (_name, difference, expected) => {
-  const comparisons = monthlyExample.comparisons.map((item) => ({
-    ...item,
-    point: { ...item.point, difference },
-  }));
-  expect(crisisText({ ...monthlyExample, comparisons }, "2008")).toContain(
-    `${expected}Con la media`,
-  );
-});
-
-test("keeps the comparisons if there is no minimum or maximum", () => {
-  const data = {
-    ...monthlyExample,
-    history_minimum: null,
-    history_maximum: null,
-  };
-  expect(crisisText(data, "2020")).toContain("Hoy, 1,0 puntos más");
-  expect(document.querySelector(".mark")).toBeNull();
-  expect(document.body.textContent).toContain("Mínimo: sin dato");
 });

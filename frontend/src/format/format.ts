@@ -108,6 +108,16 @@ export function formatPeriod(period: string): string {
   return `${MONTH_NAMES[Number(period.slice(5, 7)) - 1] ?? ""} de ${year}`;
 }
 
+/** "2026-10" -> "octubre de 2026"; "2026-Q3" -> "3.er trimestre de 2026" */
+export function formatShortPeriod(period: string): string {
+  if (period[5] !== "Q") {
+    return formatPeriod(period);
+  }
+  const quarter = period.slice(6);
+  const ending = quarter === "1" || quarter === "3" ? ".er" : ".º";
+  return `${quarter}${ending} trimestre de ${period.slice(0, 4)}`;
+}
+
 /** "de enero de 2020 a junio de 2020"; quarters take the article: "del primer
     trimestre de 2020 al segundo trimestre de 2020". */
 export function formatRange(first: string, last: string): string {

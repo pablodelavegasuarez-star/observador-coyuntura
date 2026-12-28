@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatPeriod,
   formatRange,
+  formatShortPeriod,
   formatSigned,
   formatUnit,
   isProvisional,
@@ -84,4 +85,14 @@ test("explains the flags it knows", () => {
     false,
     false,
   ]);
+});
+
+test.each([
+  ["2008-06", "junio de 2008"],
+  ["2020-Q1", "1.er trimestre de 2020"],
+  ["2008-Q2", "2.º trimestre de 2008"],
+  ["2026-Q3", "3.er trimestre de 2026"],
+  ["2019-Q4", "4.º trimestre de 2019"],
+])("writes %s in its short form", (period, text) => {
+  expect(formatShortPeriod(period)).toBe(text);
 });

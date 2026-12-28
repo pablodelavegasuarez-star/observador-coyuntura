@@ -69,7 +69,7 @@ function Unusual({
 export default function FrontPageScreen(): JSX.Element {
   const { frontPage, answers, retry, retryFrontPage } = useFrontPage();
   return (
-    <div className="front">
+    <div className="front bands">
       <PageLayout
         header={
           <>

@@ -34,26 +34,29 @@ test("shows a monthly indicator whole", async () => {
   expect(heading().textContent).toBe("Tasa de paro");
   expect(document.title).toBe("Tasa de paro · Observador de coyuntura");
   expect(text).toContain("21,2 %");
-  expect(text).toContain("De la población activaOctubre de 2026");
+  expect(text).toContain("Octubre de 202621,2 %");
+  expect(text).toContain("de la población activaFrente al mes anterior");
   expect(text).toContain(
     "Frente al mes anterior−0,3 puntos* (calculado por nosotros) (p)(dato provisional)",
   );
-  expect(text).toContain("Frente al mismo mes del año anterior−3,6 puntos*");
+  expect(text).toContain("Frente a hace un año−3,6 puntos*");
   expect(text).toContain(
     "Ha sido más bajo en el 16,8 % de los meses desde 2000.",
   );
-  expect(text).toContain("Mínimo: 20,0 %");
-  expect(text).toContain("Máximo: 26,5 %");
-  expect(text).toContain("Hoy: 21,2 %");
+  expect(text).toContain("del mínimo desde 2000 (20,0 %) al máximo (26,5 %)");
   expect(text).toContain(
-    "Antes de 2008: 22,2 %Hoy, 1,0 puntos menos* (calculado por nosotros)",
+    "Hoy, 21,2 %. Entonces, 22,2 %. 1,0 puntos menos* (calculado por nosotros)",
   );
-  expect(text).toContain("Con la media de 12 meses: 1,4 puntos más*");
-  expect(text).toContain("Los últimos meses son estimaciones provisionales");
+  expect(text).toContain("Crisis de 20201,4 puntos más*");
+  expect(text).toContain(
+    "Los últimos meses pueden cambiarSon estimaciones provisionales: Eurostat las calcula",
+  );
   expect(text).toContain("(p) Dato provisional: la fuente puede revisarlo.");
   expect(text).toContain("2011-2013: de enero de 2011 a junio de 2013");
-  expect(screen.getByRole("region", { name: "Fuente" }).textContent).toBe(
-    "Fuente: Eurostat: tabla de datos (en inglés). Serie: une_rt_m.M.SA.TOTAL.PC_ACT.T.ES. Última actualización de la fuente: 2 de diciembre de 2026. Última descarga: 3 de diciembre de 2026.",
+  expect(
+    screen.getByRole("region", { name: "Qué datos hemos usado" }).textContent,
+  ).toContain(
+    "FuenteEurostat: tabla de datos (en inglés)Serieune_rt_m.M.SA.TOTAL.PC_ACT.T.ESActualizado por la fuente2 de diciembre de 2026Descargado por nosotros3 de diciembre de 2026",
   );
   expect(text).not.toContain("p. p.");
 });
@@ -66,15 +69,16 @@ test("shows a quarterly indicator with the changes of the source", async () => {
   expect(text).toContain("Tercer trimestre de 2026");
   // Published by the source: provisional, but not calculated by us.
   expect(text).toContain("Frente al trimestre anterior−0,9 % (p)");
-  expect(text).toContain("Frente al mismo trimestre del año anterior−0,6 %");
+  expect(text).toContain("Frente a hace un año−0,6 %");
   expect(text).toContain("de los trimestres desde 2000");
-  expect(text).toContain("Con la media de 4 trimestres: 36,6 % más*");
+  expect(text).toContain("la media de los últimos 4 trimestres");
+  expect(text).toContain("36,6 % más*");
 });
 
 test("does not show a change that the indicator does not have", async () => {
   const text = await visit("/indicadores/compraventa-de-viviendas");
   expect(text).not.toContain("Frente al mes anterior");
-  expect(text).toContain("Frente al mismo mes del año anterior+11,7 %*");
+  expect(text).toContain("Frente a hace un año+11,7 %*");
   expect(text).toContain("Datos desde 2007.");
   expect(text).toContain("de los meses desde 2007");
   expect(text).toContain("INE: tabla de datos");
@@ -83,13 +87,12 @@ test("does not show a change that the indicator does not have", async () => {
 test("says «sin dato» instead of zero, and does not go back a month", async () => {
   answers["unemployment-rate"] = () => jsonResponse(noDataExample);
   const text = await visit("/indicadores/tasa-de-paro");
-  expect(text).toContain("sin datoDe la población activaOctubre de 2026");
+  expect(text).toContain("Octubre de 2026sin datode la población activa");
   expect(text).toContain("Frente al mes anteriorsin dato");
   expect(text).toContain("Posición en su historia: sin dato.");
-  expect(text).toContain("Hoy: sin dato");
-  expect(text).toContain("Antes de 2008: 22,2 %Hoy: sin dato");
+  expect(text).toContain("Hoy, sin dato. Entonces, 22,2 %.");
   expect(text).toContain("Sin dato: mayo de 2014, octubre de 2026");
-  expect(text).toContain("Última actualización de la fuente: sin dato.");
+  expect(text).toContain("Actualizado por la fuenteSin dato");
   expect(text).not.toMatch(/null|NaN/);
 });
 
@@ -105,7 +108,7 @@ test("explains the flag of the latest value, and joins long runs", async () => {
       latest: { ...quarterlyExample.latest, flag: "e" },
     });
   const text = await visit("/indicadores/pib");
-  expect(text).toContain("Marca de la fuente en el último dato: Estimado.");
+  expect(text).toContain("Marca de la fuente en el último datoEstimado.");
   expect(text).toContain(
     "Estimado: del primer trimestre de 2000 al tercer trimestre de 2026",
   );
@@ -128,10 +131,38 @@ test("opens the Banco de España in a new window", async () => {
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.textContent).toContain("se abre en una ventana nueva");
   expect(text).toContain(
-    "Última actualización de la fuente: el Banco de España no la publica. Última descarga: 3 de diciembre de 2026.",
+    "Actualizado por la fuenteEl Banco de España no publica la fechaDescargado por nosotros3 de diciembre de 2026",
   );
   expect(text).toContain("Nombre técnico: Nombre largo.");
   expect(text).toContain("(la prima de riesgo)");
+});
+
+test("is read in this order: figure, chart, crises and how to read it", async () => {
+  await visit("/indicadores/tasa-de-paro");
+  expect(
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map(({ textContent }) => textContent),
+  ).toEqual([
+    "Evolución",
+    "Hoy frente a las crisis",
+    "Cómo leer este dato",
+    "¿Y si comparamos medias?",
+    "Qué datos hemos usado",
+  ]);
+  const text = pageText();
+  expect(text.indexOf("Octubre de 202621,2 %")).toBeLessThan(
+    text.indexOf("Evolución"),
+  );
+});
+
+test("the only text in orange is on white", async () => {
+  await visit("/indicadores/pib");
+  const labels = document.querySelectorAll(".distance-today-label");
+  expect(labels).toHaveLength(3);
+  for (const label of labels) {
+    expect(label.closest(".page-header, .page-context")).toBeNull();
+  }
 });
 
 test("folds the data of the chart in one line", async () => {
@@ -182,7 +213,7 @@ test("changes the whole page with the group and keeps focus and place", async ()
   );
   expect(heading().textContent).toBe("Tasa de paro de hombres");
   expect(document.title).toContain("Tasa de paro de hombres");
-  expect(pageText()).toContain("Mínimo: 6,1 %");
+  expect(pageText()).toContain("del mínimo desde 2000 (6,1 %)");
   expect(document.activeElement).toBe(men);
   expect(men.getAttribute("aria-current")).toBe("true");
   expect(window.scrollTo).not.toHaveBeenCalled();
