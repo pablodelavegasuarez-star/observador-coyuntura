@@ -270,19 +270,3 @@ export function isIndicator(data: unknown): data is Indicator {
     hasValidDates(data, data.frequency)
   );
 }
-
-export function isIndicatorList(data: unknown): data is IndicatorList {
-  return (
-    isObject(data) &&
-    isListOf(
-      data.indicators,
-      (item) =>
-        isObject(item) &&
-        isText(item.id) &&
-        isText(item.name) &&
-        isText(item.block) &&
-        orNull(isText)(item.breakdown_of),
-    ) &&
-    data.indicators.length > 0
-  );
-}

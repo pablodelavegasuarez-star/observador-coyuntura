@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
   homeSalesExample,
-  listExample,
   monthlyExample,
   noDataExample,
   quarterlyExample,
 } from "../test/examples";
-import { firstYear, isIndicator, isIndicatorList } from "./indicator";
+import { firstYear, isIndicator } from "./indicator";
 
 // The backend tests check that the API sends exactly these examples.
 test("accepts the examples of the contract", () => {
@@ -20,7 +19,6 @@ test("accepts the examples of the contract", () => {
   ]) {
     expect(isIndicator(example)).toBe(true);
   }
-  expect(isIndicatorList(listExample)).toBe(true);
 });
 
 test("the history starts in 2000 unless the source starts later", () => {
@@ -196,12 +194,5 @@ describe("rejects", () => {
     ],
   ])("%s", (_name, data) => {
     expect(isIndicator(data)).toBe(false);
-  });
-  test.each<[string, unknown]>([
-    ["null", null],
-    ["an empty list", { indicators: [] }],
-    ["an indicator without a name", { indicators: [{ id: "gdp" }] }],
-  ])("as a list, %s", (_name, data) => {
-    expect(isIndicatorList(data)).toBe(false);
   });
 });

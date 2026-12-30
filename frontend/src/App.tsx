@@ -8,18 +8,25 @@ import NotFoundScreen from "./components/NotFoundScreen";
 import PageHeading from "./components/PageHeading";
 import PageLayout from "./components/PageLayout";
 import Unavailable from "./components/Unavailable";
-import { FRONT_NAME, findPage, type Page } from "./pages";
+import { FRONT_NAME, INDEX_NAME, findPage, type Page } from "./pages";
+
+function currentAddress(): string {
+  return `${window.location.pathname}${window.location.search}`;
+}
 
 /** On another page, move the focus to its heading, so that a screen reader
     reads it, and go to the top. Choosing a group is the same page: the focus
     and the position stay. */
 function usePageArrival(pageKey: string, address: string): void {
   const previous = useRef<string | null>(null);
+  const shown = useRef("");
   const goesBack = useRef(false);
 
   useEffect(() => {
     const remember = (): void => {
-      goesBack.current = true;
+      // A link to a place of the same page ("#vivienda") is heard here too, and
+      // it draws nothing: it must not count for the next page.
+      goesBack.current = shown.current !== currentAddress();
     };
     // Capture: before the router hears it and draws the page.
     window.addEventListener("popstate", remember, { capture: true });
@@ -38,6 +45,7 @@ function usePageArrival(pageKey: string, address: string): void {
       }
     }
     previous.current = pageKey;
+    shown.current = currentAddress();
     goesBack.current = false;
   }, [pageKey, address]);
 }
@@ -47,7 +55,7 @@ function headingOf(page: Page): string {
   if (page.kind === "indicator") {
     return page.page.name;
   }
-  return page.kind === "front" ? FRONT_NAME : "Indicadores";
+  return page.kind === "front" ? FRONT_NAME : INDEX_NAME;
 }
 
 export default function App(): JSX.Element {
@@ -73,7 +81,7 @@ export default function App(): JSX.Element {
     >
       {page.kind === "front" && <FrontPageScreen />}
       {page.kind === "indicator" && <IndicatorScreen page={page.page} />}
-      {page.kind === "index" && <IndexScreen onRetry={retry} />}
+      {page.kind === "index" && <IndexScreen />}
       {page.kind === "not-found" && <NotFoundScreen />}
     </ErrorBoundary>
   );
