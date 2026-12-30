@@ -139,6 +139,18 @@ Esto modifica la decisión «un solo PR por ecosistema»: ahora son **hasta dos 
 
 Que `cooldown` y `groups` se puedan combinar no está dicho expresamente en esas páginas. Se usan juntos desde el 2026-11-24 y el cooldown se ha respetado.
 
+### Caso minimatch: primera excepción a la cuarentena
+
+- **Aviso:** GHSA-p9q2-3w37-w9wr (moderado, denegación de servicio por consumo de CPU), publicado el 2026-12-30. Afecta a minimatch desde la 11.0.0 hasta la 11.0.24 y se corrige en la 11.0.25. El proyecto tenía la 11.0.10, que solo usan herramientas de desarrollo (`eslint` y `typescript-eslint`). `npm audit` ponía en rojo `frontend-checks`, también en PR sin relación con el aviso, como el #62.
+- **Por qué hizo falta la excepción:** minimatch 11.0.25 se publicó el 2026-12-25 y exige `@isaacs/nonrecursive-glob-match` 1.1.13 o posterior, publicada el mismo día. Las dos estaban en cuarentena.
+- **Decisión de Pablo (2026-12-30):** excepción con el procedimiento del [ADR-003](ADR-003-cuarentena-dependencias.md), solo para esos dos paquetes, con `min-release-age-exclude` en `frontend/.npmrc`.
+- **Versiones que cambian en `package-lock.json`:**
+  - minimatch, de 11.0.10 a 11.0.25 (excepción);
+  - `@isaacs/nonrecursive-glob-match`, de 1.1.0 a 1.1.13 (excepción);
+  - brace-expansion, de 5.0.13 a 5.1.6 (la exige minimatch 11.0.25; ya había superado la cuarentena).
+- **La exención es por nombre, no por versión:** según la ayuda de npm 11.20.0, un paquete exento «can always resolve to its newest version». Con `npm update` habrían podido entrar versiones aún más recientes. Para fijar las aprobadas, se instalaron con su versión exacta (`npm install --package-lock-only --save-dev --save-exact`) y después se quitaron como dependencias directas (`npm uninstall --package-lock-only`). `package.json` queda igual y el lock conserva esas versiones.
+- **Retirada:** a partir del 2027-01-02, en un PR nuevo que borre la exención de `frontend/.npmrc` y compruebe que el lock no cambia. Hasta entonces, no se actualizan esos dos paquetes.
+
 ## Pendiente
 
 - **Compatibilidad del `uv.lock` de Dependabot: resuelto el 2026-12-14.** La tabla de ecosistemas de GitHub indica uv «v0.11», y el proyecto usa uv 0.13.9. El `uv.lock` que generó Dependabot en el #25 pasó el paso `uv sync --locked` de `backend-checks` en la CI (ejecución 49362244035, commit `dbb29c4`), así que el lock es compatible con la versión de uv del proyecto.
