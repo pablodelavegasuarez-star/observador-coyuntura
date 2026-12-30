@@ -72,6 +72,17 @@ test("the header has the period, the change and the three comparisons", async ()
   expect(text).not.toContain("Con la media");
 });
 
+test("the notes name the three crises and warn about the reference of 2012", async () => {
+  await visit();
+  const text = region("Cómo leer estos datos").textContent;
+  expect(text).toContain(
+    "Las franjas señalan las crisis de 2008, 2012 y 2020.",
+  );
+  expect(text).toContain(
+    "La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008.",
+  );
+});
+
 test("shows the texts of the API and its order, without choosing", async () => {
   await visit();
   const unusual = region("Lo que se sale de lo normal");

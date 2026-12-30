@@ -94,7 +94,8 @@ export default function CrisisComparisons({ data }: Props): JSX.Element {
         <span className="unbroken">
           ({formatLevel(data.history_maximum, data)})
         </span>
-        . La referencia de 2011 ya estaba afectada por la crisis de 2008.
+        . La referencia de la crisis de 2012 ya estaba afectada por la crisis de
+        2008.
       </p>
     </section>
   );
