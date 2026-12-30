@@ -2,23 +2,18 @@ import type { JSX } from "react";
 import { Link } from "wouter";
 import { changeOf, type ChangeField } from "../api/frontPage";
 import type { FrontPage, Indicator, IndicatorId } from "../api/indicator";
-import {
-  NO_DATA,
-  capitalise,
-  formatPeriod,
-  keepTogether,
-} from "../format/format";
+import { NO_DATA, formatPeriod, keepTogether } from "../format/format";
 import { pageOf, pagePath } from "../pages";
 import BigChart from "./BigChart";
-import ChangeBox from "./ChangeBox";
+import ChangeValue from "./ChangeValue";
 import DifferenceText from "./DifferenceText";
 import Loading from "./Loading";
 import PieceStatus from "./PieceStatus";
 
 const TERMS: Record<ChangeField, string> = {
-  monthly_change: "Frente al mes anterior",
-  quarterly_change: "Frente al trimestre anterior",
-  yearly_change: "Frente a hace un año",
+  monthly_change: "frente al mes anterior",
+  quarterly_change: "frente al trimestre anterior",
+  yearly_change: "frente a hace un año",
 };
 
 function Comparisons({ data }: { readonly data: Indicator }): JSX.Element {
@@ -92,7 +87,8 @@ export default function FrontPageLead({
           {data && (
             <>
               <span className="today-dot" aria-hidden="true" />
-              {capitalise(formatPeriod(data.latest.period))}, {data.source.name}
+              Último dato: {formatPeriod(data.latest.period)},{" "}
+              {data.source.name}
             </>
           )}
         </p>
@@ -101,7 +97,9 @@ export default function FrontPageLead({
         </h2>
         {data ? (
           <>
-            <ChangeBox term={TERMS[lead.change]} change={change} data={data} />
+            <p className="lead-change">
+              <ChangeValue change={change} data={data} /> {TERMS[lead.change]}
+            </p>
             <Comparisons data={data} />
           </>
         ) : (
