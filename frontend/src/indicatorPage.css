@@ -286,6 +286,12 @@
   background: var(--color-today);
 }
 
+/* On a phone, as easy to press as a button. */
+.moment-fold > summary {
+  box-sizing: border-box;
+  min-height: var(--height-control);
+}
+
 /* Today against the moment that the reader chooses. The same height in all its
    states, so that nothing under it moves. */
 .moment {

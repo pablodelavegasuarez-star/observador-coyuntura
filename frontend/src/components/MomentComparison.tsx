@@ -244,6 +244,7 @@ export default function MomentComparison(props: Props): JSX.Element {
         </>
       ) : (
         <details
+          className="moment-fold"
           open={choice.isOpen}
           onToggle={({ currentTarget }) => {
             if (currentTarget.open !== choice.isOpen) {
