@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import css from "../index.css?raw";
+import tokens from "../tokens.css?raw";
 import { pretendApi } from "../test/api";
 
 const { open } = pretendApi();
@@ -13,7 +14,7 @@ beforeEach(() => {
 const gloock = [{ family: "Gloock" }];
 
 /** jsdom has no fonts: a pretend answer to asking for one. */
-function pretendFonts(load: () => Promise<unknown[]>): void {
+function pretendFonts(load: (font: string) => Promise<unknown[]>): void {
   Object.defineProperty(document, "fonts", {
     configurable: true,
     value: { load },
@@ -67,6 +68,46 @@ test("the dot waits for the font", async () => {
     await Promise.resolve();
   });
   expect(dot()).not.toBeNull();
+});
+
+test("the font it waits for is the first one of the name", async () => {
+  const first = /--font-brand:\s*"([^"]+)"/.exec(tokens)?.[1];
+  expect(first).toBeDefined();
+  const load = vi.fn<(font: string) => Promise<unknown[]>>(() =>
+    Promise.resolve(gloock),
+  );
+  pretendFonts(load);
+  await openSite();
+  expect(load).toHaveBeenCalled();
+  for (const [font] of load.mock.calls) {
+    expect(font.replace(/^1em /, "").replaceAll('"', "")).toBe(first);
+  }
+});
+
+test("the dot is round and of the colour of today", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = tokens + css;
+  const today = document.createElement("i");
+  today.style.backgroundColor = "var(--color-today)";
+  document.head.append(sheet);
+  document.body.append(today);
+  try {
+    pretendFonts(() => Promise.resolve(gloock));
+    await openSite();
+    const mark = dot();
+    if (mark === null) {
+      throw new Error("The brand has no dot");
+    }
+    const { backgroundColor, borderRadius, display } = getComputedStyle(mark);
+    expect(backgroundColor).toMatch(/^rgb\(/);
+    expect(backgroundColor).toBe(getComputedStyle(today).backgroundColor);
+    expect(borderRadius).toBe("50%");
+    // Without it, an empty span has no size.
+    expect(display).toBe("inline-block");
+  } finally {
+    sheet.remove();
+    today.remove();
+  }
 });
 
 // Vitest itself fails if a rejection is left unhandled.
