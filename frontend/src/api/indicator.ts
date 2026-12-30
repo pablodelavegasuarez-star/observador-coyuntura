@@ -113,6 +113,10 @@ function isChangeUnit(data: unknown): boolean {
   return data === "%" || data === "p. p." || data === "puntos";
 }
 
+function isComparisonBasis(data: unknown): boolean {
+  return data === "point" || data === "average";
+}
+
 function isChange(decimals: number): Check {
   return (data) =>
     isObject(data) &&
@@ -266,6 +270,7 @@ export function isIndicator(data: unknown): data is Indicator {
     isLevel(data.history_minimum) &&
     isLevel(data.history_maximum) &&
     isSource(data.source) &&
+    isComparisonBasis(data.comparison_basis) &&
     hasValidComparisons(data) &&
     hasValidDates(data, data.frequency)
   );

@@ -58,11 +58,10 @@ class Comparison:
 
 def compare_averages(series: Series, episode: Episode, unit: ChangeUnit) -> Comparison:
     """Average of the year up to the peak against the average of the last year."""
-    reference = _average(series, episode.reference_periods(series.frequency))
+    reference = year_average(series, episode.reference_point(series.frequency))
     current = None
     if series.observations:
-        last = series.observations[-1].period
-        current = _average(series, _year_until(last, series.frequency))
+        current = year_average(series, series.observations[-1].period)
     return Comparison(reference, current, change(current, reference, unit))
 
 
@@ -73,8 +72,12 @@ def compare_points(series: Series, episode: Episode, unit: ChangeUnit) -> Compar
     return Comparison(reference, current, change(current, reference, unit))
 
 
-def _average(series: Series, periods: tuple[date, ...]) -> Decimal | None:
-    """Mean of those periods; None if any of them is missing or empty."""
+def year_average(series: Series, last: date) -> Decimal | None:
+    """Mean of the 12 months or 4 quarters that end with that period.
+
+    None if any of them is missing or empty.
+    """
+    periods = _year_until(last, series.frequency)
     values = [
         value for period in periods if (value := series.value_at(period)) is not None
     ]

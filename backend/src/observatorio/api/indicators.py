@@ -6,7 +6,7 @@ come before the 404, they are not in Spanish and they repeat what was sent.
 """
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import date
 from typing import Annotated, Any, Final, NoReturn
 
@@ -16,7 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from observatorio.analytics.changes import UndefinedChangeError
 from observatorio.analytics.series import Frequency
-from observatorio.api.answers import NotLoadedError, build_answer
+from observatorio.api.answers import NotLoadedError, Stored, build_answer
 from observatorio.api.definitions import DEFINITIONS, Definition
 from observatorio.api.errors import (
     INDICATORS_PATH,
@@ -33,6 +33,8 @@ from observatorio.api.indicator_models import (
     IndicatorResponse,
     IndicatorSummary,
 )
+from observatorio.api.moments import build_moments_answer
+from observatorio.api.moments_models import MomentsResponse
 from observatorio.api.periods import parse_period
 from observatorio.storage.queries import read_series
 
@@ -90,6 +92,45 @@ async def list_indicators(request: Request) -> IndicatorListResponse:
     )
 
 
+IndicatorPathId = Annotated[
+    str,
+    Path(
+        alias="id",
+        description="Identificador del indicador",
+        json_schema_extra={"enum": list(BY_ID)},
+    ),
+]
+
+
+# It goes before the indicator, whose ":path" would also take "gdp/moments".
+@router.get(
+    "/{id:path}/moments",
+    summary="Un indicador hoy, frente a cualquier otro momento",
+    description="El último periodo comparado con todos los anteriores desde "
+    "2000: valor, diferencia, y el más alto y el más bajo. No admite parámetros. "
+    f"Cualquier método distinto de GET responde 405: «{NOT_ALLOWED}»",
+    response_description="La comparación: una forma si es mensual y otra si es "
+    "trimestral, según `frequency`",
+    responses={
+        404: error_in_openapi("El indicador no existe", NOT_FOUND),
+        422: error_in_openapi("Lleva algún parámetro", UNKNOWN_PARAMETER),
+        503: error_in_openapi("No hay datos disponibles", UNAVAILABLE),
+    },
+)
+def read_moments(
+    request: Request,
+    indicator_id: IndicatorPathId,
+    engine: Annotated[Engine | None, Depends(get_engine)],
+) -> MomentsResponse:
+    """Now against any other period; the checks go in the order of the contract."""
+    definition = _find(request, indicator_id)
+    if request.query_params:
+        raise HTTPException(422, UNKNOWN_PARAMETER)
+    return _answer(
+        definition, engine, lambda stored: build_moments_answer(definition, stored)
+    )
+
+
 # ":path" also takes the identifiers with a slash, so they get our 404.
 @router.get(
     "/{id:path}",
@@ -119,27 +160,36 @@ async def list_indicators(request: Request) -> IndicatorListResponse:
 )
 def read_indicator(
     request: Request,
-    indicator_id: Annotated[
-        str,
-        Path(
-            alias="id",
-            description="Identificador del indicador",
-            json_schema_extra={"enum": list(BY_ID)},
-        ),
-    ],
+    indicator_id: IndicatorPathId,
     engine: Annotated[Engine | None, Depends(get_engine)],
 ) -> IndicatorResponse:
     """One indicator; the checks go in the order of the contract."""
+    definition = _find(request, indicator_id)
+    first, last = _read_dates(request, definition.frequency)
+    return _answer(
+        definition, engine, lambda stored: build_answer(definition, stored, first, last)
+    )
+
+
+def _find(request: Request, indicator_id: str) -> Definition:
+    """The indicator with that identifier; 404 if there is none."""
     definition = BY_ID.get(indicator_id)
     # The router drops a final line break: "gdp%0A" would arrive as "gdp".
     if definition is None or request.scope["path"].endswith("\n"):
         raise HTTPException(404, NOT_FOUND)
-    first, last = _read_dates(request, definition.frequency)
+    return definition
+
+
+def _answer[Answer](
+    definition: Definition, engine: Engine | None, build: Callable[[Stored], Answer]
+) -> Answer:
+    """Read the series of the indicator and build its answer; 503 if it fails."""
     if engine is None:
         _unavailable(definition, "the database is not configured")
     try:
-        stored = read_series(engine, definition.source.code, definition.series_codes)
-        return build_answer(definition, stored, first, last)
+        return build(
+            read_series(engine, definition.source.code, definition.series_codes)
+        )
     except SQLAlchemyError as error:
         _unavailable(definition, f"database error {describe(error)}")
     except (NotLoadedError, UndefinedChangeError) as error:

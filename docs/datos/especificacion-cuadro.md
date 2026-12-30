@@ -9,6 +9,7 @@
   - Nombres públicos (§1), decimales al mostrar (§2) y redondeo de la diferencia (§7): bloque 5, 2026-12-28. **Decide: Pablo.**
   - Nombres públicos cortos (§1), comparaciones que se muestran (§7) y bandera provisional (Q9): bloque 6, 2026-12-28, en la [especificación de las pantallas](../diseno/especificacion-pantallas.md). **Decide: Pablo.**
   - Nombre de los episodios (§6): bloque 6, 2026-12-30. **Decide: Pablo.**
+  - Comparación principal de la compraventa de viviendas y comparación con cualquier otro momento (§7): bloque 6, 2026-12-30. **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -463,6 +464,8 @@ Fuente de las fechas: [archivo histórico del ciclo económico español](https:/
 
 Se calculan y se muestran las dos comparaciones: **punto contra punto** como principal y, debajo, **media contra media** ([especificación de las pantallas, 5.2](../diseno/especificacion-pantallas.md#52-comparación-con-las-crisis)). 2026-12-28. **Decide: Pablo.**
 
+**Excepción, la compraventa de viviendas (#29):** la principal es **media contra media**, con medias de 12 meses. La serie no está desestacionalizada, así que un mes suelto no se puede comparar con cualquier otro. La API lo dice en `comparison_basis`; la pantalla lo aplicará en su propio cambio. 2026-12-30. **Decide: Pablo.**
+
 | Comparación | Referencia antes de la crisis | Frente a |
 |---|---|---|
 | **Media contra media** | Media de los 12 meses (o 4 trimestres) que terminan en el último mes (o trimestre) del trimestre del pico | Media de los últimos 12 meses (o 4 trimestres) |
@@ -487,6 +490,21 @@ Periodos de referencia que resultan de los picos de §6:
 - **Redondeo de la diferencia:** se calcula con los valores exactos y se redondea al final. 2026-12-28. **Decide: Pablo.**
 
 **Aviso de metodología:** la referencia de la crisis de 2012 ya está deprimida por la crisis de 2008.
+
+### Comparación con cualquier otro momento
+
+El último periodo se compara con cada uno de los anteriores desde 2000 (R5), en los 15 indicadores y los 3 desgloses del paro. 2026-12-30. **Decide: Pablo.**
+
+- **Medida:** el nivel, como en las crisis (Q7). En la compraventa de viviendas (#29), la media de los 12 meses que terminan en el mes elegido, frente a la de los 12 que terminan en el último. Nunca con menos de 12 meses: si falta alguno, es «sin dato». La primera media es la de 2007-12.
+- **Diferencia:** va de entonces a hoy, en la unidad de las variaciones del indicador (R4). Se calcula con los valores exactos y se redondea al final.
+- **Último periodo vacío:** el valor actual y todas las diferencias son «sin dato». No se retrocede al anterior.
+- **Periodo intermedio vacío o ausente:** aparece como «sin dato», sin saltarse el hueco, y no puede ser récord.
+- **Récords, el más alto y el más bajo:** se buscan entre los periodos anteriores al último, y se deciden con los valores **tal como se ven**, redondeados a los decimales del nivel (§2), no con los exactos. Así la pantalla nunca dice que hoy es el dato más alto junto a otro mes con la misma cifra.
+- **Empates:** si varios periodos se ven iguales, el más reciente. Ejemplo con valores ficticios: −5,14 en enero y −5,06 en febrero se ven como −5,1; el más bajo es febrero.
+- **El dato actual es el récord** solo si su valor visible supera al de todos los anteriores. Ejemplo con valores ficticios: 8,04 no supera a 8,01, porque los dos se ven como 8,0.
+- Si ningún periodo anterior tiene dato, no hay récord.
+
+Estos récords son del nivel. Los de las variaciones del paro (§4) no cambian: ahí se devuelven todos los periodos empatados.
 
 ## 8. Qué se guarda por serie
 

@@ -10,6 +10,7 @@
   "adjustment": "Desestacionalizada y corregida de calendario",
   "level_decimals": 0,
   "change_decimals": 1,
+  "comparison_basis": "point",
   "late_start": null,
   "latest": {
     "period": "2026-Q3",
