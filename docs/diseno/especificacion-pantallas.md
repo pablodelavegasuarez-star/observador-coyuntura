@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 11.1 (alto y separación de la portada en móvil)
+- **Versión:** 12 (colores y signos de toda la web)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -24,7 +24,7 @@
 | P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
 | P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, «Cómo leer este dato» explica solo la bandera del último dato, con el significado de la tabla del contrato. Las demás siguen en los avisos y la tabla. 2026-12-28. **Decide: Pablo.** |
 | P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
-| P7 | Naranja oscuro: solo para el dato de hoy. Franjas salmón: solo para las crisis. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1) |
+| P7 | Naranja oscuro: solo para el dato de hoy. Las franjas sobre los gráficos: solo para las crisis; su salmón es más intenso que el de los fondos. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1) |
 | P8 | Nada se mueve solo |
 | P9 | Contraste mínimo de texto 4,5:1, también en la zona más oscura del degradado. Todo se puede usar con teclado |
 | P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |
@@ -32,7 +32,7 @@
 | P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla |
 | P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.`, y el contrato ya no pide mostrarlo tal cual. 2026-12-28. **Decide: Pablo.** |
 | P14 | Si la historia empieza después de 2000, se indica junto al gráfico, en la tarjeta y en la ficha: «Datos desde 2007» |
-| P15 | **Signos.** Una variación suelta lleva siempre su signo, + o − (U+2212), salvo si es 0,0: «+0,1 puntos», «−0,8 puntos», «+2,7 %». En una frase, la dirección se dice con palabras y sin signo: «3,5 puntos menos que justo antes de la crisis». Un nivel solo lleva signo si es negativo: «−1,1». No hay triángulos ni otros símbolos de dirección. 2026-12-30. **Decide: Pablo.** |
+| P15 | **Signos.** Toda diferencia lleva su signo, + o − (U+2212), sea una variación o una comparación con las crisis: «+0,1 puntos», «−0,8 puntos», «+2,7 %», «−1,0 puntos* frente a justo antes de la crisis de 2008». Junto a la cifra no se escribe «más» ni «menos». Si la diferencia redondeada es 0,0, se escribe «Igual» en lugar de la cifra, con las marcas de siempre: «Igual* que hace un año», «Igual* que justo antes de la crisis de 2008». La cifra principal de una tarjeta es siempre un número: si es una variación de 0,0 %, «0,0 %», sin signo. Los titulares y las frases que manda la API (4.3 y 4.4), y la frase de la ficha que solo oye el lector de pantalla (§5.2), dicen la dirección con palabras y sin signo. Un nivel solo lleva signo si es negativo: «−1,1». No hay triángulos ni otros símbolos de dirección. 2026-12-30. **Decide: Pablo.** |
 
 ### Nombres públicos
 
@@ -99,23 +99,24 @@ De arriba abajo:
 4. **Últimas actualizaciones:** los datos más recientes, sin el que abre la portada. 2026-12-30. **Decide: Pablo.**
 5. **Los 15 indicadores, por bloques:** un botón por bloque y, debajo, las tarjetas del elegido (4.5). 2026-12-30. **Decide: Pablo.**
 
-Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.** En móvil (menos de 640 px) va plegado bajo su título, «Cómo leer estos datos»; en ordenador, abierto. 2026-12-30. **Decide: Pablo.**
+Al final, sobre el fondo del contexto (§8), el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.** En móvil (menos de 640 px) va plegado bajo su título, «Cómo leer estos datos»; en ordenador, abierto. 2026-12-30. **Decide: Pablo.**
 
-**Alto en móvil:** la portada no pasa de 3.500 px a 390 px de ancho, con el bloque que más ocupa abierto y el contexto plegado. Se mide en el caso lleno: tres indicadores en «Lo que se sale de lo normal» y cuatro actualizaciones, cada una de un día distinto. 2026-12-30. **Decide: Pablo.**
+**Alto en móvil:** la portada no pasa de 3.600 px a 390 px de ancho, con el bloque que más ocupa abierto y el contexto plegado. Se mide en el caso lleno: tres indicadores en «Lo que se sale de lo normal» y cuatro actualizaciones, cada una de un día distinto y con su titular en dos líneas. 2026-12-30. **Decide: Pablo.**
 
 **Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
 
 - **Título fijo de la página:** «La economía española, hoy». Ya no se ve: lo oye el lector de pantalla y va en la pestaña del navegador. Está aunque falle `GET /front-page`. 2026-12-30. **Decide: Pablo.**
 - **Primero se lee el dato y después el gráfico.** Es el criterio de toda la web. 2026-12-28. **Decide: Pablo.**
-- **Jerarquía de la cabecera**, de arriba abajo: «Último dato: octubre de 2026, Banco de España», en letra normal y color secundario, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande (60 px en ordenador y 38 px en móvil); la variación que lo acompaña, en una línea y sin recuadro («−0,4 puntos* frente a hace un año»); y las tres comparaciones. La cabecera reserva el sitio del titular más largo de los 15, para que nada se mueva al cargar. 2026-12-30. **Decide: Pablo.**
-- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008». Una fila por crisis, con una línea fina encima: la cifra en la letra de los titulares, a 24 px (19 px en móvil), y el texto a 15 px, en color secundario. 2026-12-30. **Decide: Pablo.**
+- **Jerarquía de la cabecera**, de arriba abajo: «Último dato: octubre de 2026, Banco de España», en letra normal y color secundario, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande (60 px en ordenador y 38 px en móvil); la variación que lo acompaña, en una línea y sin recuadro («−0,4 puntos* frente a hace un año»; si es 0,0, «Igual* que hace un año», «que el mes anterior» o «que el trimestre anterior»); y las tres comparaciones. La cabecera reserva el sitio del titular más largo de los 15, para que nada se mueva al cargar. 2026-12-30. **Decide: Pablo.**
+- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «−0,5 puntos* frente a justo antes de la crisis de 2008» o, si es 0,0, «Igual* que justo antes de la crisis de 2008». «Crisis de 2008» no se parte entre dos líneas. Una fila por crisis, con una línea fina encima: la cifra en la letra de los titulares, a 24 px (19 px en móvil), y el texto a 15 px, en color secundario. 2026-12-30. **Decide: Pablo.**
 - **Cuatro cifras fijas:** una fila de cuatro en ordenador y 2 × 2 en móvil, sin cajas. 2026-12-30. **Decide: Pablo.**
   - De arriba abajo: nombre, cifra (68 px en ordenador y 40 px en móvil) con su «%» más pequeño, unidad como llega de la API, variación, y periodo y fuente. La variación sigue la regla de las tarjetas (4.5).
   - En ordenador, el gráfico pequeño va debajo del texto. En móvil, sin gráfico. En los móviles más estrechos (menos de 360 px), en una columna.
-  - El nombre es el enlace a la ficha, en el color del texto; se subraya al señalarlo.
+  - El nombre es el enlace a la ficha.
 - **Lo que se sale de lo normal y Últimas actualizaciones** van en paralelo en ordenador, la primera más ancha, y una debajo de otra en móvil. 2026-12-30. **Decide: Pablo.**
 - **Lo que se sale de lo normal:** una fila por indicador. A la izquierda, nombre, variación con su plazo, frase de rareza, y periodo y fuente; a la derecha, el gráfico pequeño. En móvil, sin gráfico. Debajo del título: «Los cambios menos habituales en su propia historia. No significa que sean buenos ni malos». 2026-12-30. **Decide: Pablo.**
 - **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API, que manda también el dato que abre la portada: la pantalla lo omite, porque ya es el titular. Sin texto debajo del título. 2026-12-30. **Decide: Pablo.**
+- **Nombres y titulares de Últimas actualizaciones:** son enlaces en el color del texto y sin subrayar; el subrayado sale al señalarlos y al llegar con el teclado. Vale para todos los nombres de indicador de la portada y de la página Indicadores. 2026-12-30. **Decide: Pablo.**
 - **Textos cortos:** «Frente a hace un año», no «Frente al mismo mes del año anterior».
 - Se guía con tamaño, peso y espacio, no con más colores.
 
@@ -256,7 +257,7 @@ Está pensado para crecer: un indicador nuevo entra en su bloque y la portada no
 | Bono a 10 años | Nivel | El interés que paga el Estado por endeudarse a diez años |
 | Inflación | Nivel | Cuánto han subido los precios en un año |
 
-Qué variación acompaña a la cifra principal: si es el nivel, la anual, o la corta si el indicador no lleva anual; si es la variación anual, la corta.
+Qué variación acompaña a la cifra principal: si es el nivel, la anual, o la corta si el indicador no lleva anual; si es la variación anual, la corta. Si es 0,0: «Igual* que hace un mes», «que hace un trimestre» o «que hace un año» (P15), también en las cuatro cifras y en «Lo que se sale de lo normal». 2026-12-30. **Decide: Pablo.**
 
 ### 4.6 Página Indicadores
 
@@ -266,15 +267,15 @@ Los 15 a la vez, para quien los quiera ver juntos. Se mantiene sencilla: reutili
 - **El título de la página y el de la pestaña del navegador** pasan a ser «Los 15 indicadores». En la navegación sigue siendo «Indicadores». 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
 - **Cabecera:** el título «Los 15 indicadores» y, debajo, un enlace a cada bloque de la página.
 - **Cuerpo:** los seis bloques, en el orden del cuadro, cada uno con su título y sus tarjetas (4.5). En ordenador, cuatro tarjetas por fila.
-- **Al final,** el mismo contexto en gris que la portada.
+- **Al final,** el mismo contexto que la portada.
 
 ## 5. Ficha de un indicador
 
 La misma para los 15, en tres bloques de color. Primero se lee el dato y después el gráfico. 2026-12-28. **Decide: Pablo.**
 
 1. **Salmón, el dato.** Bloque, nombre y selector, a todo el ancho. Debajo, a la izquierda: punto naranja y periodo en letra normal (§8), cifra muy grande (104 px en ordenador y 80 px en móvil), unidad en pequeño, variaciones que lleve en sus recuadros (§8) y posición en su historia («Ha sido más bajo en el {percentil} % de los {meses/trimestres} desde {año}»). A la derecha, el gráfico grande del nivel, con las crisis, un círculo en la referencia de cada una y el último dato junto a su punto. La variación anual se llama «Frente a hace un año». 2026-12-28. **Decide: Pablo.**
-2. **Blanco, «Hoy frente a las crisis»** (§5.2). 2026-12-28. **Decide: Pablo.**
-3. **Gris, cómo leerlo.** 2026-12-28. **Decide: Pablo.**
+2. **Fondo de la página, «Hoy frente a las crisis»** (§5.2). 2026-12-28. **Decide: Pablo.**
+3. **Fondo del contexto, cómo leerlo.** 2026-12-28. **Decide: Pablo.**
    - **«Cómo leer este dato»:** qué mide, con el nombre técnico si lo hay; ajuste; aviso propio, con su título (§5.3); y significado de la bandera del último dato (P5).
    - **«¿Y si comparamos medias?»** (§5.2).
    - **«Qué datos hemos usado»:** fuente con su enlace, serie, fecha de actualización de la fuente (si la publica) y fecha de descarga; «Ver los datos del gráfico», plegado, con las crisis señaladas, los avisos sobre los datos y la tabla; y las notas de `*` y de `(p)`, esta solo si toca. Una fecha no se parte entre dos líneas.
@@ -294,13 +295,13 @@ La misma para los 15, en tres bloques de color. Primero se lee el dato y despué
 
 ### 5.2 Comparación con las crisis
 
-- **Una fila por crisis:** su nombre y la fecha de su referencia («Junio de 2008», «2.º trimestre de 2008»), la distancia y la diferencia en grande, «0,5 puntos menos*», con «que justo antes de la crisis» debajo. 2026-12-28. **Decide: Pablo.**
+- **Una fila por crisis:** su nombre y la fecha de su referencia («Junio de 2008», «2.º trimestre de 2008»), la distancia y la diferencia en grande, «−0,5 puntos*», con «frente a justo antes de la crisis» debajo. 2026-12-30. **Decide: Pablo.**
 - **La distancia:** una línea del mínimo al máximo desde el inicio de la historia, la misma escala en las tres. Una marca naranja en «Hoy», un círculo azul en «Entonces» y una barra entre los dos, con degradado: naranja en el extremo de «Hoy» y azul en el de «Entonces». El texto de «Hoy» va encima de la línea y el de «Entonces», debajo, para que dos valores casi iguales no se pisen; en el mínimo y en el máximo, el texto no se sale. 2026-12-28. **Decide: Pablo.**
-- **Es un dibujo:** se oculta al lector de pantalla, que oye en una sola frase la crisis, los dos valores y la diferencia. El frontend no calcula: solo coloca en la línea los valores que envía la API. 2026-12-28. **Decide: Pablo.**
-- **Textos,** según la diferencia redondeada: «{diferencia} más*», «{diferencia} menos*» o «Igual*». Si falta: «Sin dato», sin barra, y con la marca del valor que sí haya. 2026-12-28. **Decide: Pablo.**
+- **Es un dibujo:** se oculta al lector de pantalla, que oye en una sola frase la crisis, los dos valores y la diferencia, esta con palabras: «1,0 puntos menos* que justo antes de la crisis». El frontend no calcula: solo coloca en la línea los valores que envía la API. 2026-12-28. **Decide: Pablo.**
+- **Textos,** según la diferencia redondeada: «+{diferencia}*», «−{diferencia}*» o «Igual*», este con «que justo antes de la crisis» debajo (P15). Si falta: «Sin dato», sin barra, y con la marca del valor que sí haya. 2026-12-30. **Decide: Pablo.**
 - **Al final,** el mínimo y el máximo de la escala, y el aviso fijo: «La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008». 2026-12-30. **Decide: Pablo.**
-- **Media contra media,** aparte, en «¿Y si comparamos medias?»: la de los últimos 12 meses con la de los 12 meses hasta justo antes de cada crisis (4 trimestres si es trimestral, y el texto habla de trimestres). 2026-12-28. **Decide: Pablo.**
-- Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto da menos y la media, más.
+- **Media contra media,** aparte, en «¿Y si comparamos medias?»: la de los últimos 12 meses con la de los 12 meses hasta justo antes de cada crisis (4 trimestres si es trimestral, y el texto habla de trimestres). La diferencia, con su signo o «Igual*» (P15). 2026-12-30. **Decide: Pablo.**
+- Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto sale negativo y la media, positiva.
 - Las comparaciones no llevan `(p)`, aunque el último dato sea provisional: la marca ya va junto a ese dato y a sus variaciones (P4). 2026-12-28. **Decide: Pablo.**
 
 ### 5.3 Avisos propios de cada indicador
@@ -347,20 +348,25 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 
 | Uso | Valor |
 |---|---|
-| Texto principal | `#1C1A1E` |
+| Texto principal, también en los gráficos | `#1D3A66` |
+| Nombre de la web, y nada más | `#1C1A1E` |
 | Texto secundario | `#5C4B47` |
 | Azul: líneas de los gráficos, títulos de bloque, enlaces y botones | `#1D3A66` |
 | Dato de hoy | `#C2390E` |
 | Extremo de «Hoy» en la barra de distancia | `#F0A27F` |
-| Fondo de la página | `#FFFFFF` |
+| Fondo de la página y de los botones sin pulsar | `#FFF8F2` |
+| Círculos de los gráficos y texto de los botones azules | `#FFFFFF` |
 | Cabecera | Degradado a 105°: `#FFF1E6` (0 %), `#FCDDCA` (42 %), `#F5B795` (100 %) |
 | Franja del título | `#F5B390` |
-| Fondo de «Los 15 indicadores, por bloques» en la portada | `#FBF6F3` |
-| Fondo del contexto (notas, lectura y fuentes) | `#ECEAE8` |
+| Fondo de «Los 15 indicadores, por bloques» en la portada | `#FDEFE5` |
+| Fondo del contexto (notas, lectura y fuentes) | `#F4E4D8` |
 | Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
-| Franjas de crisis | `#FBE7DB` sobre blanco; `rgba(178, 58, 22, .17)` sobre la cabecera |
-| Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera; `#C9C4C0` sobre el gris |
+| Franjas de crisis | `#F9DDCD` sobre los fondos claros; `rgba(178, 58, 22, .17)` sobre la cabecera |
+| Líneas finas | `#E6DAD3` sobre la página y los bloques; `rgba(140, 62, 32, .28)` sobre la cabecera; `#DCC6B8` sobre el contexto |
 
+Colores: 2026-12-30. **Decide: Pablo.**
+
+- **Contraste.** Los textos, 4,5 como mínimo sobre cada fondo donde aparecen (P9). Las líneas de datos, los puntos y los bordes de los botones, 3. Las líneas finas y el extremo claro de la barra de distancia son decoración: no llegan a 3 y no se les pide. 2026-12-30. **Decide: Pablo.**
 - **Tres letras, cada una con su trabajo.** Para que haya saltos en la vista, dos textos con funciones distintas no comparten letra, tamaño y peso. 2026-12-30. **Decide: Pablo.**
 
 | Letra | Para qué | Cómo |
@@ -368,7 +374,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Gloock | Solo el nombre de la web | Un único peso. No se usa en ningún otro sitio |
 | STIX Two Text | Titulares, títulos de sección, cifras grandes, diferencias y los titulares de Últimas actualizaciones | Seminegrita; en Últimas actualizaciones, normal |
 | STIX Two Text cursiva | Las frases que explican: la de rareza, «Qué mide» y la posición en la historia de la ficha | Normal |
-| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase (no en las frases en cursiva), en los títulos pequeños del bloque gris y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal. La variación, siempre en azul |
+| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase (no en las frases en cursiva), en los títulos pequeños del contexto y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal |
 
 **Precisiones.** 2026-12-30. **Decide: Pablo.**
 
@@ -387,13 +393,13 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 - **Punto de la marca:** diámetro de 0,27em, con el centro a 0,439em del inicio de la O y a 0,376em sobre la línea base (medidas de Gloock 5.3.1). No toca el trazo. No aparece hasta que Gloock ha cargado; si falla, queda el nombre sin punto. 2026-12-30. **Decide: Pablo.**
 - **Icono de la pestaña:** la O de Gloock con el punto dentro, sobre un cuadro salmón claro para que se vea igual en pestañas claras y oscuras. 2026-12-30. **Decide: Pablo.**
 - **Ancho del contenido:** 1.216 px, con 32 px de margen a cada lado; 16 px en móvil.
-- **Títulos de sección:** 36 px, y 30 px en el bloque gris. En móvil, 28 px. En la ficha, «¿Y si comparamos medias?» y «Qué datos hemos usado» van a 24 px (22 px en móvil).
-- **Variación sobre la cabecera de la ficha:** recuadro blanco translúcido, plazo en pequeño y cifra en azul a 22 px (entre 17 y 22 px, para que quepan dos en paralelo), con su signo (P15) y sin símbolos. Solo en la ficha. 2026-12-30. **Decide: Pablo.**
+- **Títulos de sección:** 36 px, y 30 px en el contexto. En móvil, 28 px. En la ficha, «¿Y si comparamos medias?» y «Qué datos hemos usado» van a 24 px (22 px en móvil).
+- **Variación sobre la cabecera de la ficha:** recuadro blanco translúcido, plazo en pequeño y cifra a 22 px (entre 17 y 22 px, para que quepan dos en paralelo), con su signo o «Igual*» (P15) y sin símbolos. Solo en la ficha. 2026-12-30. **Decide: Pablo.**
 - **Gráfico grande:** el último dato, escrito a la derecha de su punto, con sitio reservado para cifras largas. Si los años del eje no caben, se escribe uno de cada dos o tres.
 
-- **Portada y ficha, tres bloques de color:** salmón en degradado (el dato), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
-- **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en el «Hoy» de la ficha, que va sobre blanco, con un contraste mínimo de 4,5; nunca sobre el salmón o el gris. Una prueba lo vigila. 2026-12-28. **Decide: Pablo.**
-- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del bloque gris de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.** En la portada, en móvil (menos de 640 px), 24 px arriba y abajo de cada sección; la ficha sigue en 40 px. 2026-12-30. **Decide: Pablo.**
+- **Portada y ficha, tres bloques de color:** salmón en degradado (el dato), fondo de la página (cuerpo) y fondo del contexto. En la portada, además, el fondo de los bloques. 2026-12-30. **Decide: Pablo.**
+- **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en el «Hoy» de la ficha, que va sobre el fondo de la página, con un contraste mínimo de 4,5; nunca sobre la cabecera, los bloques o el contexto. Una prueba lo vigila. 2026-12-28. **Decide: Pablo.**
+- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del contexto de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.** En la portada, en móvil (menos de 640 px), 24 px arriba y abajo de cada sección; la ficha sigue en 40 px. 2026-12-30. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente

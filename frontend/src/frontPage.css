@@ -15,6 +15,20 @@
   line-height: 1.5;
 }
 
+/* The names of the indicators and the headlines of the updates. */
+.with-cards li h3 a,
+.updates li a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.with-cards li h3 a:hover,
+.with-cards li h3 a:focus-visible,
+.updates li a:hover,
+.updates li a:focus-visible {
+  text-decoration: underline;
+}
+
 /* Titles, not names. */
 .with-cards .context-notes h3 {
   font-weight: 700;
@@ -40,6 +54,7 @@
 }
 
 .lead-texts .lead-period {
+  color: var(--color-text-secondary);
   min-height: 1.5em;
 }
 
@@ -111,16 +126,6 @@
   display: flex;
   flex-direction: column;
   min-height: var(--height-fixed);
-}
-
-.front .fixed-figures a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.front .fixed-figures a:hover,
-.front .fixed-figures a:focus-visible {
-  text-decoration: underline;
 }
 
 .fixed-figures .unit-rest,
@@ -281,7 +286,7 @@
 }
 
 .block-buttons [aria-pressed="true"] {
-  color: var(--color-page);
+  color: var(--color-white);
   background: var(--color-accent);
 }
 

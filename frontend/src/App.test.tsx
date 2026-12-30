@@ -47,7 +47,7 @@ test("shows a monthly indicator whole", async () => {
   expect(text).toContain(
     "Hoy, 21,2 %. Entonces, 22,2 %. 1,0 puntos menos* (calculado por nosotros)",
   );
-  expect(text).toContain("Crisis de 20201,4 puntos más*");
+  expect(text).toContain("Crisis de 2020+1,4 puntos*");
   expect(text).toContain(
     "Los últimos meses pueden cambiarSon estimaciones provisionales: Eurostat las calcula",
   );
@@ -72,7 +72,7 @@ test("shows a quarterly indicator with the changes of the source", async () => {
   expect(text).toContain("Frente a hace un año−0,6 %");
   expect(text).toContain("de los trimestres desde 2000");
   expect(text).toContain("la media de los últimos 4 trimestres");
-  expect(text).toContain("36,6 % más*");
+  expect(text).toContain("+36,6 %*");
 });
 
 test("does not show a change that the indicator does not have", async () => {
@@ -156,7 +156,7 @@ test("is read in this order: figure, chart, crises and how to read it", async ()
   );
 });
 
-test("the only text in orange is on white", async () => {
+test("the only text in orange is on the page", async () => {
   await visit("/indicadores/pib");
   const labels = document.querySelectorAll(".distance-today-label");
   expect(labels).toHaveLength(3);

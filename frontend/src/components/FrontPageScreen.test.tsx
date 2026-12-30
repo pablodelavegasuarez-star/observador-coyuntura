@@ -16,6 +16,7 @@ import {
   homeSalesExample,
   noDataExample,
 } from "../test/examples";
+import { addSiteStyles } from "../test/siteStyles";
 import { SLOW_NOTICE_MS } from "./Loading";
 
 const { answers, open } = pretendApi();
@@ -69,6 +70,51 @@ test("has its five parts in order, and the notes at the end", async () => {
   ]);
 });
 
+// Section 4: only a screen reader finds it.
+test("the title of the page is there and cannot be seen", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.textContent).toBe("La economía española, hoy");
+    const { position, width, height, overflow, clipPath, display } =
+      getComputedStyle(title);
+    expect({ position, width, height, overflow, clipPath }).toEqual({
+      position: "absolute",
+      width: "1px",
+      height: "1px",
+      overflow: "hidden",
+      clipPath: "inset(50%)",
+    });
+    // Hidden like this, a screen reader would not find it either.
+    expect(display).not.toBe("none");
+  } finally {
+    removeStyles();
+  }
+});
+
+test("the names and the headlines of the updates are not underlined, the other links are", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const line = (link: Element): string =>
+      getComputedStyle(link).textDecorationLine ||
+      getComputedStyle(link).textDecoration;
+    const plain = [
+      ...document.querySelectorAll("li h3 a"),
+      ...within(region("Últimas actualizaciones")).getAllByRole("link"),
+    ];
+    expect(plain.length).toBeGreaterThan(ACTIVITY.length + FIXED_IDS.length);
+    for (const link of plain) {
+      expect(line(link)).toMatch(/^none/);
+    }
+    const all = screen.getByRole("link", { name: "Ver todos en una página" });
+    expect(line(all)).not.toMatch(/^none/);
+  } finally {
+    removeStyles();
+  }
+});
+
 test("the header has the period, the change and the three comparisons", async () => {
   await visit();
   const text = screen.getByRole("region", { name: HEADLINE }).textContent;
@@ -78,9 +124,9 @@ test("the header has the period, the change and the three comparisons", async ()
   );
   expect(document.querySelector(".change-box")).toBeNull();
   expect(text).toContain(
-    "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
+    "−1,0 puntos* (calculado por nosotros) frente a justo antes de la crisis de 2008",
   );
-  expect(text).toContain("que justo antes de la crisis de 2012");
+  expect(text).toContain("frente a justo antes de la crisis de 2012");
   // The comparison of averages stays in the page of the indicator.
   expect(text).not.toContain("Con la media");
 });
@@ -285,27 +331,111 @@ test("each box has its unit as the API sends it, and the change of its card", as
 test.each([
   [0.1, "+0,1 puntos"],
   [-0.8, "−0,8 puntos"],
-  [0, "0,0 puntos"],
-])("the change %d is written with its sign everywhere", async (value, text) => {
-  const example = exampleOf("unemployment-rate")!;
-  answers["unemployment-rate"] = () =>
-    jsonResponse({
-      ...example,
-      yearly_change: { ...example.yearly_change, value },
-    });
-  await visit();
-  const card = cardOf("Tasa de paro", "Empleo");
-  for (const item of [box("Tasa de paro"), card]) {
-    const change = within(item).getByText(
-      new RegExp(`^${text.replace("+", "\\+")}`),
-    );
-    expect(change.tagName).toBe("STRONG");
-    // Always in blue, whatever its direction.
-    expect(change.className).toBe("change-value");
-    expect(change.closest("[aria-hidden]")).toBeNull();
+  [0, "Igual"],
+])(
+  "the change %d is written with its sign, or «Igual», everywhere",
+  async (value, text) => {
+    const example = exampleOf("unemployment-rate")!;
+    answers["unemployment-rate"] = () =>
+      jsonResponse({
+        ...example,
+        yearly_change: { ...example.yearly_change, value },
+      });
+    await visit();
+    const card = cardOf("Tasa de paro", "Empleo");
+    for (const item of [box("Tasa de paro"), card]) {
+      const change = within(item).getByText(
+        new RegExp(`^${text.replace("+", "\\+")}`),
+      );
+      expect(change.tagName).toBe("STRONG");
+      expect(change.className).toBe("change-value");
+      expect(change.closest("[aria-hidden]")).toBeNull();
+    }
+    expect(document.querySelector("[data-shape]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/[▲▼△▽↑↓]/);
+  },
+);
+
+/** The answer of an indicator with its changes and differences at 0,0. */
+function still(id: string): object {
+  const example = exampleOf(id)!;
+  const zero = <T extends object>(change: T | null): T | null =>
+    change && { ...change, value: 0 };
+  return {
+    ...example,
+    ...(example.frequency === "M"
+      ? { monthly_change: zero(example.monthly_change) }
+      : { quarterly_change: zero(example.quarterly_change) }),
+    yearly_change: zero(example.yearly_change),
+    comparisons: example.comparisons.map((item) => ({
+      ...item,
+      point: { ...item.point, difference: 0 },
+    })),
+  };
+}
+
+const IGUAL = "Igual* (calculado por nosotros) (p)(dato provisional)";
+
+// Rule P15: 0,0 is written "Igual", but not in the main figure.
+test("without a change says «Igual», in the figures, the cards and the rows", async () => {
+  for (const { id } of INDICATOR_PAGES) {
+    answers[id] = () => jsonResponse(still(id));
   }
-  expect(document.querySelector("[data-shape]")).toBeNull();
-  expect(document.body.textContent).not.toMatch(/[▲▼△▽↑↓]/);
+  await visit();
+  expect(box("Tasa de paro").textContent).toContain(
+    `de la población activa${IGUAL} que hace un año`,
+  );
+  expect(cardOf("Tasa de paro", "Empleo").textContent).toContain(
+    `${IGUAL} que hace un año`,
+  );
+  for (const gdp of [box("PIB"), cardOf("PIB", "Actividad")]) {
+    // The main figure is a number; its change, published by the source.
+    expect(gdp.textContent).toMatch(/^PIB0,0 % /);
+    expect(gdp.textContent).toContain(
+      "Igual (p)(dato provisional) que hace un trimestre",
+    );
+  }
+  expect(cardOf("Producción industrial", "Actividad").textContent).toContain(
+    "que hace un mes",
+  );
+  expect(region("Lo que se sale de lo normal").textContent).toContain(
+    `${IGUAL} que hace un año`,
+  );
+});
+
+test.each([
+  ["monthly_change", "inflation", "que el mes anterior"],
+  ["quarterly_change", "gdp", "que el trimestre anterior"],
+  ["yearly_change", "inflation", "que hace un año"],
+])("the header says «Igual» with its %s", async (change, id, term) => {
+  answers["front-page"] = () =>
+    jsonResponse({
+      ...frontPageExample,
+      lead: { ...frontPageExample.lead, id, change },
+      latest_updates: [{ ...frontPageExample.latest_updates[0], id }],
+    });
+  answers[id] = () => jsonResponse(still(id));
+  await visit();
+  const lead = screen.getByRole("region", { name: HEADLINE });
+  expect(lead.querySelector(".lead-change")?.textContent).toMatch(
+    new RegExp(`^Igual.* ${term}$`),
+  );
+  expect(
+    [...lead.querySelectorAll("li")].map(({ textContent }) => textContent),
+  ).toEqual(
+    ["2008", "2012", "2020"].map(
+      (year) =>
+        `Igual* (calculado por nosotros) que justo antes de la crisis de ${year}`,
+    ),
+  );
+});
+
+test("the name of a crisis does not get separated from its year", async () => {
+  await visit();
+  const lead = screen.getByRole("region", { name: HEADLINE });
+  expect(
+    [...lead.querySelectorAll("li .unbroken")].map((item) => item.textContent),
+  ).toEqual(["crisis de 2008", "crisis de 2012", "crisis de 2020"]);
 });
 
 test("a box without a latest value says so, without a dot", async () => {

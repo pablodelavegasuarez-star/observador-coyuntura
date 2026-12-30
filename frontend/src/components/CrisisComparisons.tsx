@@ -3,12 +3,14 @@ import { firstYear, type Indicator } from "../api/indicator";
 import {
   NO_DATA,
   capitalise,
+  formatDifference,
   formatLevel,
   formatPeriod,
   formatShortPeriod,
 } from "../format/format";
 import DifferenceText from "./DifferenceText";
 import DistanceBar from "./DistanceBar";
+import { CalculatedMark } from "./Marks";
 
 interface Props {
   readonly data: Indicator;
@@ -17,7 +19,7 @@ interface Props {
 type Comparison = Indicator["comparisons"][number];
 
 /** What a screen reader hears of a row, in one go: the crisis, the two values
-    and the difference. */
+    and the difference, with words instead of a sign (rule P15). */
 function Sentence({
   data,
   comparison: { label, point, point_reference_period: period },
@@ -34,12 +36,10 @@ function Sentence({
         `Diferencia: ${NO_DATA}.`
       ) : (
         <>
-          <DifferenceText
-            result={point}
-            decimals={data.change_decimals}
-            capital
-          />{" "}
-          que justo antes de la crisis.
+          {capitalise(
+            formatDifference(point, point.difference, data.change_decimals),
+          )}
+          <CalculatedMark /> que justo antes de la crisis.
         </>
       )}
     </p>
@@ -73,11 +73,13 @@ export default function CrisisComparisons({ data }: Props): JSX.Element {
                     <DifferenceText
                       result={point}
                       decimals={data.change_decimals}
-                      capital
                     />
                   </strong>
                   {point.difference !== null && (
-                    <span>que justo antes de la crisis</span>
+                    <span>
+                      {point.difference === 0 ? "que" : "frente a"} justo antes
+                      de la crisis
+                    </span>
                   )}
                 </p>
               </div>

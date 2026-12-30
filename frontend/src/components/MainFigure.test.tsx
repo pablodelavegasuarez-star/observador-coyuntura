@@ -27,6 +27,14 @@ test("a figure published by the source has none", () => {
   expect(text).not.toMatch(/\*|calculado/);
 });
 
+// Rule P15: "Igual" is for what goes with the figure, never for the figure.
+test("a figure of 0,0 is still a number, without sign", () => {
+  const zero = { ...quarterlyExample.yearly_change!, value: 0 };
+  expect(
+    textOf("yearly_change", { ...quarterlyExample, yearly_change: zero }),
+  ).toMatch(/^0,0 %/);
+});
+
 test("the level has none, although its change is calculated", () => {
   const text = textOf("level", monthlyExample);
   expect(text).toContain("21,2 %");

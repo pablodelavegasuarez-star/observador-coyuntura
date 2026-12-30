@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "wouter";
 import { changeOf } from "../api/frontPage";
 import type { FrontPage, Indicator } from "../api/indicator";
-import { PERIOD_WORDS, keepTogether } from "../format/format";
+import { PERIOD_WORDS, formatTerm, keepTogether } from "../format/format";
 import { pageOf, pagePath } from "../pages";
 import ChangeText from "./ChangeText";
 import ChangeValue from "./ChangeValue";
@@ -24,7 +24,8 @@ export function FixedFigure({ page, data, onRetry }: PieceProps): JSX.Element {
           <MainFigure page={page} data={data} />
           {second && (
             <p className="fixed-change">
-              <ChangeValue change={second.change} data={data} /> {second.term}
+              <ChangeValue change={second.change} data={data} />{" "}
+              {formatTerm(second.change.value, second.span)}
             </p>
           )}
           <PeriodAndSource data={data} />
@@ -65,10 +66,10 @@ export function UnusualIndicator({
               <ChangeText
                 change={change}
                 data={data}
-                term={
+                span={
                   item.change === "yearly_change"
-                    ? "en un año"
-                    : `en un ${PERIOD_WORDS[data.frequency].one}`
+                    ? "un año"
+                    : `un ${PERIOD_WORDS[data.frequency].one}`
                 }
               />
             )}

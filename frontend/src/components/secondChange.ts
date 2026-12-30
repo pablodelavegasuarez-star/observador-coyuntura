@@ -11,13 +11,17 @@ import type { IndicatorPage } from "../pages";
 export function secondChange(
   page: IndicatorPage,
   data: Indicator,
-): { readonly change: IndicatorChange; readonly term: string } | null {
+): {
+  readonly change: IndicatorChange;
+  /** "un año" */
+  readonly span: string;
+} | null {
   const yearly = page.figure === "level" ? data.yearly_change : null;
   const change = yearly ?? shortChange(data);
   return (
     change && {
       change,
-      term: yearly ? "en un año" : `en un ${PERIOD_WORDS[data.frequency].one}`,
+      span: yearly ? "un año" : `un ${PERIOD_WORDS[data.frequency].one}`,
     }
   );
 }

@@ -29,7 +29,6 @@ function Averages({ data }: Props): JSX.Element {
                 <DifferenceText
                   result={average}
                   decimals={data.change_decimals}
-                  capital
                 />
               </strong>
             </dd>

@@ -47,7 +47,9 @@ const TEXT = 4.5;
 const GRAPHIC = 3;
 
 const page = hex("--color-page");
+const tinted = hex("--color-tinted");
 const context = hex("--color-context");
+const crisis = hex("--color-crisis");
 const stops = ["--header-start", "--header-middle", "--header-end"].map(hex);
 const darkest = stops.reduce((a, b) => (luminance(a) < luminance(b) ? a : b));
 const darkestBand = over("--color-crisis-on-header", darkest);
@@ -56,21 +58,55 @@ test("the calculation matches the reference value of black on white", () => {
   expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
 });
 
-test.each(["--color-text", "--color-text-secondary", "--color-accent"])(
-  "%s can be read on white and on the darkest part of the header",
-  (name) => {
-    expect(contrast(hex(name), page)).toBeGreaterThanOrEqual(TEXT);
-    expect(contrast(hex(name), darkest)).toBeGreaterThanOrEqual(TEXT);
-  },
-);
+// Section 8. Changing one of these is a decision, not a detail.
+test("no background of the pages is white", () => {
+  expect(token("--color-page")).toBe("#fff8f2");
+  expect(token("--color-tinted")).toBe("#fdefe5");
+  expect(token("--color-context")).toBe("#f4e4d8");
+  const uses = Object.values(styles).flatMap((css) =>
+    [
+      ...css.matchAll(
+        /([^{}]+)\{[^{}]*background[^;]*var\(--color-white\)[^{}]*\}/g,
+      ),
+    ].map(([, selector]) => selector?.trim()),
+  );
+  // The circle of just before a crisis.
+  expect(uses).toEqual([".distance-then"]);
+});
 
-test.each(["--color-text-secondary", "--color-accent"])(
-  "%s can be read on the boxes of the header",
-  (name) => {
-    const box = over("--color-box-on-header", darkest);
-    expect(contrast(hex(name), box)).toBeGreaterThanOrEqual(TEXT);
-  },
-);
+test("the black is only for the name of the site, and the texts are blue", () => {
+  expect(token("--color-brand")).toBe("#1c1a1e");
+  expect(token("--color-text")).toBe("#1d3a66");
+  const uses = Object.entries(styles)
+    .filter(([file]) => file !== "./tokens.css")
+    .flatMap(([, css]) =>
+      [...css.matchAll(/([^{}]+)\{[^{}]*--color-brand[^{}]*\}/g)].map(
+        ([, selector]) => selector?.trim(),
+      ),
+    );
+  expect(uses).toEqual([".brand"]);
+  for (const text of Object.values(code)) {
+    expect(text).not.toContain("--color-brand");
+  }
+});
+
+const BACKGROUNDS: readonly (readonly [string, Rgb])[] = [
+  ["the page", page],
+  ["the blocks", tinted],
+  ["the context", context],
+  ["the darkest part of the header", darkest],
+  ["the boxes of the header", over("--color-box-on-header", darkest)],
+];
+
+test.each(BACKGROUNDS)("the texts can be read on %s", (_name, background) => {
+  for (const name of [
+    "--color-text",
+    "--color-text-secondary",
+    "--color-accent",
+  ]) {
+    expect(contrast(hex(name), background)).toBeGreaterThanOrEqual(TEXT);
+  }
+});
 
 test("the main text can also be read on a crisis band of the header", () => {
   expect(contrast(hex("--color-text"), darkestBand)).toBeGreaterThanOrEqual(
@@ -78,25 +114,17 @@ test("the main text can also be read on a crisis band of the header", () => {
   );
 });
 
-test.each(["--color-text", "--color-text-secondary", "--color-accent"])(
-  "%s can be read on the grey of the notes",
-  (name) => {
-    expect(contrast(hex(name), context)).toBeGreaterThanOrEqual(TEXT);
-  },
-);
-
-test("the texts, the buttons and the charts can be seen under the blocks", () => {
-  const tinted = hex("--color-tinted");
-  for (const name of [
-    "--color-text",
-    "--color-text-secondary",
-    "--color-accent",
-  ]) {
-    expect(contrast(hex(name), tinted)).toBeGreaterThanOrEqual(TEXT);
+// The thin lines and the light end of the bar of a distance are decoration
+// (section 8): the 3 is for the lines of the data, the dots and the edges of
+// the buttons.
+test.each([
+  ["the page", page],
+  ["the blocks", tinted],
+  ["a crisis", crisis],
+])("the lines, the dots and the buttons stand out on %s", (_name, colour) => {
+  for (const name of ["--color-accent", "--color-today"]) {
+    expect(contrast(hex(name), colour)).toBeGreaterThanOrEqual(GRAPHIC);
   }
-  expect(contrast(hex("--color-today"), tinted)).toBeGreaterThanOrEqual(
-    GRAPHIC,
-  );
 });
 
 test("on a phone, only the front page has less room between its sections", () => {
@@ -112,17 +140,10 @@ test("on a phone, only the front page has less room between its sections", () =>
   expect(uses).toEqual([".front"]);
 });
 
-test("the small charts stand out on white and on a crisis", () => {
-  const band = hex("--color-crisis");
-  expect(contrast(hex("--color-accent"), band)).toBeGreaterThanOrEqual(GRAPHIC);
-  expect(contrast(hex("--color-today"), page)).toBeGreaterThanOrEqual(GRAPHIC);
-  expect(contrast(hex("--color-today"), band)).toBeGreaterThanOrEqual(GRAPHIC);
-});
-
 // Section 8. The dot lies on the band, inside the O (Brand.test.tsx).
 test("the name and the dot of the brand stand out on their band", () => {
   const title = hex("--color-title-band");
-  expect(contrast(hex("--color-text"), title)).toBeGreaterThanOrEqual(TEXT);
+  expect(contrast(hex("--color-brand"), title)).toBeGreaterThanOrEqual(TEXT);
   expect(contrast(hex("--color-today"), title)).toBeGreaterThanOrEqual(GRAPHIC);
 });
 
@@ -141,7 +162,9 @@ test("Gloock is only used in the name of the site", () => {
 });
 
 test("white text can be read on the buttons", () => {
-  expect(contrast(page, hex("--color-accent"))).toBeGreaterThanOrEqual(TEXT);
+  expect(
+    contrast(hex("--color-white"), hex("--color-accent")),
+  ).toBeGreaterThanOrEqual(TEXT);
 });
 
 test("the line and the latest point stand out as graphics", () => {
@@ -184,8 +207,8 @@ test("finds any text in orange, also among other selectors", () => {
 });
 
 // Rule P7 of docs/diseno/especificacion-pantallas.md. On the header, 3.1:1 is
-// not enough. App.test.tsx checks that this label is on white.
-test("the dark orange is only the text of «Hoy», which is on white", () => {
+// not enough. App.test.tsx checks that this label is on the page.
+test("the dark orange is only the text of «Hoy», which is on the page", () => {
   expect(Object.keys(styles)).toContain("./indicatorPage.css");
   expect(Object.values(styles).flatMap(orangeTexts)).toEqual([
     ".distance-today-label",
