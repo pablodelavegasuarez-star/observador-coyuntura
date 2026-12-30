@@ -1,4 +1,4 @@
-// The two questions the site asks the API.
+// The three questions the site asks the API.
 import { isFrontPage } from "./frontPage";
 import {
   isIndicator,
@@ -7,6 +7,7 @@ import {
   type IndicatorId,
 } from "./indicator";
 import { loadAnswer } from "./loadAnswer";
+import { isMoments, type Moments } from "./moments";
 
 export function loadIndicator(
   id: IndicatorId,
@@ -18,6 +19,25 @@ export function loadIndicator(
   return loadAnswer(
     import.meta.env.VITE_API_BASE_URL,
     `/indicators/${id}`,
+    isRequested,
+    cancelled,
+  );
+}
+
+/** Today against the other periods. It has to be about the same indicator and
+    the same measure, or it would be compared with something else. */
+export function loadMoments(
+  { id, frequency, comparison_basis: basis }: Indicator,
+  cancelled: AbortSignal,
+): Promise<Moments | null> {
+  const isRequested = (data: unknown): data is Moments =>
+    isMoments(data) &&
+    data.id === id &&
+    data.frequency === frequency &&
+    data.basis === basis;
+  return loadAnswer(
+    import.meta.env.VITE_API_BASE_URL,
+    `/indicators/${id}/moments`,
     isRequested,
     cancelled,
   );

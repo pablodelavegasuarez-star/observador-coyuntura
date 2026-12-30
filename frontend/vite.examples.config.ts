@@ -7,17 +7,31 @@ import {
   exampleOf,
   frontPageExample,
   listExample,
+  momentsOf,
   monthlyExample,
+  monthlyMoments,
   noDataExample,
+  noDataMoments,
 } from "./src/test/examples";
 
 const EXAMPLES = {
-  complete: { unemployment: monthlyExample, port: 5174 },
-  "no-data": { unemployment: noDataExample, port: 5175 },
+  complete: {
+    unemployment: monthlyExample,
+    moments: monthlyMoments,
+    port: 5174,
+  },
+  "no-data": {
+    unemployment: noDataExample,
+    moments: noDataMoments,
+    port: 5175,
+  },
 };
 
 /** Those without an example of their own repeat the figures of another one. */
-function exampleApi(unemployment: typeof monthlyExample): Plugin {
+function exampleApi(
+  unemployment: typeof monthlyExample,
+  moments: typeof monthlyMoments,
+): Plugin {
   return {
     name: "example-api",
     configureServer(server) {
@@ -29,6 +43,11 @@ function exampleApi(unemployment: typeof monthlyExample): Plugin {
         });
       };
       for (const { id } of listExample.indicators) {
+        // Before the indicator, whose address is the start of this one.
+        answer(
+          `/indicators/${id}/moments`,
+          id === moments.id ? moments : momentsOf(id),
+        );
         answer(
           `/indicators/${id}`,
           id === unemployment.id ? unemployment : exampleOf(id),
@@ -55,9 +74,9 @@ export default defineConfig(({ command, mode }) => {
   if (mode !== "complete" && mode !== "no-data") {
     throw new Error("Unknown example: use --mode complete or --mode no-data.");
   }
-  const { unemployment, port } = EXAMPLES[mode];
+  const { unemployment, moments, port } = EXAMPLES[mode];
   return {
-    plugins: [react(), exampleApi(unemployment)],
+    plugins: [react(), exampleApi(unemployment, moments)],
     define: {
       "import.meta.env.VITE_API_BASE_URL": JSON.stringify(
         `http://localhost:${String(port)}`,

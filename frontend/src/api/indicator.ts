@@ -63,7 +63,7 @@ export function firstYear(data: Indicator): string {
 }
 
 const FIRST_PERIOD = { M: "2000-01", Q: "2000-Q1" } as const;
-const PERIOD = {
+export const PERIOD = {
   M: /^\d{4}-(0[1-9]|1[0-2])$/,
   Q: /^\d{4}-Q[1-4]$/,
 } as const;
@@ -88,20 +88,20 @@ export function isListOf(data: unknown, check: Check): data is unknown[] {
   return Array.isArray(data) && data.every(check);
 }
 
-function orNull(check: Check): Check {
+export function orNull(check: Check): Check {
   return (data) => data === null || check(data);
 }
 
 // The API rounds. A number with more decimals than announced is rejected,
 // because showing it would mean rounding it here.
-function hasDecimals(decimals: number): Check {
+export function hasDecimals(decimals: number): Check {
   return (data) =>
     typeof data === "number" &&
     Number.isFinite(data) &&
     Number(data.toFixed(decimals)) === data;
 }
 
-function isDecimals(data: unknown): data is number {
+export function isDecimals(data: unknown): data is number {
   return data === 0 || data === 1 || data === 2;
 }
 
@@ -109,11 +109,11 @@ function isPercentile(data: unknown): boolean {
   return hasDecimals(1)(data) && Number(data) >= 0 && Number(data) <= 100;
 }
 
-function isChangeUnit(data: unknown): boolean {
+export function isChangeUnit(data: unknown): boolean {
   return data === "%" || data === "p. p." || data === "puntos";
 }
 
-function isComparisonBasis(data: unknown): boolean {
+export function isComparisonBasis(data: unknown): boolean {
   return data === "point" || data === "average";
 }
 
@@ -139,7 +139,7 @@ function isSource(data: unknown): boolean {
   );
 }
 
-function periodAfter(period: string, frequency: Frequency): string {
+export function periodAfter(period: string, frequency: Frequency): string {
   const year = Number(period.slice(0, 4));
   if (frequency === "Q") {
     const quarter = Number(period.slice(6));
@@ -163,7 +163,7 @@ function isObservation(isPeriod: Check, isLevel: Check): Check {
 
 // Every period from the first one, in order and without jumps: a skipped one
 // would be drawn as if the line were continuous instead of leaving a gap.
-function isWithoutJumps(
+export function isWithoutJumps(
   series: readonly unknown[],
   start: string,
   frequency: Frequency,
