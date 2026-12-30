@@ -61,7 +61,8 @@ export default function HistoryDetails({ data }: Props): JSX.Element {
         <ul>
           {crisisEpisodes(data).map(({ label, first, last }) => (
             <li key={label}>
-              <strong>{label}</strong>: {formatRange(first, last)}
+              <strong className="name">{label}</strong>:{" "}
+              {formatRange(first, last)}
             </li>
           ))}
         </ul>
@@ -71,7 +72,7 @@ export default function HistoryDetails({ data }: Props): JSX.Element {
             <ul>
               {[...notes].map(([note, ranges]) => (
                 <li key={note}>
-                  <strong>{note}</strong>:{" "}
+                  {note}:{" "}
                   {ranges
                     .map(({ first, last }) =>
                       first === last

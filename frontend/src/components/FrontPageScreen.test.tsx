@@ -80,6 +80,10 @@ test("shows the texts of the API and its order, without choosing", async () => {
   expect(items[0]?.textContent).toContain("Compraventa de viviendas");
   expect(items[0]?.textContent).toMatch(/\+11,7 % en un año\*/);
   expect(items[0]?.textContent).toContain("Ninguna bajada mayor desde 2008");
+  // The sentences that explain go in italics.
+  expect(items[0]?.querySelector(".explanation")?.textContent).toBe(
+    "Ninguna bajada mayor desde 2008",
+  );
   expect(unusual.textContent).toContain(
     "No significa que sean buenos ni malos.",
   );
@@ -170,17 +174,43 @@ test("each box has its unit as the API sends it, and the change of its card", as
   expect(box("Tasa de paro").textContent).toBe(
     "Tasa de paro21,2 % (p)(dato provisional) de la población activa−3,6 puntos* (calculado por nosotros) (p)(dato provisional) en un añoOctubre de 2026, Eurostat",
   );
-  expect(box("Tasa de paro").querySelector("svg")?.dataset.shape).toBe("down");
 });
 
-test("a box without a latest value says so, without symbol or dot", async () => {
+// Rule P15: the sign, and no triangles or other symbols of direction.
+test.each([
+  [0.1, "+0,1 puntos"],
+  [-0.8, "−0,8 puntos"],
+  [0, "0,0 puntos"],
+])("the change %d is written with its sign everywhere", async (value, text) => {
+  const example = exampleOf("unemployment-rate")!;
+  answers["unemployment-rate"] = () =>
+    jsonResponse({
+      ...example,
+      yearly_change: { ...example.yearly_change, value },
+    });
+  await visit();
+  const card = within(region("Los 15 indicadores")).getAllByRole(
+    "listitem",
+  )[4]!;
+  for (const item of [box("Tasa de paro"), card]) {
+    const change = within(item).getByText(
+      new RegExp(`^${text.replace("+", "\\+")}`),
+    );
+    expect(change.tagName).toBe("STRONG");
+    expect(change.closest("[aria-hidden]")).toBeNull();
+  }
+  expect(document.querySelector("[data-shape]")).toBeNull();
+  expect(document.body.textContent).not.toMatch(/[▲▼△▽↑↓]/);
+});
+
+test("a box without a latest value says so, without a dot", async () => {
   answers["unemployment-rate"] = () => jsonResponse(noDataExample);
   await visit();
   const item = box("Tasa de paro");
   expect(item.textContent).toContain(
     "sin dato de la población activasin dato en un año",
   );
-  expect(item.querySelector(".change-symbol, .today-dot")).toBeNull();
+  expect(item.querySelector(".today-dot")).toBeNull();
 });
 
 test("if the front page fails, the figures and the 15 are still there", async () => {

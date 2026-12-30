@@ -49,16 +49,14 @@ export default function LatestData({ data }: Props): JSX.Element {
           <ChangeBox term="Frente a hace un año" change={yearly} data={data} />
         )}
       </div>
-      <p className="latest-place">
+      <p className="latest-place explanation">
         {percentile === null ? (
           `Posición en su historia: ${NO_DATA}.`
         ) : (
           <>
             Ha sido más bajo en el{" "}
-            <strong className="unbroken">
-              {formatNumber(percentile, 1)} %
-            </strong>{" "}
-            de los {many} desde {firstYear(data)}.
+            <span className="unbroken">{formatNumber(percentile, 1)} %</span> de
+            los {many} desde {firstYear(data)}.
           </>
         )}
       </p>

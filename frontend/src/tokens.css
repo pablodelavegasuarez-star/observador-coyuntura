@@ -17,6 +17,8 @@
   --color-crisis-on-header: rgba(178, 58, 22, 0.17);
   /* Boxes on the header. */
   --color-box-on-header: rgba(255, 255, 255, 0.62);
+  /* Band of the name of the site, and the bands of its drawing. */
+  --color-title-band: #f5b390;
   --color-brand-band: rgba(178, 58, 22, 0.2);
 
   --header-start: #fff1e6;
@@ -29,6 +31,8 @@
     var(--header-end) 100%
   );
 
+  /* Only for the name of the site. */
+  --font-brand: "Gloock", "Gloock Fallback", Georgia, serif;
   --font-title:
     "STIX Two Text Variable", "STIX Two Text Fallback", Georgia, serif;
   --font-body:
@@ -36,7 +40,7 @@
 
   --size-small: 0.875rem;
   --size-navigation: 0.9375rem;
-  --size-brand: 1.5625rem;
+  --size-brand: 2rem;
   --size-body: 1rem;
   --size-subtitle: 1.25rem;
   --size-title: 1.75rem;
@@ -49,6 +53,7 @@
   --size-difference: 1.5rem;
   /* Front page. */
   --size-headline: 2.25rem;
+  --size-lead-difference: 1rem;
   --size-fixed-figure: 2.625rem;
   --size-card-figure: 1.75rem;
   /* A change in its box. */
@@ -63,6 +68,8 @@
   --space-m: 1rem;
   --space-l: 1.5rem;
   --space-xl: 2.5rem;
+  /* Above and below the name of the site. */
+  --space-brand: 0.75rem;
   /* On each side of the page. */
   --space-page: 1rem;
   /* Above and below each section, and between columns. */
@@ -98,6 +105,7 @@
 /* The four figures go two by two. */
 @media (min-width: 22.5rem) {
   :root {
+    --size-brand: 2.375rem;
     --height-fixed: 14.75rem;
   }
 }
@@ -112,7 +120,6 @@
 @media (min-width: 40rem) {
   :root {
     --space-page: 2rem;
-    --size-brand: 1.875rem;
     --height-update: 2.5625rem;
     --height-figures: 15.75rem;
     --height-fixed: 10.625rem;
@@ -122,7 +129,10 @@
 /* Room for two columns. */
 @media (min-width: 56rem) {
   :root {
+    --size-brand: 3.5rem;
+    --space-brand: 1rem;
     --size-headline: 2.75rem;
+    --size-lead-difference: 1.125rem;
     --size-fixed-figure: 3.75rem;
     --size-section: 2.25rem;
     --size-section-context: 1.875rem;
@@ -145,6 +155,7 @@
 
 @media (min-width: 70rem) {
   :root {
+    --size-brand: 4.375rem;
     --size-headline: 3.25rem;
     --size-figure: 5.5rem;
     --height-figures: 19.8125rem;
@@ -165,7 +176,6 @@
 /* On the narrowest phones, the longest texts take one line more. */
 @media (max-width: 22rem) {
   :root {
-    --size-brand: 1.3125rem;
     --height-figures: 12.0625rem;
     --height-change: 5.3125rem;
     --height-lead: 49rem;

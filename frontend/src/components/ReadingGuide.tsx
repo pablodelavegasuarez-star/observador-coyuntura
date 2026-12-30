@@ -25,7 +25,7 @@ export default function ReadingGuide({ data }: Props): JSX.Element {
       <div className="guide">
         <div>
           <h3>Qué mide</h3>
-          <p>{data.what_it_measures}.</p>
+          <p className="explanation">{data.what_it_measures}.</p>
           {data.technical_name !== null && (
             <p>Nombre técnico: {data.technical_name}.</p>
           )}

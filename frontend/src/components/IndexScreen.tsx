@@ -27,7 +27,9 @@ function Blocks({ list }: { readonly list: IndicatorList }): JSX.Element {
                 own === block &&
                 page && (
                   <li key={id}>
-                    <Link href={pagePath(page)}>{name}</Link>
+                    <Link className="name" href={pagePath(page)}>
+                      {name}
+                    </Link>
                   </li>
                 )
               );

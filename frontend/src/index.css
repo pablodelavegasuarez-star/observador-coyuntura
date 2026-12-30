@@ -108,6 +108,12 @@ button {
   font-size: var(--size-section-context);
 }
 
+.page-context h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 /* The mark of today, the same as in the charts. */
 .today-dot {
   display: inline-block;
@@ -117,17 +123,13 @@ button {
   background: var(--color-today);
 }
 
-/* The line goes from side to side; the contents, as wide as the page. */
-.site-bar {
-  border-bottom: var(--width-line) solid var(--color-line-on-header);
+/* The name of the site, on its own band from side to side. */
+.brand-strip {
+  background: var(--color-title-band);
 }
 
-.site {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-xl);
-  align-items: center;
-  justify-content: space-between;
+.brand,
+.site-links {
   box-sizing: border-box;
   max-width: var(--width-content);
   margin: 0 auto;
@@ -138,14 +140,20 @@ button {
   display: flex;
   gap: 0.35em;
   align-items: center;
-  padding: var(--space-m) 0 var(--space-s);
+  padding-top: var(--space-brand);
+  padding-bottom: var(--space-brand);
   color: var(--color-text);
-  font-family: var(--font-title);
+  font-family: var(--font-brand);
   font-size: var(--size-brand);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.05;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* In two lines it always breaks at the same place. */
+.brand-end {
+  display: block;
 }
 
 .brand svg {
@@ -170,10 +178,13 @@ button {
   fill: var(--color-today);
 }
 
-/* On a phone they go together to the second line. */
+/* The line goes from side to side; the pages, as wide as the contents. */
+.site-bar {
+  border-bottom: var(--width-line) solid var(--color-line-on-header);
+}
+
 .site-links {
   display: flex;
-  flex-basis: 100%;
   gap: var(--space-l);
 }
 
@@ -195,19 +206,23 @@ button {
   font-weight: 700;
 }
 
-@media (min-width: 40rem) {
-  .brand {
-    padding: var(--space-m) 0;
+@media (min-width: 56rem) {
+  .brand-end {
+    display: inline;
   }
+}
 
-  .site-links {
-    flex-basis: auto;
-    align-self: flex-end;
-  }
+/* Each font has its work: section 8 of docs/diseno/especificacion-pantallas.md.
+   The sentences that explain go in the italic of the titles. */
+.explanation {
+  font-family: var(--font-title);
+  font-style: italic;
+  font-weight: 400;
+}
 
-  .site-links a {
-    padding: 1.25rem 0 1.125rem;
-  }
+/* Names of indicators and crises. */
+.name {
+  font-weight: 600;
 }
 
 .note {
@@ -244,13 +259,6 @@ button {
 .change-value {
   color: var(--color-accent);
   font-weight: 700;
-}
-
-.change-symbol {
-  width: 0.65em;
-  height: 0.65em;
-  margin-right: 0.35em;
-  fill: var(--color-accent);
 }
 
 .change-box .provisional {
@@ -296,8 +304,4 @@ td {
   border-bottom: var(--width-line) solid var(--color-line);
   font-weight: 400;
   text-align: left;
-}
-
-thead th {
-  font-weight: 600;
 }

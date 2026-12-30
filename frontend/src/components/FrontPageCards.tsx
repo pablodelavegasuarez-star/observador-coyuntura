@@ -126,7 +126,7 @@ export function UnusualIndicator({
       ) : (
         <PieceStatus name={page.name} data={data} onRetry={onRetry} />
       )}
-      <p>{keepTogether(item.phrase)}</p>
+      <p className="explanation">{keepTogether(item.phrase)}</p>
       {data && <PeriodAndSource data={data} />}
     </li>
   );
@@ -139,7 +139,7 @@ function Card({ page, data, onRetry }: PieceProps): JSX.Element {
       <h4>
         <Link href={pagePath(page)}>{page.name}</Link>
       </h4>
-      <p className="measures">{data?.what_it_measures}</p>
+      <p className="measures explanation">{data?.what_it_measures}</p>
       {data ? (
         <>
           <div className="card-data">

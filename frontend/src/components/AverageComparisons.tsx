@@ -20,10 +20,10 @@ function Averages({ data }: Props): JSX.Element {
         {year} con la de los {year} hasta justo antes de cada crisis. Pueden no
         coincidir cuando el dato estaba cambiando deprisa.
       </p>
-      <dl className="facts">
+      <dl className="facts averages">
         {data.comparisons.map(({ label, average }) => (
           <div key={label}>
-            <dt>Crisis de {label}</dt>
+            <dt className="name">Crisis de {label}</dt>
             <dd>
               <strong>
                 <DifferenceText
