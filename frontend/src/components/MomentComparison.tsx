@@ -11,6 +11,7 @@ import {
   currentLabel,
   formatAgainst,
   formatCompared,
+  formatLevelWithUnit,
   formatPartOfYear,
   formatPeriod,
   formatShortPeriod,
@@ -123,6 +124,11 @@ function todayIsRecord(moments: Moments, record: RecordKind): string {
     : `La media de los ${currentLabel(moments).toLowerCase()} es la más ${word}a desde ${year ?? ""}`;
 }
 
+/** "3.er trimestre de 2026: 359.294 millones de euros" */
+function currentFigure(moments: Moments, period: string): string {
+  return `${capitalise(formatCompared(period, moments))}: ${formatLevelWithUnit(moments.current.value, moments)}`;
+}
+
 function drawResult({
   data,
   moments,
@@ -199,7 +205,9 @@ function Content({
   const record = choice.todayIs && todayIsRecord(moments, choice.todayIs);
   const { sentence, row } = drawResult({ data, moments, shown });
   const heard = record ? (
-    <p className="visually-hidden">{record}.</p>
+    <p className="visually-hidden">
+      {record}. {currentFigure(moments, formatPeriod(moments.current.period))}.
+    </p>
   ) : (
     sentence
   );
@@ -215,9 +223,12 @@ function Content({
       <div role="status">{choice.isNew && heard}</div>
       {!choice.isNew && heard}
       {record ? (
-        <p className="moment-record" aria-hidden="true">
-          {record}
-        </p>
+        <div aria-hidden="true">
+          <p className="moment-record">{record}</p>
+          <p className="moment-record-figure">
+            {currentFigure(moments, formatShortPeriod(moments.current.period))}
+          </p>
+        </div>
       ) : (
         row
       )}

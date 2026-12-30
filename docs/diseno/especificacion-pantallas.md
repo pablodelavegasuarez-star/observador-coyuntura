@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 13.1 (tamaño del título de «Compara con otro momento», textos y casos que faltaban en §5.2 y §5.4, y contradicciones corregidas)
+- **Versión:** 13.2 (periodo y valor actuales bajo la frase del récord, en §5.4)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -341,6 +341,8 @@ En las 15 fichas y en los grupos del paro. Los datos llegan ya calculados de `GE
 - **Se elige** el mes y el año, o el trimestre y el año en las series trimestrales, con dos desplegables normales del navegador. Al entrar sale hace un año. 2026-12-30. **Decide: Pablo.**
 - **Botones «El más alto» y «El más bajo»:** eligen el periodo que da la API en `highest` y `lowest`, y los desplegables cambian a esa fecha. 2026-12-30. **Decide: Pablo.**
 - **Si el récord es el dato actual,** no se compara hoy con hoy: en lugar de la fila sale «Hoy es el dato más alto desde 2000» o «más bajo»; en la compraventa, «La media de los últimos 12 meses es la más alta desde 2007» o «la más baja». El año es el del primer dato que se compara. Los desplegables no cambian, y al elegir una fecha vuelve la fila. 2026-12-30. **Decide: Pablo.**
+- **Debajo de esa frase,** en texto secundario, el periodo y el valor actuales con su unidad: «3.er trimestre de 2026: 359.294 millones de euros», «Octubre de 2026: 10,3 % de la población activa» o, en la compraventa, «12 meses hasta octubre de 2026: 56.427 viviendas al mes de media». El lector de pantalla también la oye. El alto reservado no cambia. 2026-12-30. **Decide: Pablo.**
+  - La unidad va en su forma corta. Si la de la API es larga o no se lee como una frase, la de la tabla del §4.4: «millones de euros», «índice 103,6 (2021 = 100)», «puntos», «% anual» y «% de la renta». Las demás, como llegan de la API. 2026-12-30. **Decide: Pablo.**
 - **La fila:** el periodo elegido («Febrero de 2013») y debajo «El momento que has elegido»; la barra; y la diferencia en grande con «frente a febrero de 2013» debajo o, si es 0,0, «Igual*» con «que en febrero de 2013» (P15). En la compraventa, «12 meses hasta febrero de 2013». 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
 - **Trimestres:** «frente al 2.º trimestre de 2013» o, si es 0,0, «que en el 2.º trimestre de 2013». **En la compraventa:** «frente a los 12 meses hasta febrero de 2013» o «que en los 12 meses hasta febrero de 2013». 2026-12-30. **Decide: Pablo.**
 - **Fechas que se pueden elegir:** solo las de la lista de la API. Al cambiar de año, si ese mes no existe, se pasa al más cercano que sí exista. Un periodo sin valor se puede elegir y dice «Sin dato», sin barra. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**

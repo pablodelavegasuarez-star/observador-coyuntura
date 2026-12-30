@@ -1,3 +1,4 @@
+import contract from "../../../docs/api/contrato-indicadores.md?raw";
 import { expect, test } from "vitest";
 import {
   capitalise,
@@ -15,7 +16,48 @@ import {
   formatUnit,
   isProvisional,
   splitUnit,
+  SHORT_UNITS,
+  formatLevelWithUnit,
 } from "./format";
+
+test.each([
+  [
+    "Millones de euros, volúmenes encadenados (referencia 2020)",
+    0,
+    359294,
+    "359.294 millones de euros",
+  ],
+  ["Índice, 2021 = 100", 1, 103.6, "índice 103,6 (2021 = 100)"],
+  ["% de la población activa", 1, 10.3, "10,3\u00a0% de la población activa"],
+  ["Saldo de respuestas", 1, -1.1, "−1,1 puntos"],
+  ["% de la capacidad", 1, 79.8, "79,8\u00a0% de la capacidad"],
+  ["% del PIB", 1, 41.9, "41,9\u00a0% del PIB"],
+  ["% (tasa interanual)", 1, 5.2, "5,2\u00a0% anual"],
+  ["% de la renta disponible bruta", 1, 11, "11,0\u00a0% de la renta"],
+  ["%", 2, 3.89, "3,89\u00a0%"],
+])(
+  "a level of «%s» with its short unit",
+  (unit, level_decimals, value, text) => {
+    expect(
+      formatLevelWithUnit(value, { unit, level_decimals, basis: "point" }),
+    ).toBe(text);
+    // If the API changes the text of a unit, its short form has to follow.
+    expect(contract).toContain(`| ${unit} |`);
+  },
+);
+
+test("every short unit is one that the API still sends", () => {
+  for (const unit of SHORT_UNITS.keys()) {
+    expect(contract).toContain(`| ${unit} |`);
+  }
+});
+
+test("an average of homes is of each month", () => {
+  const unit = "Número de viviendas";
+  expect(
+    formatLevelWithUnit(56427, { unit, level_decimals: 0, basis: "average" }),
+  ).toBe("56.427 viviendas al mes de media");
+});
 
 test("writes numbers in Spanish with the decimals of the indicator", () => {
   expect(formatNumber(10, 1)).toBe("10,0");

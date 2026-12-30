@@ -90,6 +90,43 @@ export function formatLevel(
   return `${formatNumber(value, data.level_decimals)}${symbol && ` ${symbol}`}`;
 }
 
+/** Units of the API that are long, or that do not read as a sentence, with the
+    words of section 4.4 of the specification of the screens. */
+export const SHORT_UNITS: ReadonlyMap<string, (figure: string) => string> =
+  new Map([
+    [
+      "Millones de euros, volúmenes encadenados (referencia 2020)",
+      (figure) => `${figure} millones de euros`,
+    ],
+    ["Índice, 2021 = 100", (figure) => `índice ${figure} (2021 = 100)`],
+    ["Saldo de respuestas", (figure) => `${figure} puntos`],
+    ["% (tasa interanual)", (figure) => `${figure} anual`],
+    ["% de la renta disponible bruta", (figure) => `${figure} de la renta`],
+    ["Número de viviendas", (figure) => `${figure} viviendas`],
+  ]);
+
+/** A level with its short unit: "359.294 millones de euros", "10,3 % de la
+    población activa", "56.427 viviendas al mes de media". */
+export function formatLevelWithUnit(
+  value: number | null,
+  data: {
+    readonly unit: string;
+    readonly level_decimals: number;
+    readonly basis: Indicator["comparison_basis"];
+  },
+): string {
+  const figure = formatLevel(value, data);
+  if (value === null) {
+    return figure;
+  }
+  const { rest } = splitUnit(data.unit);
+  const text =
+    SHORT_UNITS.get(data.unit)?.(figure) ?? `${figure}${rest && ` ${rest}`}`;
+  return keepTogether(
+    data.basis === "average" ? `${text} al mes de media` : text,
+  );
+}
+
 /** A change or a difference on screen (rule P15): "−0,5 puntos", or "Igual" if
     what is shown would be 0,0. */
 export function formatChange(

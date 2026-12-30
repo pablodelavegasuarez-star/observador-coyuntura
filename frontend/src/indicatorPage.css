@@ -335,11 +335,19 @@
   text-decoration: underline;
 }
 
+/* On a computer, in one line: in two it would need more than its place. */
 .moment-record {
+  max-width: none;
   font-family: var(--font-title);
   font-size: var(--size-difference);
   font-weight: 600;
   line-height: 1.2;
+}
+
+.sheet .moment-record-figure {
+  margin-top: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
 }
 
 /* On a phone, its name is always over the other text: a longer month does not

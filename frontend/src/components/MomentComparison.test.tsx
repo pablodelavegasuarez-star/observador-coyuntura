@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import App from "../App";
+import { addSiteStyles } from "../test/siteStyles";
 import { INDICATOR_PAGES, pagePath } from "../pages";
 import { jsonResponse, pretendApi } from "../test/api";
 import {
@@ -181,20 +182,30 @@ describe("if today is the record", () => {
   test.each([
     ["El más alto", "Hoy es el dato más alto desde 2000"],
     ["El más bajo", "Hoy es el dato más bajo desde 2000"],
-  ])("«%s» says so, without a row", async (button, sentence) => {
-    answers[UNEMPLOYMENT] = () =>
-      jsonResponse({ ...monthlyMoments, highest: today, lowest: today });
-    await visit();
-    press(button);
-    expect(part().querySelector(".moment-record")?.textContent).toBe(sentence);
-    expect(row()).toBeNull();
-    expect(heard()).toBe(`${sentence}.`);
-    expect([chosen("Mes"), chosen("Año")]).toEqual(["Octubre", "2025"]);
+  ])(
+    "«%s» says so with its figure, without a row",
+    async (button, sentence) => {
+      answers[UNEMPLOYMENT] = () =>
+        jsonResponse({ ...monthlyMoments, highest: today, lowest: today });
+      await visit();
+      press(button);
+      expect(part().querySelector(".moment-record")?.textContent).toBe(
+        sentence,
+      );
+      expect(row()).toBeNull();
+      const figure = "Octubre de 2026: 21,2\u00a0% de la población activa";
+      expect(
+        part().querySelector(".moment-record + .moment-record-figure")
+          ?.textContent,
+      ).toBe(figure);
+      expect(heard()).toBe(`${sentence}. ${figure}.`);
+      expect([chosen("Mes"), chosen("Año")]).toEqual(["Octubre", "2025"]);
 
-    choose("Año", "2013");
-    expect(row()?.name).toContain("Octubre de 2013");
-    expect(part().querySelector(".moment-record")).toBeNull();
-  });
+      choose("Año", "2013");
+      expect(row()?.name).toContain("Octubre de 2013");
+      expect(part().querySelector(".moment-record")).toBeNull();
+    },
+  );
 
   test("with averages, it speaks of the average", async () => {
     answers["home-sales/moments"] = () =>
@@ -202,11 +213,27 @@ describe("if today is the record", () => {
     await visit("/indicadores/compraventa-de-viviendas");
     press("El más alto");
     expect(heard()).toBe(
-      "La media de los últimos 12 meses es la más alta desde 2007.",
+      "La media de los últimos 12 meses es la más alta desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media.",
     );
     press("El más bajo");
     expect(heard()).toBe(
-      "La media de los últimos 12 meses es la más baja desde 2007.",
+      "La media de los últimos 12 meses es la más baja desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media.",
+    );
+  });
+
+  test("in quarters, the short name is seen and the whole one is heard", async () => {
+    answers["gdp/moments"] = () =>
+      jsonResponse({
+        ...quarterlyMoments,
+        highest: { period: "2026-Q3", is_current: true },
+      });
+    await visit("/indicadores/pib");
+    press("El más alto");
+    expect(part().querySelector(".moment-record-figure")?.textContent).toBe(
+      "3.er trimestre de 2026: 144.980 millones de euros",
+    );
+    expect(heard()).toBe(
+      "Hoy es el dato más alto desde 2000. Tercer trimestre de 2026: 144.980 millones de euros.",
     );
   });
 
@@ -378,6 +405,64 @@ describe("on another group", () => {
     await within(part()).findByLabelText("Mes");
     expect(fold().open).toBe(true);
   });
+
+  test("on a phone it is still unfolded when the group itself was late", async () => {
+    onAPhone();
+    let arrive = (): void => undefined;
+    answers["unemployment-rate-men"] = () =>
+      new Promise((resolve) => {
+        arrive = () => {
+          resolve(jsonResponse(exampleOf("unemployment-rate-men")));
+        };
+      });
+    await visit();
+    const fold = part().querySelector<HTMLDetailsElement>("details")!;
+    fold.open = true;
+    fireEvent(fold, new Event("toggle"));
+    goTo(/^Hombres/);
+    // Without the data of the group, the whole part goes away.
+    expect(screen.queryByRole("region", { name: TITLE })).toBeNull();
+    arrive();
+    await screen.findByRole("region", { name: TITLE });
+    expect(part().querySelector("details")?.open).toBe(true);
+  });
+});
+
+/** The height that the style sheets keep for the content of this part. */
+function keptHeight(): number {
+  const place = part().querySelector(".moment");
+  return place ? parseFloat(getComputedStyle(place).minHeight) : NaN;
+}
+
+test("its place is kept while it loads, if it fails and with any content", async () => {
+  onTestFinished(addSiteStyles());
+  let arrive: (answer: Response) => void = () => undefined;
+  answers[UNEMPLOYMENT] = () =>
+    new Promise((resolve) => {
+      arrive = resolve;
+    });
+  open("/indicadores/tasa-de-paro");
+  render(<App />);
+  await screen.findByRole("heading", { name: "Hoy frente a las crisis" });
+  expect(part().textContent).toContain("Cargando");
+  const kept = keptHeight();
+  expect(kept).toBeGreaterThan(0);
+
+  arrive(jsonResponse({}, 503));
+  await within(part()).findByText("No disponible.");
+  expect(keptHeight()).toBe(kept);
+
+  answers[UNEMPLOYMENT] = () =>
+    jsonResponse({
+      ...monthlyMoments,
+      highest: { period: "2026-10", is_current: true },
+    });
+  fireEvent.click(within(part()).getByRole("button", { name: /^Reintentar/ }));
+  expect(keptHeight()).toBe(kept);
+  await within(part()).findByLabelText("Mes");
+  expect(keptHeight()).toBe(kept);
+  press("El más alto");
+  expect(keptHeight()).toBe(kept);
 });
 
 test("on a computer it is open", async () => {
