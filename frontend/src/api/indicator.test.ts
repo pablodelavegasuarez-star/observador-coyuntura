@@ -78,6 +78,7 @@ describe("rejects", () => {
     ["a negative percentile", { ...example, percentile: -0.1 }],
     ["more decimals than announced", { ...example, level_decimals: 0 }],
     ["a minimum with extra decimals", { ...example, history_minimum: 20.01 }],
+    ["an unknown basis", { ...example, comparison_basis: "median" }],
     ["an empty series", { ...example, series: [] }],
     ["a series that starts later", { ...example, series: series.slice(1) }],
     [

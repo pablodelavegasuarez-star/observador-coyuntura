@@ -25,6 +25,7 @@ from observatorio.analytics.episodes import (
     compare_averages,
     compare_points,
 )
+from observatorio.analytics.moments import ComparisonBasis, compare_moments
 from observatorio.analytics.percentiles import percentile
 from observatorio.analytics.series import Frequency, Observation, Series, shift_months
 from observatorio.api.definitions import (
@@ -41,6 +42,11 @@ from observatorio.api.indicator_models import (
     MonthlyIndicatorResponse,
     QuarterlyIndicatorResponse,
 )
+from observatorio.api.moments_models import (
+    MomentsResponse,
+    MonthlyMomentsResponse,
+    QuarterlyMomentsResponse,
+)
 from observatorio.api.texts import TEXTS
 from observatorio.ingestion.catalogue import load_catalogue
 
@@ -49,9 +55,18 @@ QUARTERLY = "indicator-quarterly.fictitious.json"
 NOT_CALCULATED = "indicator-change-not-calculated.fictitious.json"
 LIST = "indicator-list.fictitious.json"
 INDICATORS = [MONTHLY, QUARTERLY, NOT_CALCULATED]
+# Each one compares the periods of the example of the same indicator.
+MOMENTS = {
+    "moments-monthly.fictitious.json": MONTHLY,
+    "moments-quarterly.fictitious.json": QUARTERLY,
+    "moments-averages.fictitious.json": NOT_CALCULATED,
+}
 
 ADAPTER: TypeAdapter[MonthlyIndicatorResponse | QuarterlyIndicatorResponse] = (
     TypeAdapter(IndicatorResponse)
+)
+MOMENTS_ADAPTER: TypeAdapter[MonthlyMomentsResponse | QuarterlyMomentsResponse] = (
+    TypeAdapter(MomentsResponse)
 )
 CONTRACT = (API_DOCS / "contrato-indicadores.md").read_text(encoding="utf-8")
 
@@ -115,6 +130,52 @@ def test_example_follows_the_contract(name: str) -> None:
 
     # Writing it back gives the same JSON: nothing was converted or dropped.
     assert validate(document).model_dump(mode="json") == document
+
+
+@pytest.mark.parametrize("name", MOMENTS)
+def test_moments_example_follows_the_contract(name: str) -> None:
+    document = load(name)
+
+    answer = MOMENTS_ADAPTER.validate_json(json.dumps(document))
+    assert answer.model_dump(mode="json") == document
+
+
+@pytest.mark.parametrize("change", ["missing", "unknown"])
+@pytest.mark.parametrize(
+    ("name", "path"),
+    [(name, path) for name in MOMENTS for path in objects(load(name))],
+    ids=str,
+)
+def test_moments_reject_a_missing_or_unknown_field(
+    name: str, path: FieldPath, change: str
+) -> None:
+    document = load(name)
+    node = at(document, path)
+    if change == "missing":
+        del node[next(iter(node))]
+    else:
+        node["unknown"] = "x"
+
+    with pytest.raises(ValidationError):
+        MOMENTS_ADAPTER.validate_json(json.dumps(document))
+
+
+@pytest.mark.parametrize(
+    ("name", "field", "value"),
+    [
+        ("moments-monthly.fictitious.json", "period", "2000-Q1"),
+        ("moments-quarterly.fictitious.json", "period", "2000-01"),
+        ("moments-monthly.fictitious.json", "value", 10.25),
+        ("moments-averages.fictitious.json", "value", 10.5),
+        ("moments-monthly.fictitious.json", "difference", 0.25),
+    ],
+)
+def test_moments_reject_a_wrong_value(name: str, field: str, value: object) -> None:
+    document = load(name)
+    document["moments"][0][field] = value
+
+    with pytest.raises(ValidationError):
+        MOMENTS_ADAPTER.validate_json(json.dumps(document))
 
 
 def test_list_example_follows_the_contract() -> None:
@@ -197,6 +258,8 @@ def test_list_rejects_a_missing_or_unknown_field(change: str) -> None:
         (MONTHLY, ("breakdown_of",), "gdp"),
         (MONTHLY, ("what_it_measures",), None),
         (MONTHLY, ("frequency",), "A"),
+        (MONTHLY, ("comparison_basis",), "median"),
+        (MONTHLY, ("comparison_basis",), None),
         (MONTHLY, ("source", "updated_on"), "2026-12-02T11:00:00+01:00"),
         (MONTHLY, ("source", "fetched_on"), None),
     ],
@@ -366,6 +429,46 @@ def test_example_comparisons_match_the_calculations(name: str) -> None:
     ]
 
 
+@pytest.mark.parametrize(("name", "indicator"), MOMENTS.items())
+def test_moments_example_matches_the_calculations(name: str, indicator: str) -> None:
+    document, source = load(name), load(indicator)
+    series = series_of(source)
+    level, change = document["level_decimals"], document["change_decimals"]
+    unit = document["difference_unit"]
+    found = compare_moments(
+        series,
+        ComparisonBasis(document["basis"]),
+        ChangeUnit.PERCENT if unit == "%" else ChangeUnit.POINTS,
+        level,
+    )
+
+    for key in ("id", "frequency", "unit", "level_decimals", "change_decimals"):
+        assert document[key] == source[key]
+    assert document["basis"] == source["comparison_basis"]
+    assert unit == source["yearly_change"]["unit"]
+    assert document["current"]["period"] == source["latest"]["period"]
+    assert exact(document["current"]["value"]) == rounded(found.current.value, level)
+    assert exact(document["minimum"]) == rounded(found.minimum, level)
+    assert exact(document["maximum"]) == rounded(found.maximum, level)
+    for key, record in (("highest", found.highest), ("lowest", found.lowest)):
+        assert record is not None
+        assert document[key] == {
+            "period": period_text(record.period, series.frequency),
+            "is_current": record.is_current,
+        }
+    assert [
+        (m["period"], exact(m["value"]), exact(m["difference"]))
+        for m in document["moments"]
+    ] == [
+        (
+            period_text(m.period, series.frequency),
+            rounded(m.value, level),
+            rounded(m.difference, change),
+        )
+        for m in found.moments
+    ]
+
+
 @pytest.mark.parametrize("name", INDICATORS)
 def test_example_episodes_match_the_specification(name: str) -> None:
     document = load(name)
@@ -442,6 +545,12 @@ def test_example_matches_its_row_of_the_contract(name: str) -> None:
 
 
 # --- The definitions of the API ---
+
+
+def test_only_home_sales_compares_averages() -> None:
+    averages = [d.id for d in DEFINITIONS if d.comparison_basis == "average"]
+
+    assert averages == ["home-sales"]
 
 
 def test_definitions_match_the_first_table_of_the_contract() -> None:

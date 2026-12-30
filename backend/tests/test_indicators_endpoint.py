@@ -1,7 +1,8 @@
-"""GET /indicators and GET /indicators/{id} against the test database.
+"""GET /indicators and what is under it, against the test database.
 
 Contract: docs/api/contrato-indicadores.md. All the data is made up. "Case n"
-is the row n of the table of cases validated by Pablo on 2026-12-28.
+is the row n of the table of cases validated by Pablo on 2026-12-28. The figures
+of GET /indicators/{id}/moments are in test_moments_endpoint.py.
 """
 
 import json
@@ -38,6 +39,7 @@ from observatorio.storage.database import DATABASE_URL_VARIABLE
 from observatorio.storage.models import Observation, Series
 
 URL = "/indicators/unemployment-rate"
+MOMENTS_URL = f"{URL}/moments"
 NOT_ALLOWED = "Operación no permitida."
 NOT_FOUND = "Indicador no encontrado."
 UNKNOWN_PARAMETER = "Parámetro desconocido."
@@ -287,6 +289,9 @@ def test_every_indicator(
     assert body["name"] == definition.texts.name
     assert body["technical_name"] == definition.texts.technical_name
     assert body["what_it_measures"] == definition.texts.what_it_measures
+    assert body["comparison_basis"] == (
+        "average" if definition is HOME_SALES else "point"
+    )
     assert body["late_start"] is None
     assert [item["period"] for item in body["series"]] == every[per_year:]
     assert [c["label"] for c in body["comparisons"]] == ["2008", "2012", "2020"]
@@ -663,6 +668,37 @@ def test_unknown_indicator_is_404(
     assert response.json() == {"detail": NOT_FOUND}
 
 
+@pytest.mark.parametrize("indicator", UNKNOWN_IDS, ids=lambda x: ascii(x[:30]))
+@pytest.mark.parametrize("query", ["", "?unknown=1"])
+def test_moments_of_an_unknown_indicator_is_404(
+    new_client: NewClient, indicator: str, query: str
+) -> None:
+    path = f"/indicators/{quote(indicator, safe='/')}/moments{query}"
+    response = new_client(None).get(path)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": NOT_FOUND}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/indicators/moments",
+        "/indicators//moments",
+        f"{MOMENTS_URL}/",
+        f"{MOMENTS_URL}%0A",
+        f"{MOMENTS_URL}/moments",
+        f"{URL}/Moments",
+    ],
+)
+def test_addresses_that_look_like_moments_are_404(
+    new_client: NewClient, path: str
+) -> None:
+    response = new_client(None).get(path, follow_redirects=False)
+
+    assert (response.status_code, response.json()) == (404, {"detail": NOT_FOUND})
+
+
 def test_undecodable_identifier_is_404(new_client: NewClient) -> None:
     response = new_client(None).get("/indicators/%FF%FE")
 
@@ -775,6 +811,18 @@ def test_list_takes_no_parameters(new_client: NewClient, path: str, query: str) 
     assert response.json() == {"detail": UNKNOWN_PARAMETER}
 
 
+@pytest.mark.parametrize("url", [None, DATABASE_DOWN], ids=["no database", "down"])
+@pytest.mark.parametrize("query", ["from=2008-07", "x=1", "x", "=", "from="])
+def test_moments_take_no_parameters(
+    new_client: NewClient, url: str | None, query: str
+) -> None:
+    """With the database down too, because it is never asked."""
+    response = new_client(url).get(f"{MOMENTS_URL}?{query}")
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": UNKNOWN_PARAMETER}
+
+
 @pytest.mark.usefixtures("long_history")
 def test_no_input_gives_a_500(client: TestClient) -> None:
     """Every odd text in every place; the client raises unexpected errors."""
@@ -800,6 +848,9 @@ def test_no_input_gives_a_500(client: TestClient) -> None:
         URL,
         "/indicators/invented",
         f"{URL}?from=2008-13",
+        MOMENTS_URL,
+        "/indicators/invented/moments",
+        f"{MOMENTS_URL}?x=1",
     ],
 )
 def test_other_methods_are_405(new_client: NewClient, method: str, path: str) -> None:
@@ -820,15 +871,21 @@ def assert_unavailable(client: TestClient, url: str = URL) -> None:
     assert client.get("/health").json() == {"status": "ok"}
 
 
+def assert_both_unavailable(client: TestClient, url: str = URL) -> None:
+    """The indicator and its moments need the same series."""
+    assert_unavailable(client, url)
+    assert_unavailable(client, f"{url}/moments")
+
+
 def test_series_not_in_the_database_is_503(client: TestClient) -> None:
-    assert_unavailable(client)
+    assert_both_unavailable(client)
 
 
 def test_series_never_downloaded_is_503(
     client: TestClient, clean_engine: Engine
 ) -> None:
     store(clean_engine, {"2000-01": ("10", None)}, fetched=None)
-    assert_unavailable(client)
+    assert_both_unavailable(client)
 
 
 @pytest.mark.parametrize("values", [{}, {"1999-12": ("10", None)}])
@@ -836,7 +893,7 @@ def test_no_period_since_2000_is_503(
     client: TestClient, clean_engine: Engine, values: Values
 ) -> None:
     store(clean_engine, values)
-    assert_unavailable(client)
+    assert_both_unavailable(client)
 
 
 @pytest.mark.parametrize("problem", ["missing", "never downloaded", "empty"])
@@ -854,7 +911,7 @@ def test_published_change_not_loaded_is_503(
             code=published_codes(PRODUCTION)[0],
         )
 
-    assert_unavailable(client, "/indicators/industrial-production")
+    assert_both_unavailable(client, "/indicators/industrial-production")
 
 
 @pytest.mark.parametrize("base", ["0", "-1"])
@@ -898,7 +955,7 @@ def test_no_usable_database_is_503_and_logs_no_secrets(
     monkeypatch.setattr(database, "CONNECT_TIMEOUT_SECONDS", 2)
     with caplog.at_level(logging.DEBUG, logger="observatorio"):
         client = new_client(url)
-        assert_unavailable(client)
+        assert_both_unavailable(client)
         assert client.get("/indicators").status_code == 200
 
     assert "not available" in caplog.text
@@ -979,22 +1036,38 @@ def test_openapi_describes_both_answers_and_the_errors_as_they_are(
     schema = new_client(None).get("/openapi.json").json()
     paths = {path: item for path, item in schema["paths"].items() if path != "/health"}
 
-    assert list(paths) == ["/indicators", "/indicators/{id}", "/front-page"]
+    assert list(paths) == [
+        "/indicators",
+        "/indicators/{id}/moments",
+        "/indicators/{id}",
+        "/front-page",
+    ]
     assert all(list(item) == ["get"] for item in paths.values())
-    listed, one, _ = (item["get"] for item in paths.values())
+    listed, moments, one, _ = (item["get"] for item in paths.values())
     assert list(listed["responses"]) == ["200", "422"]
     assert list(one["responses"]) == ["200", "404", "422", "503"]
     assert [p["name"] for p in one["parameters"]] == ["id", "from", "to"]
     assert one["parameters"][0]["schema"]["enum"] == [d.id for d in DEFINITIONS]
-    answer = one["responses"]["200"]["content"]["application/json"]["schema"]
-    assert answer["discriminator"]["propertyName"] == "frequency"
+    assert list(moments["responses"]) == ["200", "404", "422", "503"]
+    assert [p["name"] for p in moments["parameters"]] == ["id"]
+    for operation in (one, moments):
+        content = operation["responses"]["200"]["content"]["application/json"]
+        assert content["schema"]["discriminator"]["propertyName"] == "frequency"
 
-    details = {}
-    for code in ("404", "422", "503"):
-        content = one["responses"][code]["content"]["application/json"]
-        assert content["schema"] == {"$ref": "#/components/schemas/ErrorResponse"}
-        details[code] = [e["value"]["detail"] for e in content["examples"].values()]
-    assert details == {
+    def details(operation: dict[str, Any]) -> dict[str, list[str]]:
+        found = {}
+        for code in ("404", "422", "503"):
+            content = operation["responses"][code]["content"]["application/json"]
+            assert content["schema"] == {"$ref": "#/components/schemas/ErrorResponse"}
+            found[code] = [e["value"]["detail"] for e in content["examples"].values()]
+        return found
+
+    assert details(moments) == {
+        "404": [NOT_FOUND],
+        "422": [UNKNOWN_PARAMETER],
+        "503": [UNAVAILABLE],
+    }
+    assert details(one) == {
         "404": [NOT_FOUND],
         "422": [
             UNKNOWN_PARAMETER,
@@ -1012,3 +1085,4 @@ def test_openapi_describes_both_answers_and_the_errors_as_they_are(
     # A GET never gives 405: it is explained in the description.
     assert NOT_ALLOWED in listed["description"]
     assert NOT_ALLOWED in one["description"]
+    assert NOT_ALLOWED in moments["description"]

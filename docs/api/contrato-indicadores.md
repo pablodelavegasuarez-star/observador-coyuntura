@@ -1,7 +1,7 @@
 # Contrato de la API · Indicadores
 
 - **Estado:** aceptado y construido. Sustituye al contrato de la tasa de paro (2026-12-23), que se retiró con el pull request de los endpoints. La pantalla publicada, que solo muestra el paro, sigue funcionando sin cambios.
-- **Fecha:** 2026-12-28
+- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`.
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12 y §3 a §9.
 - **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
@@ -13,6 +13,7 @@
 |---|---|---|
 | `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
+| `GET /indicators/{id}/moments` | El indicador hoy, frente a cualquier otro momento | Ninguno |
 | `GET /front-page` | Qué indicadores destaca la portada, con sus textos | Ninguno |
 
 Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
@@ -116,6 +117,7 @@ Solo cambian estos campos:
 | `adjustment` | texto | No | Segunda tabla (R1) |
 | `level_decimals` | 0, 1 o 2 | No | Decimales de `latest.value`, `series[].value`, `history_minimum`, `history_maximum`, `reference` y `current` |
 | `change_decimals` | 0, 1 o 2 | No | Decimales de `value` en las variaciones y de `difference` |
+| `comparison_basis` | texto | No | Qué comparación con las crisis es la principal: `"point"`, punto contra punto, o `"average"`, media contra media. Solo `home-sales` lleva `"average"` (§7). Es también la medida de `GET /indicators/{id}/moments`. 2026-12-30. **Decide: Pablo.** |
 | `late_start` | periodo | Sí | Primer periodo de la serie, solo si es posterior a 2000-01 o 2000-Q1 (R5); si no, null. Si no es null, la pantalla marca que la historia empieza tarde. Hoy solo ocurre en `home-sales`: `"2007-01"` |
 | `latest` | objeto | No | Último periodo de la serie completa. Mismos campos que un elemento de `series`. Con filtro, puede no estar en `series` |
 | `monthly_change` o `quarterly_change` | objeto | Sí | Variación del último periodo frente al anterior. Ver «Variaciones» |
@@ -141,7 +143,7 @@ Solo cambian estos campos:
 
 - Son los de toda la historia que muestra la API: desde 2000 o, si la serie empieza después, desde su primer periodo. El filtro por fechas no los cambia.
 - Los periodos vacíos no cuentan. Si ninguno tiene valor, los dos son null. Si solo uno lo tiene, los dos son iguales. Si el último periodo está vacío, siguen teniendo valor.
-- **No llevan fecha a propósito.** El mismo mínimo o máximo puede repetirse en varios periodos: el mínimo del paro de hombres, 6,1 %, sale en más de un mes. Una sola fecha sería engañosa.
+- **No llevan fecha a propósito.** El mismo mínimo o máximo puede repetirse en varios periodos: el mínimo del paro de hombres, 6,1 %, sale en más de un mes. Una sola fecha, sin más explicación, sería engañosa. `GET /indicators/{id}/moments` sí da un periodo, con una regla escrita: el más reciente.
 
 2026-12-28. **Decide: Pablo.**
 
@@ -229,6 +231,43 @@ Los días van como `"2026-12-02"`: el día natural en hora de Madrid.
 - Llevan a la tabla, no a nuestra serie. **No consta que ninguno sea permanente**, tampoco los PDF del Banco de España.
 - Los enlaces del Banco de España se abren en ventana nueva, y hay que citarlo también cuando hay cálculos (§9).
 
+## Respuesta de `GET /indicators/{id}/moments`
+
+Compara el último periodo con **todos los anteriores** desde 2000. La pide solo la ficha, para no cargar la portada. Reglas de cálculo: [§7 de la especificación del cuadro](../datos/especificacion-cuadro.md#comparación-con-cualquier-otro-momento). 2026-12-30. **Decide: Pablo.**
+
+Como en la ficha, hay una forma mensual y otra trimestral, que se distinguen por `frequency`. Tienen los mismos campos; solo cambia el formato de los periodos.
+
+| Campo de los momentos | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `id`, `frequency` | texto | No | Los de la ficha |
+| `basis` | texto | No | Qué se compara: `"point"`, el dato de cada periodo; `"average"`, la media de los 12 meses que terminan en él. Es el `comparison_basis` de la ficha |
+| `unit` | texto | No | Unidad de los valores: la de la ficha |
+| `difference_unit` | texto | No | Unidad de `difference`: la de las variaciones del indicador (R4) |
+| `level_decimals` | 0, 1 o 2 | No | Decimales de `value`, `minimum` y `maximum` |
+| `change_decimals` | 0, 1 o 2 | No | Decimales de `difference` |
+| `current` | objeto | No | El último periodo: `period` y `value`. `value` es null si ese periodo está vacío, o si a su media le falta algún mes |
+| `minimum`, `maximum` | número | Sí | Los de la medida que se compara, **con el dato actual incluido**: son la escala de las barras. Null si nada tiene valor |
+| `highest`, `lowest` | objeto | Sí | El periodo más alto y el más bajo: `period` e `is_current`. Null si ningún periodo anterior tiene valor. Ver «Récords» |
+| `moments` | lista de objetos | No | Los periodos anteriores al último, del más antiguo al más reciente y sin saltos. El último no va en la lista |
+| `moments[].period` | periodo | No | |
+| `moments[].value` | número | Sí | Null si el periodo está vacío o ausente, o si a su media le falta algún mes |
+| `moments[].difference` | número | Sí | **De entonces a hoy.** Null si falta cualquiera de los dos valores |
+
+- **Medias:** en `home-sales`, la lista empieza en `"2007-12"`, el primer mes con 12 meses de datos. `minimum` y `maximum` son de las medias, así que no coinciden con `history_minimum` y `history_maximum`, que son de los meses.
+- **`difference` se calcula con los valores exactos y se redondea al final,** como en las comparaciones con las crisis: puede no coincidir con la resta de los valores que se ven.
+- **Hace un año no siempre es `yearly_change`.** En `home-sales`, aquí se comparan medias y allí, un mes con otro. En `gdp` y `household-consumption`, `yearly_change` es la publicada, y podría diferir en un decimal. En los demás que la llevan, coinciden.
+- **Último periodo vacío:** `current.value` y todas las diferencias son null; los momentos conservan su valor. No se retrocede al anterior.
+- **Lista vacía:** si la serie tiene un solo periodo o, en `home-sales`, 12 meses o menos. Si hay periodos pero ninguno tiene valor, van en la lista con null. En los dos casos, `highest` y `lowest` son null.
+- **Es otra lectura de la base:** si una ingesta termina entre esta petición y la de la ficha, una puede traer un dato más nuevo que la otra. `current` dice con qué dato se ha comparado. Se corrige al recargar.
+
+### Récords
+
+- **Se deciden con los valores tal como se ven,** redondeados a `level_decimals`, no con los exactos. Así la pantalla nunca dice que hoy es el dato más alto junto a otro periodo con la misma cifra.
+- **Empates:** si varios periodos anteriores se ven iguales, el más reciente.
+- **Dato actual:** es el récord (`is_current` es `true`) solo si su valor visible supera al de todos los anteriores. Si iguala el récord, es el del periodo anterior más reciente.
+
+2026-12-30. **Decide: Pablo.**
+
 ## Respuesta de `GET /front-page`
 
 Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4](../diseno/especificacion-pantallas.md#41-qué-indicador-abre) de la especificación de las pantallas. No lleva sus datos: se piden a `GET /indicators/{id}`. Solo participan los 15 indicadores del cuadro, no los desgloses del paro. 2026-12-28. **Decide: Pablo.**
@@ -295,6 +334,7 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 - **Identificador muy largo:** si la petición pasa de unos 64 KB, el servidor (uvicorn) la rechaza con un 400 o corta la conexión antes de que llegue a la API, y no se aplica esta tabla.
 - El motivo de un 503 solo se escribe en el registro del servidor, sin contraseñas ni cadenas de conexión.
 - `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
+- `GET /indicators/{id}/moments` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Lo demás es igual que en la ficha, también el 503 si falta por cargar una serie de variación publicada, aunque aquí no se use. Una diferencia: como las medias de `home-sales` son positivas aunque un mes sea cero, ese mes da 503 en la ficha y no aquí. 2026-12-30. **Decide: Pablo.**
 - `GET /front-page` tampoco admite parámetros. Da 503 si la base no está disponible o si no se puede calcular **ninguno** de los 15 indicadores. Un error inesperado da 500: no se tapa. 2026-12-28. **Decide: Pablo.**
 - Un año `0000` es un periodo imposible.
 - La pantalla se guía por el código HTTP, no por el texto.
@@ -328,6 +368,9 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`indicator-monthly.fictitious.json`](examples/indicator-monthly.fictitious.json) | Mensual completo: la tasa de paro, con las dos variaciones calculadas |
 | [`indicator-quarterly.fictitious.json`](examples/indicator-quarterly.fictitious.json) | Trimestral: el PIB, con las dos variaciones publicadas y su bandera |
 | [`indicator-change-not-calculated.fictitious.json`](examples/indicator-change-not-calculated.fictitious.json) | Compraventa de viviendas: `monthly_change` null, historia desde 2007-01 y bandera del INE |
+| [`moments-monthly.fictitious.json`](examples/moments-monthly.fictitious.json) | Momentos de la tasa de paro, con los datos del ejemplo mensual |
+| [`moments-quarterly.fictitious.json`](examples/moments-quarterly.fictitious.json) | Momentos del PIB, con los datos del ejemplo trimestral |
+| [`moments-averages.fictitious.json`](examples/moments-averages.fictitious.json) | Momentos de la compraventa de viviendas: medias de 12 meses, desde 2007-12 |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
 | [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones |
 | [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | La tasa de paro solo con los campos que lee la pantalla actual, con tres banderas |
@@ -335,8 +378,8 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 
 Los dos últimos son del contrato anterior. Se conservan porque los usan las pruebas del frontend y su [vista en local](../../README.md#ejemplos-con-datos-ficticios).
 
-[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py) comprueba que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
+[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py) y [`test_moments_endpoint.py`](../../backend/tests/test_moments_endpoint.py) comprueban que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
 
 ## Fuera del contrato
 
-Récords, papel de cada indicador (adelantado, coincidente o retrasado) y semáforo.
+Récords de las variaciones, papel de cada indicador (adelantado, coincidente o retrasado) y semáforo.

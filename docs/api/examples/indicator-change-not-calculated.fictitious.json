@@ -10,6 +10,7 @@
   "adjustment": "Sin ajustar",
   "level_decimals": 0,
   "change_decimals": 1,
+  "comparison_basis": "average",
   "late_start": "2007-01",
   "latest": {
     "period": "2026-10",

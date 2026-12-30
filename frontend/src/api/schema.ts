@@ -13,13 +13,21 @@ export interface ApiSchemas {
   LatestUpdate: LatestUpdate;
   Lead: Lead;
   MonthlyCrisisComparison: MonthlyCrisisComparison;
+  MonthlyCurrent: MonthlyCurrent;
   MonthlyEpisode: MonthlyEpisode;
   MonthlyIndicatorResponse: MonthlyIndicatorResponse;
+  MonthlyMoment: MonthlyMoment;
+  MonthlyMomentsResponse: MonthlyMomentsResponse;
   MonthlyObservation: MonthlyObservation;
+  MonthlyRecord: MonthlyRecord;
   QuarterlyCrisisComparison: QuarterlyCrisisComparison;
+  QuarterlyCurrent: QuarterlyCurrent;
   QuarterlyEpisode: QuarterlyEpisode;
   QuarterlyIndicatorResponse: QuarterlyIndicatorResponse;
+  QuarterlyMoment: QuarterlyMoment;
+  QuarterlyMomentsResponse: QuarterlyMomentsResponse;
   QuarterlyObservation: QuarterlyObservation;
+  QuarterlyRecord: QuarterlyRecord;
   UnusualIndicator: UnusualIndicator;
 }
 /**
@@ -212,6 +220,13 @@ export interface MonthlyCrisisComparison {
   point_reference_period: string;
 }
 /**
+ * The last month and its value; null means "no data".
+ */
+export interface MonthlyCurrent {
+  period: string;
+  value: number | null;
+}
+/**
  * Months marked as recession, both included (spec section 6).
  */
 export interface MonthlyEpisode {
@@ -251,6 +266,7 @@ export interface MonthlyIndicatorResponse {
   adjustment: "Desestacionalizada y corregida de calendario" | "Desestacionalizada" | "Sin ajustar";
   level_decimals: number;
   change_decimals: number;
+  comparison_basis: "point" | "average";
   yearly_change: Change | null;
   percentile: number | null;
   history_minimum: number | null;
@@ -273,6 +289,57 @@ export interface MonthlyObservation {
   flag: string | null;
 }
 /**
+ * One earlier month; the difference goes from then to now.
+ */
+export interface MonthlyMoment {
+  period: string;
+  value: number | null;
+  difference: number | null;
+}
+/**
+ * Today against any other month.
+ */
+export interface MonthlyMomentsResponse {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  basis: "point" | "average";
+  unit: string;
+  difference_unit: "%" | "p. p." | "puntos";
+  level_decimals: number;
+  change_decimals: number;
+  minimum: number | null;
+  maximum: number | null;
+  frequency: "M";
+  current: MonthlyCurrent;
+  highest: MonthlyRecord | null;
+  lowest: MonthlyRecord | null;
+  moments: MonthlyMoment[];
+}
+/**
+ * The month of a record; the most recent one if several look the same.
+ */
+export interface MonthlyRecord {
+  period: string;
+  is_current: boolean;
+}
+/**
  * Comparisons of a quarterly series with the time before one crisis.
  */
 export interface QuarterlyCrisisComparison {
@@ -280,6 +347,13 @@ export interface QuarterlyCrisisComparison {
   average: ComparisonResult;
   point: ComparisonResult;
   point_reference_period: string;
+}
+/**
+ * The last quarter and its value; null means "no data".
+ */
+export interface QuarterlyCurrent {
+  period: string;
+  value: number | null;
 }
 /**
  * Quarters marked as recession, both included (spec section 6).
@@ -321,6 +395,7 @@ export interface QuarterlyIndicatorResponse {
   adjustment: "Desestacionalizada y corregida de calendario" | "Desestacionalizada" | "Sin ajustar";
   level_decimals: number;
   change_decimals: number;
+  comparison_basis: "point" | "average";
   yearly_change: Change | null;
   percentile: number | null;
   history_minimum: number | null;
@@ -341,4 +416,55 @@ export interface QuarterlyObservation {
   period: string;
   value: number | null;
   flag: string | null;
+}
+/**
+ * One earlier quarter; the difference goes from then to now.
+ */
+export interface QuarterlyMoment {
+  period: string;
+  value: number | null;
+  difference: number | null;
+}
+/**
+ * Today against any other quarter.
+ */
+export interface QuarterlyMomentsResponse {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  basis: "point" | "average";
+  unit: string;
+  difference_unit: "%" | "p. p." | "puntos";
+  level_decimals: number;
+  change_decimals: number;
+  minimum: number | null;
+  maximum: number | null;
+  frequency: "Q";
+  current: QuarterlyCurrent;
+  highest: QuarterlyRecord | null;
+  lowest: QuarterlyRecord | null;
+  moments: QuarterlyMoment[];
+}
+/**
+ * The quarter of a record; the most recent one if several look the same.
+ */
+export interface QuarterlyRecord {
+  period: string;
+  is_current: boolean;
 }

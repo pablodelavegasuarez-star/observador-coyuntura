@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Final, Literal
 
 from observatorio.analytics.changes import ChangeUnit
+from observatorio.analytics.moments import ComparisonBasis
 from observatorio.analytics.series import Frequency
 from observatorio.api.indicator_models import (
     Adjustment,
@@ -84,6 +85,8 @@ class Definition:
     level_decimals: int = 1
     change_decimals: int = 1
     breakdown_of: Literal["unemployment-rate"] | None = None
+    # The main comparison with other periods (spec section 7).
+    comparison_basis: ComparisonBasis = ComparisonBasis.POINT
 
     @property
     def texts(self) -> Texts:
@@ -289,6 +292,8 @@ DEFINITIONS: Final = (
         yearly_change=CALCULATED,
         change_unit=PERCENT,
         level_decimals=0,
+        # Not adjusted: one month is not comparable with any other month.
+        comparison_basis=ComparisonBasis.AVERAGE,
     ),
     Definition(
         id="ten-year-bond-yield",

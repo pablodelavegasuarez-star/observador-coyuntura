@@ -6,7 +6,7 @@ converted from another type. They do not describe what the frontend accepts:
 it must ignore fields it does not know.
 """
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from datetime import date
 from typing import Annotated, Literal, Self
 
@@ -52,6 +52,7 @@ Adjustment = Literal[
     "Sin ajustar",
 ]
 ChangeUnitText = Literal["%", "p. p.", "puntos"]
+ComparisonBasisText = Literal["point", "average"]
 
 # "2026-10": a full date could change month with the browser's time zone.
 Month = Annotated[str, Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
@@ -205,6 +206,8 @@ class _IndicatorResponse(ContractModel):
     adjustment: Adjustment
     level_decimals: Decimals
     change_decimals: Decimals
+    # Which result of "comparisons" is the main one (spec section 7).
+    comparison_basis: ComparisonBasisText
     yearly_change: Change | None
     # Of the level, since 2000 (rule R11).
     percentile: Percentile | None
@@ -286,11 +289,12 @@ def _check_decimals(
     levels += [value for r in results for value in (r.reference, r.current)]
     differences = [c.value for c in changes if c is not None]
     differences += [r.difference for r in results]
-    for value in _not_rounded(levels, response.level_decimals):
-        raise ValueError(f"{value} has more than {response.level_decimals} decimals.")
-    for value in _not_rounded(differences, response.change_decimals):
-        raise ValueError(f"{value} has more than {response.change_decimals} decimals.")
+    check_rounded(levels, response.level_decimals)
+    check_rounded(differences, response.change_decimals)
 
 
-def _not_rounded(values: Iterable[float | None], decimals: int) -> Iterator[float]:
-    return (v for v in values if v is not None and round(v, decimals) != v)
+def check_rounded(values: Iterable[float | None], decimals: int) -> None:
+    """ValueError if a figure has more decimals than that."""
+    for value in values:
+        if value is not None and round(value, decimals) != value:
+            raise ValueError(f"{value} has more than {decimals} decimals.")

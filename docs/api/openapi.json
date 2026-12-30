@@ -64,6 +64,130 @@
         }
       }
     },
+    "/indicators/{id}/moments": {
+      "get": {
+        "tags": [
+          "indicators"
+        ],
+        "summary": "Un indicador hoy, frente a cualquier otro momento",
+        "description": "El último periodo comparado con todos los anteriores desde 2000: valor, diferencia, y el más alto y el más bajo. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "read_moments_indicators__id__moments_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identificador del indicador",
+              "enum": [
+                "gdp",
+                "industrial-production",
+                "capital-goods-production",
+                "household-consumption",
+                "unemployment-rate",
+                "construction-employment-expectations",
+                "consumer-confidence",
+                "capacity-utilisation",
+                "household-debt",
+                "household-financing-growth",
+                "household-saving-rate",
+                "doubtful-loans-ratio",
+                "home-sales",
+                "ten-year-bond-yield",
+                "inflation",
+                "unemployment-rate-men",
+                "unemployment-rate-women",
+                "unemployment-rate-under-25"
+              ],
+              "title": "Id"
+            },
+            "description": "Identificador del indicador"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La comparación: una forma si es mensual y otra si es trimestral, según `frequency`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MonthlyMomentsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuarterlyMomentsResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "frequency",
+                    "mapping": {
+                      "M": "#/components/schemas/MonthlyMomentsResponse",
+                      "Q": "#/components/schemas/QuarterlyMomentsResponse"
+                    }
+                  },
+                  "title": "Response Read Moments Indicators  Id  Moments Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El indicador no existe",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Indicador no encontrado.",
+                    "value": {
+                      "detail": "Indicador no encontrado."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lleva algún parámetro",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hay datos disponibles",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Los datos no están disponibles en este momento.",
+                    "value": {
+                      "detail": "Los datos no están disponibles en este momento."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/indicators/{id}": {
       "get": {
         "tags": [
@@ -747,6 +871,34 @@
         "title": "MonthlyCrisisComparison",
         "description": "Comparisons of a monthly series with the time before one crisis."
       },
+      "MonthlyCurrent": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "MonthlyCurrent",
+        "description": "The last month and its value; null means \"no data\"."
+      },
       "MonthlyEpisode": {
         "properties": {
           "label": {
@@ -868,6 +1020,14 @@
             "minimum": 0.0,
             "title": "Change Decimals"
           },
+          "comparison_basis": {
+            "type": "string",
+            "enum": [
+              "point",
+              "average"
+            ],
+            "title": "Comparison Basis"
+          },
           "yearly_change": {
             "anyOf": [
               {
@@ -981,6 +1141,7 @@
           "adjustment",
           "level_decimals",
           "change_decimals",
+          "comparison_basis",
           "yearly_change",
           "percentile",
           "history_minimum",
@@ -996,6 +1157,183 @@
         ],
         "title": "MonthlyIndicatorResponse",
         "description": "An indicator with monthly data."
+      },
+      "MonthlyMoment": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value",
+          "difference"
+        ],
+        "title": "MonthlyMoment",
+        "description": "One earlier month; the difference goes from then to now."
+      },
+      "MonthlyMomentsResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "point",
+              "average"
+            ],
+            "title": "Basis"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "difference_unit": {
+            "type": "string",
+            "enum": [
+              "%",
+              "p. p.",
+              "puntos"
+            ],
+            "title": "Difference Unit"
+          },
+          "level_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Level Decimals"
+          },
+          "change_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Change Decimals"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "M",
+            "title": "Frequency"
+          },
+          "current": {
+            "$ref": "#/components/schemas/MonthlyCurrent"
+          },
+          "highest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyMoment"
+            },
+            "type": "array",
+            "title": "Moments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "basis",
+          "unit",
+          "difference_unit",
+          "level_decimals",
+          "change_decimals",
+          "minimum",
+          "maximum",
+          "frequency",
+          "current",
+          "highest",
+          "lowest",
+          "moments"
+        ],
+        "title": "MonthlyMomentsResponse",
+        "description": "Today against any other month."
       },
       "MonthlyObservation": {
         "properties": {
@@ -1037,6 +1375,27 @@
         "title": "MonthlyObservation",
         "description": "One month of the series; value null means \"no data\"."
       },
+      "MonthlyRecord": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "is_current"
+        ],
+        "title": "MonthlyRecord",
+        "description": "The month of a record; the most recent one if several look the same."
+      },
       "QuarterlyCrisisComparison": {
         "properties": {
           "label": {
@@ -1065,6 +1424,34 @@
         ],
         "title": "QuarterlyCrisisComparison",
         "description": "Comparisons of a quarterly series with the time before one crisis."
+      },
+      "QuarterlyCurrent": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "QuarterlyCurrent",
+        "description": "The last quarter and its value; null means \"no data\"."
       },
       "QuarterlyEpisode": {
         "properties": {
@@ -1187,6 +1574,14 @@
             "minimum": 0.0,
             "title": "Change Decimals"
           },
+          "comparison_basis": {
+            "type": "string",
+            "enum": [
+              "point",
+              "average"
+            ],
+            "title": "Comparison Basis"
+          },
           "yearly_change": {
             "anyOf": [
               {
@@ -1300,6 +1695,7 @@
           "adjustment",
           "level_decimals",
           "change_decimals",
+          "comparison_basis",
           "yearly_change",
           "percentile",
           "history_minimum",
@@ -1315,6 +1711,183 @@
         ],
         "title": "QuarterlyIndicatorResponse",
         "description": "An indicator with quarterly data."
+      },
+      "QuarterlyMoment": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value",
+          "difference"
+        ],
+        "title": "QuarterlyMoment",
+        "description": "One earlier quarter; the difference goes from then to now."
+      },
+      "QuarterlyMomentsResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "point",
+              "average"
+            ],
+            "title": "Basis"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "difference_unit": {
+            "type": "string",
+            "enum": [
+              "%",
+              "p. p.",
+              "puntos"
+            ],
+            "title": "Difference Unit"
+          },
+          "level_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Level Decimals"
+          },
+          "change_decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Change Decimals"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "Q",
+            "title": "Frequency"
+          },
+          "current": {
+            "$ref": "#/components/schemas/QuarterlyCurrent"
+          },
+          "highest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuarterlyRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuarterlyRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyMoment"
+            },
+            "type": "array",
+            "title": "Moments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "basis",
+          "unit",
+          "difference_unit",
+          "level_decimals",
+          "change_decimals",
+          "minimum",
+          "maximum",
+          "frequency",
+          "current",
+          "highest",
+          "lowest",
+          "moments"
+        ],
+        "title": "QuarterlyMomentsResponse",
+        "description": "Today against any other quarter."
       },
       "QuarterlyObservation": {
         "properties": {
@@ -1355,6 +1928,27 @@
         ],
         "title": "QuarterlyObservation",
         "description": "One quarter of the series; value null means \"no data\"."
+      },
+      "QuarterlyRecord": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "is_current"
+        ],
+        "title": "QuarterlyRecord",
+        "description": "The quarter of a record; the most recent one if several look the same."
       },
       "UnusualIndicator": {
         "properties": {

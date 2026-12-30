@@ -46,6 +46,7 @@ from observatorio.api.indicator_models import (
     Adjustment,
     Block,
     Change,
+    ComparisonBasisText,
     ComparisonResult,
     IndicatorId,
     IndicatorSource,
@@ -84,6 +85,7 @@ class _CommonFields(TypedDict):
     adjustment: Adjustment
     level_decimals: int
     change_decimals: int
+    comparison_basis: ComparisonBasisText
     yearly_change: Change | None
     percentile: float | None
     history_minimum: float | None
@@ -123,12 +125,13 @@ def build_answer(
         adjustment=definition.adjustment,
         level_decimals=definition.level_decimals,
         change_decimals=definition.change_decimals,
+        comparison_basis=definition.comparison_basis.value,
         yearly_change=_change(
             definition, definition.yearly_change, yearly_change, history, stored
         ),
-        percentile=_number(percentile(history), PERCENTILE_DECIMALS),
-        history_minimum=_number(lowest, definition.level_decimals),
-        history_maximum=_number(highest, definition.level_decimals),
+        percentile=rounded_number(percentile(history), PERCENTILE_DECIMALS),
+        history_minimum=rounded_number(lowest, definition.level_decimals),
+        history_maximum=rounded_number(highest, definition.level_decimals),
         source=_source(definition, level),
     )
 
@@ -149,7 +152,7 @@ def build_answer(
         def month(o: Observation) -> MonthlyObservation:
             return MonthlyObservation(
                 period=text(o.period),
-                value=_number(o.value, definition.level_decimals),
+                value=rounded_number(o.value, definition.level_decimals),
                 flag=flags.get(o.period),
             )
 
@@ -180,7 +183,7 @@ def build_answer(
     def quarter(o: Observation) -> QuarterlyObservation:
         return QuarterlyObservation(
             period=text(o.period),
-            value=_number(o.value, definition.level_decimals),
+            value=rounded_number(o.value, definition.level_decimals),
             flag=flags.get(o.period),
         )
 
@@ -270,11 +273,13 @@ def _change(
         observations = stored[origin.series_code].observations
         flag = next((o.flag for o in observations if o.period == latest), None)
     return Change(
-        value=_number(changes.observations[-1].value, definition.change_decimals),
+        value=rounded_number(
+            changes.observations[-1].value, definition.change_decimals
+        ),
         unit=definition.change_unit,
         calculated=not isinstance(origin, Published),
         flag=flag,
-        percentile=_number(percentile(changes), PERCENTILE_DECIMALS),
+        percentile=rounded_number(percentile(changes), PERCENTILE_DECIMALS),
     )
 
 
@@ -286,9 +291,11 @@ def _comparisons(
 
     def result(comparison: Comparison) -> ComparisonResult:
         return ComparisonResult(
-            reference=_number(comparison.reference, definition.level_decimals),
-            current=_number(comparison.current, definition.level_decimals),
-            difference=_number(comparison.difference, definition.change_decimals),
+            reference=rounded_number(comparison.reference, definition.level_decimals),
+            current=rounded_number(comparison.current, definition.level_decimals),
+            difference=rounded_number(
+                comparison.difference, definition.change_decimals
+            ),
             unit=definition.change_unit,
         )
 
@@ -316,7 +323,8 @@ def _source(definition: Definition, level: StoredSeries) -> IndicatorSource:
     )
 
 
-def _number(value: Decimal | None, decimals: int) -> float | None:
+def rounded_number(value: Decimal | None, decimals: int) -> float | None:
+    """The figure as it is sent; the calculations stay exact."""
     return None if value is None else float(round_half_away(value, decimals))
 
 
