@@ -137,9 +137,7 @@ button {
 }
 
 .brand {
-  display: flex;
-  gap: 0.35em;
-  align-items: center;
+  display: block;
   padding-top: var(--space-brand);
   padding-bottom: var(--space-brand);
   color: var(--color-text);
@@ -156,26 +154,15 @@ button {
   display: block;
 }
 
-.brand svg {
-  flex: none;
-  width: 1.75em;
-  height: 1em;
-}
-
-.brand-band {
-  fill: var(--color-brand-band);
-}
-
-.brand-line {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3;
-}
-
-.brand-today {
-  fill: var(--color-today);
+/* In the centre of the O of Gloock 5.3.1: 0.439em from its start and 0.376em
+   over the base line. The margins add up to nothing with its width, so that
+   the name does not move when it appears. */
+.brand-dot {
+  width: 0.27em;
+  height: 0.27em;
+  margin-right: -0.574em;
+  margin-left: 0.304em;
+  vertical-align: 0.241em;
 }
 
 /* The line goes from side to side; the pages, as wide as the contents. */

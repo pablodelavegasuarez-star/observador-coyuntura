@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 10 (un solo año para nombrar cada crisis: 2008, 2012 y 2020)
+- **Versión:** 10.1 (el punto de «hoy», dentro de la O de «Observador»)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -349,7 +349,6 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Fondo de «Los 15 indicadores, por bloques» en la portada | `#FBF6F3` |
 | Fondo del contexto (notas, lectura y fuentes) | `#ECEAE8` |
 | Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
-| Franjas del dibujo de la marca | `rgba(178, 58, 22, .2)` |
 | Franjas de crisis | `#FBE7DB` sobre blanco; `rgba(178, 58, 22, .17)` sobre la cabecera |
 | Líneas finas | `#E6DAD3` sobre blanco; `rgba(140, 62, 32, .28)` sobre la cabecera; `#C9C4C0` sobre el gris |
 
@@ -375,8 +374,9 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 
 **Estilo común a todas las páginas.** Se define una sola vez. 2026-12-28. **Decide: Pablo.**
 
-- **Marca:** una línea con dos franjas y un punto naranja, y «Observador de coyuntura» en Gloock, sobre su propia franja de color (`#F5B390`), de lado a lado y un poco más intensa que la cabecera. En ordenador, en una línea y a 70 px (56 px entre 896 y 1.119 px de ancho). Por debajo de 896 px, en dos líneas y a 38 px (32 px por debajo de 360 px). 2026-12-30. **Decide: Pablo.** En dos líneas se parte siempre así: «Observador / de coyuntura». 2026-12-30. **Decide: Pablo.** El naranja de la marca significa «hoy», igual que en los gráficos. El lector de pantalla solo oye el nombre.
-- **Icono de la pestaña:** la misma línea y el punto, simplificados y sin franjas, sobre un cuadro salmón claro para que se vea igual en pestañas claras y oscuras.
+- **Marca:** «Observador de coyuntura» en Gloock, con un punto naranja dentro de la O, sin otro dibujo. El nombre empieza en el margen de la página. 2026-12-30. **Decide: Pablo.** Va sobre su propia franja de color (`#F5B390`), de lado a lado y un poco más intensa que la cabecera. En ordenador, en una línea y a 70 px (56 px entre 896 y 1.119 px de ancho). Por debajo de 896 px, en dos líneas y a 38 px (32 px por debajo de 360 px). 2026-12-30. **Decide: Pablo.** En dos líneas se parte siempre así: «Observador / de coyuntura». 2026-12-30. **Decide: Pablo.** El naranja de la marca significa «hoy», igual que en los gráficos. El lector de pantalla solo oye el nombre.
+- **Punto de la marca:** diámetro de 0,27em, con el centro a 0,439em del inicio de la O y a 0,376em sobre la línea base (medidas de Gloock 5.3.1). No toca el trazo. No aparece hasta que Gloock ha cargado; si falla, queda el nombre sin punto. 2026-12-30. **Decide: Pablo.**
+- **Icono de la pestaña:** la O de Gloock con el punto dentro, sobre un cuadro salmón claro para que se vea igual en pestañas claras y oscuras. 2026-12-30. **Decide: Pablo.**
 - **Ancho del contenido:** 1.216 px, con 32 px de margen a cada lado; 16 px en móvil.
 - **Títulos de sección:** 36 px, y 30 px en el bloque gris. En móvil, 28 px. En la ficha, «¿Y si comparamos medias?» y «Qué datos hemos usado» van a 24 px (22 px en móvil).
 - **Variación sobre la cabecera de la ficha:** recuadro blanco translúcido, plazo en pequeño y cifra en azul a 22 px (entre 17 y 22 px, para que quepan dos en paralelo), con su signo (P15) y sin símbolos. Solo en la ficha. 2026-12-30. **Decide: Pablo.**
