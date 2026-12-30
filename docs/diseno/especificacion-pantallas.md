@@ -358,14 +358,22 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Gloock | Solo el nombre de la web | Un único peso. No se usa en ningún otro sitio |
 | STIX Two Text | Titulares, títulos de sección, cifras grandes, diferencias y los titulares de Últimas actualizaciones | Seminegrita; en Últimas actualizaciones, normal |
 | STIX Two Text cursiva | Las frases que explican: la de rareza, «Qué mide» y la posición en la historia de la ficha | Normal |
-| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase, en los títulos pequeños del bloque gris y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal |
+| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase (no en las frases en cursiva), en los títulos pequeños del bloque gris y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal |
+
+**Precisiones.** 2026-12-30. **Decide: Pablo.**
+
+- La posición en la historia va entera en cursiva, sin negrita en la cifra.
+- La variación de «Lo que se sale de lo normal» va en Libre Franklin 700, con el mismo tamaño que tenía (28 px).
+- El nombre del indicador, cuando es el título de su ficha, va en STIX Two Text.
+- Pasan a normal: la fecha de Últimas actualizaciones, el bloque sobre el título de la ficha, los nombres de los avisos de la fuente y la cabecera de la tabla de datos.
+- Siguen en negrita: el último dato junto a su punto en el gráfico, el recuadro que sale al señalarlo y los mensajes de error.
 
 - **Las letras se sirven desde nuestra web**, no desde Google: ninguna visita se comunica a un tercero.
 - Un solo modo, claro.
 
 **Estilo común a todas las páginas.** Se define una sola vez. 2026-12-28. **Decide: Pablo.**
 
-- **Marca:** una línea con dos franjas y un punto naranja, y «Observador de coyuntura» en Gloock, sobre su propia franja de color (`#F5B390`), de lado a lado y un poco más intensa que la cabecera. En ordenador, en una línea y a 70 px (56 px entre 896 y 1.119 px de ancho). Por debajo de 896 px, en dos líneas y a 38 px (32 px por debajo de 360 px). 2026-12-30. **Decide: Pablo.** El naranja de la marca significa «hoy», igual que en los gráficos. El lector de pantalla solo oye el nombre.
+- **Marca:** una línea con dos franjas y un punto naranja, y «Observador de coyuntura» en Gloock, sobre su propia franja de color (`#F5B390`), de lado a lado y un poco más intensa que la cabecera. En ordenador, en una línea y a 70 px (56 px entre 896 y 1.119 px de ancho). Por debajo de 896 px, en dos líneas y a 38 px (32 px por debajo de 360 px). 2026-12-30. **Decide: Pablo.** En dos líneas se parte siempre así: «Observador / de coyuntura». 2026-12-30. **Decide: Pablo.** El naranja de la marca significa «hoy», igual que en los gráficos. El lector de pantalla solo oye el nombre.
 - **Icono de la pestaña:** la misma línea y el punto, simplificados y sin franjas, sobre un cuadro salmón claro para que se vea igual en pestañas claras y oscuras.
 - **Ancho del contenido:** 1.216 px, con 32 px de margen a cada lado; 16 px en móvil.
 - **Títulos de sección:** 36 px, y 30 px en el bloque gris. En móvil, 28 px. En la ficha, «¿Y si comparamos medias?» y «Qué datos hemos usado» van a 24 px (22 px en móvil).
