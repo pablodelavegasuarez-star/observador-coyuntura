@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 11 (detalles de la portada con botones por bloque y de la página Indicadores)
+- **Versión:** 11.1 (alto y separación de la portada en móvil)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -101,7 +101,7 @@ De arriba abajo:
 
 Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.** En móvil (menos de 640 px) va plegado bajo su título, «Cómo leer estos datos»; en ordenador, abierto. 2026-12-30. **Decide: Pablo.**
 
-**Alto en móvil:** la portada no pasa de 3.200 px a 390 px de ancho, con el bloque que más ocupa abierto y el contexto plegado. 2026-12-30. **Decide: Pablo.**
+**Alto en móvil:** la portada no pasa de 3.500 px a 390 px de ancho, con el bloque que más ocupa abierto y el contexto plegado. Se mide en el caso lleno: tres indicadores en «Lo que se sale de lo normal» y cuatro actualizaciones, cada una de un día distinto. 2026-12-30. **Decide: Pablo.**
 
 **Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
 
@@ -393,7 +393,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 
 - **Portada y ficha, tres bloques de color:** salmón en degradado (el dato), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
 - **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en el «Hoy» de la ficha, que va sobre blanco, con un contraste mínimo de 4,5; nunca sobre el salmón o el gris. Una prueba lo vigila. 2026-12-28. **Decide: Pablo.**
-- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del bloque gris de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.**
+- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del bloque gris de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.** En la portada, en móvil (menos de 640 px), 24 px arriba y abajo de cada sección; la ficha sigue en 40 px. 2026-12-30. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente
