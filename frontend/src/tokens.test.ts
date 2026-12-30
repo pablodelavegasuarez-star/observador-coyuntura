@@ -92,17 +92,11 @@ test("the small charts stand out on white and on a crisis", () => {
   expect(contrast(hex("--color-today"), band)).toBeGreaterThanOrEqual(GRAPHIC);
 });
 
-// Section 8. The drawing goes on the band of the title: its line crosses the
-// two bands and its dot does not touch them (PageLayout.test.tsx).
-test("the name, the line and the dot of the brand stand out on their band", () => {
+// Section 8. The dot lies on the band, inside the O (Brand.test.tsx).
+test("the name and the dot of the brand stand out on their band", () => {
   const title = hex("--color-title-band");
   expect(contrast(hex("--color-text"), title)).toBeGreaterThanOrEqual(TEXT);
   expect(contrast(hex("--color-today"), title)).toBeGreaterThanOrEqual(GRAPHIC);
-  for (const background of [title, over("--color-brand-band", title)]) {
-    expect(contrast(hex("--color-accent"), background)).toBeGreaterThanOrEqual(
-      GRAPHIC,
-    );
-  }
 });
 
 test("Gloock is only used in the name of the site", () => {

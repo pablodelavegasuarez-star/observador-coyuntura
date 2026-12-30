@@ -17,9 +17,8 @@
   --color-crisis-on-header: rgba(178, 58, 22, 0.17);
   /* Boxes on the header. */
   --color-box-on-header: rgba(255, 255, 255, 0.62);
-  /* Band of the name of the site, and the bands of its drawing. */
+  /* Band of the name of the site. */
   --color-title-band: #f5b390;
-  --color-brand-band: rgba(178, 58, 22, 0.2);
 
   --header-start: #fff1e6;
   --header-middle: #fcddca;
