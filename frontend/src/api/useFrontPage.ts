@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FIXED_IDS, INDICATOR_PAGES } from "../pages";
+import { askInTurn } from "./askInTurn";
 import type { FrontPage, Indicator, IndicatorId } from "./indicator";
-import { TIME_LIMIT_MS } from "./loadAnswer";
-import { loadFrontPage, loadIndicator } from "./requests";
-
-/** With the front page itself, six requests at once: the free server answers
-    them almost one by one, so the first ones asked arrive first. */
-export const INDICATORS_AT_ONCE = 5;
+import { loadFrontPage } from "./requests";
 
 interface Shown {
   /** undefined: still loading. null: not available. */
@@ -39,31 +35,6 @@ function createVisit(
     }
   };
 
-  /** Asks for them in order, a few at a time. The queue can be reordered while
-      it advances. All share one time limit: if there is no connection, the last
-      ones do not wait for the limit of the first ones. */
-  const askAll = async (
-    queue: IndicatorId[],
-    receive: (id: IndicatorId, answer: Indicator | null) => void,
-  ): Promise<void> => {
-    const stop = new AbortController();
-    const abort = (): void => {
-      stop.abort();
-    };
-    const limit = setTimeout(abort, TIME_LIMIT_MS);
-    cancelled.addEventListener("abort", abort);
-    const askInTurn = async (): Promise<void> => {
-      let id = queue.shift();
-      while (id !== undefined && !cancelled.aborted) {
-        receive(id, await loadIndicator(id, stop.signal));
-        id = queue.shift();
-      }
-    };
-    await Promise.all(Array.from({ length: INDICATORS_AT_ONCE }, askInTurn));
-    clearTimeout(limit);
-    cancelled.removeEventListener("abort", abort);
-  };
-
   const receive = (id: IndicatorId, answer: Indicator | null): void => {
     update({ answers: { ...shown.answers, [id]: answer } });
   };
@@ -81,7 +52,7 @@ function createVisit(
       return;
     }
     const fresh: Partial<Record<IndicatorId, Indicator>> = {};
-    await askAll([...IDS], (id, answer) => {
+    await askInTurn([...IDS], cancelled, (id, answer) => {
       if (answer !== null) {
         fresh[id] = answer;
       }
@@ -103,12 +74,12 @@ function createVisit(
         );
         queue.sort((a, b) => Number(first.has(b)) - Number(first.has(a)));
       };
-      await Promise.all([askFrontPage(), askAll(queue, receive)]);
+      await Promise.all([askFrontPage(), askInTurn(queue, cancelled, receive)]);
       await checkTexts();
     },
     retry: async (id) => {
       update({ answers: { ...shown.answers, [id]: undefined } });
-      await askAll([id], receive);
+      await askInTurn([id], cancelled, receive);
       await checkTexts();
     },
     retryFrontPage: async () => {

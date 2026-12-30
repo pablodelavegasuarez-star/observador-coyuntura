@@ -3,8 +3,9 @@ import { expect, test, vi } from "vitest";
 import { INDICATOR_PAGES } from "../pages";
 import { jsonResponse, pretendApi } from "../test/api";
 import { exampleOf, frontPageExample } from "../test/examples";
+import { INDICATORS_AT_ONCE } from "./askInTurn";
 import { TIME_LIMIT_MS } from "./loadAnswer";
-import { INDICATORS_AT_ONCE, useFrontPage } from "./useFrontPage";
+import { useFrontPage } from "./useFrontPage";
 
 const { answers, asked } = pretendApi();
 const times = (path: string): number =>
