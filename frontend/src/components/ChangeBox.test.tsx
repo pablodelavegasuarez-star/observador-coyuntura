@@ -25,9 +25,9 @@ function draw(
 test.each([
   [0.1, "+0,1 puntos"],
   [-0.8, "−0,8 puntos"],
-  [0, "0,0 puntos"],
+  [0, "Igual"],
 ])(
-  "%d has its sign, also for a screen reader, and no symbol",
+  "%d has its sign, or says «Igual», also for a screen reader, and no symbol",
   (value, text) => {
     const box = draw({ ...change, value });
     expect(box.querySelector("svg")).toBeNull();

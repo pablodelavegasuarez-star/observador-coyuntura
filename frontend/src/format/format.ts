@@ -85,7 +85,25 @@ export function formatLevel(
   return `${formatNumber(value, data.level_decimals)}${symbol && ` ${symbol}`}`;
 }
 
-/** Amount without sign and its direction: "0,5 puntos menos". */
+/** A change or a difference on screen (rule P15): "−0,5 puntos", or "Igual" if
+    what is shown would be 0,0. */
+export function formatChange(
+  value: number,
+  unit: IndicatorChange["unit"],
+  decimals: number,
+): string {
+  return value === 0
+    ? "Igual"
+    : `${formatSigned(value, decimals)} ${formatUnit(unit)}`;
+}
+
+/** What follows a change in the cards: "−0,8 puntos" goes with "en un mes", and
+    "Igual" with "que hace un mes". */
+export function formatTerm(value: number | null, span: string): string {
+  return value === 0 ? `que hace ${span}` : `en ${span}`;
+}
+
+/** With words, only for a sentence read aloud: "0,5 puntos menos". */
 export function formatDifference(
   { unit }: Difference,
   difference: number,

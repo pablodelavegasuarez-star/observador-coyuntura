@@ -1,11 +1,6 @@
 import type { JSX } from "react";
 import type { Indicator, IndicatorChange } from "../api/indicator";
-import {
-  NO_DATA,
-  formatSigned,
-  formatUnit,
-  isProvisional,
-} from "../format/format";
+import { NO_DATA, formatChange, isProvisional } from "../format/format";
 import { CalculatedMark, ProvisionalMark } from "./Marks";
 
 interface Props {
@@ -14,8 +9,8 @@ interface Props {
   readonly data: Indicator;
 }
 
-/** "−0,8 puntos*", with its sign (rule P15) and in blue whatever its direction:
-    the site compares, it does not judge. */
+/** "−0,8 puntos*", with its sign, or "Igual*" (rule P15). It looks the same
+    whatever its direction: the site compares, it does not judge. */
 export default function ChangeValue({ change, data }: Props): JSX.Element {
   if (change === null || change.value === null) {
     return <strong className="change-value">{NO_DATA}</strong>;
@@ -25,8 +20,7 @@ export default function ChangeValue({ change, data }: Props): JSX.Element {
   return (
     <>
       <strong className="change-value">
-        {formatSigned(change.value, data.change_decimals)}{" "}
-        {formatUnit(change.unit)}
+        {formatChange(change.value, change.unit, data.change_decimals)}
         {change.calculated && <CalculatedMark />}
       </strong>
       {isProvisional(flag) && <ProvisionalMark />}

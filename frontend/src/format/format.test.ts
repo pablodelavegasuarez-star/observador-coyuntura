@@ -3,6 +3,7 @@ import {
   capitalise,
   describeFlag,
   formatDay,
+  formatChange,
   formatDifference,
   formatLevel,
   formatNumber,
@@ -10,6 +11,7 @@ import {
   formatRange,
   formatShortPeriod,
   formatSigned,
+  formatTerm,
   formatUnit,
   isProvisional,
   splitUnit,
@@ -48,7 +50,16 @@ test("keeps the «%» next to the figure", () => {
   expect(formatLevel(null, { unit: "%", level_decimals: 1 })).toBe("sin dato");
 });
 
-test("says a difference with words instead of a sign", () => {
+test("writes a change with its sign, and «Igual» instead of 0,0", () => {
+  expect(formatChange(0.5, "p. p.", 1)).toBe("+0,5 puntos");
+  expect(formatChange(-20.7, "%", 1)).toBe("−20,7 %");
+  expect(formatChange(0, "%", 1)).toBe("Igual");
+  expect(formatTerm(-0.5, "un mes")).toBe("en un mes");
+  expect(formatTerm(null, "un mes")).toBe("en un mes");
+  expect(formatTerm(0, "un mes")).toBe("que hace un mes");
+});
+
+test("says a difference with words, to be read aloud", () => {
   const points = {
     reference: 1,
     current: 1,

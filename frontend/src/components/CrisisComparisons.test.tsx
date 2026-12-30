@@ -65,7 +65,7 @@ test("today below: the bar goes from today, on the left, to then", () => {
     then: "50%",
     gap: ["25%", "25%"],
     direction: "from-today",
-    difference: `5,0 puntos menos${MARK}que justo antes de la crisis`,
+    difference: `−5,0 puntos${MARK}frente a justo antes de la crisis`,
   });
 });
 
@@ -75,7 +75,7 @@ test("today above: the orange end is on the right", () => {
     today: "75%",
     gap: ["50%", "25%"],
     direction: "from-then",
-    difference: `5,0 puntos más${MARK}que justo antes de la crisis`,
+    difference: `+5,0 puntos${MARK}frente a justo antes de la crisis`,
   });
 });
 
@@ -98,6 +98,9 @@ test("negative values", () => {
 
 test("the same today as then", () => {
   const row = firstRow(withCase({ today: 20, then: 20, difference: 0 }));
+  expect(row.sentence).toContain(
+    `Entonces, 20,0 %. Igual${MARK} que justo antes de la crisis.`,
+  );
   expect(row).toMatchObject({
     today: "50%",
     then: "50%",

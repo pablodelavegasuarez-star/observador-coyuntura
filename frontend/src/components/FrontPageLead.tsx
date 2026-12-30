@@ -10,10 +10,20 @@ import DifferenceText from "./DifferenceText";
 import Loading from "./Loading";
 import PieceStatus from "./PieceStatus";
 
-const TERMS: Record<ChangeField, string> = {
-  monthly_change: "frente al mes anterior",
-  quarterly_change: "frente al trimestre anterior",
-  yearly_change: "frente a hace un año",
+/** What follows the change: with its sign, and after "Igual" (rule P15). */
+const TERMS: Record<
+  ChangeField,
+  { readonly signed: string; readonly same: string }
+> = {
+  monthly_change: {
+    signed: "frente al mes anterior",
+    same: "que el mes anterior",
+  },
+  quarterly_change: {
+    signed: "frente al trimestre anterior",
+    same: "que el trimestre anterior",
+  },
+  yearly_change: { signed: "frente a hace un año", same: "que hace un año" },
 };
 
 function Comparisons({ data }: { readonly data: Indicator }): JSX.Element {
@@ -22,7 +32,10 @@ function Comparisons({ data }: { readonly data: Indicator }): JSX.Element {
       {data.comparisons.map(({ label, point }) => (
         <li key={label}>
           {point.difference === null ? (
-            `Frente a justo antes de la crisis de ${label}: ${NO_DATA}`
+            <>
+              Frente a justo antes de la{" "}
+              <span className="unbroken">crisis de {label}</span>: {NO_DATA}
+            </>
           ) : (
             <>
               <strong>
@@ -31,8 +44,8 @@ function Comparisons({ data }: { readonly data: Indicator }): JSX.Element {
                   decimals={data.change_decimals}
                 />
               </strong>{" "}
-              que justo antes de la crisis de{" "}
-              <span className="unbroken">{label}</span>
+              {point.difference === 0 ? "que" : "frente a"} justo antes de la{" "}
+              <span className="unbroken">crisis de {label}</span>
             </>
           )}
         </li>
@@ -98,7 +111,8 @@ export default function FrontPageLead({
         {data ? (
           <>
             <p className="lead-change">
-              <ChangeValue change={change} data={data} /> {TERMS[lead.change]}
+              <ChangeValue change={change} data={data} />{" "}
+              {TERMS[lead.change][change?.value === 0 ? "same" : "signed"]}
             </p>
             <Comparisons data={data} />
           </>
