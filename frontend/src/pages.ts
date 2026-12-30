@@ -195,6 +195,31 @@ export const INDICATOR_PAGES: readonly IndicatorPage[] = [
   },
 ];
 
+export interface Block {
+  readonly name: string;
+  /** Its place in the page with all of them: "/indicadores#vivienda". */
+  readonly anchor: string;
+  readonly pages: readonly IndicatorPage[];
+}
+
+/** "Hogares y crédito" -> "hogares-y-credito" */
+function anchorOf(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/\p{Mark}/gu, "")
+    .toLowerCase()
+    .replaceAll(" ", "-");
+}
+
+/** In the order of the indicators, which is that of the API. */
+export const BLOCKS: readonly Block[] = [
+  ...new Set(INDICATOR_PAGES.map(({ block }) => block)),
+].map((name) => ({
+  name,
+  anchor: anchorOf(name),
+  pages: INDICATOR_PAGES.filter(({ block }) => block === name),
+}));
+
 /** The four fixed figures of the front page, in their order. */
 export const FIXED_IDS = [
   "gdp",
@@ -206,6 +231,8 @@ export const FIXED_IDS = [
 export const FRONT_PATH = "/";
 export const FRONT_NAME = "La economía española, hoy";
 export const INDEX_PATH = "/indicadores";
+/** Counted, so that a new indicator does not leave it wrong. */
+export const INDEX_NAME = `Los ${String(INDICATOR_PAGES.length)} indicadores`;
 
 export type Page =
   | { readonly kind: "indicator"; readonly key: string; page: IndicatorPage }

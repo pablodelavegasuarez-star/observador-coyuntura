@@ -11,7 +11,8 @@ Observador de la coyuntura económica en España para seguir una posible recesi�
 
 En construcción. Es un proyecto de aprendizaje. La web publicada tiene:
 
-- **la portada**, con el último dato nuevo, cuatro cifras fijas, lo que se sale de lo normal, las últimas actualizaciones y los 15 indicadores;
+- **la portada**, con el último dato nuevo, cuatro cifras fijas, lo que se sale de lo normal, las últimas actualizaciones y los 15 indicadores, con un botón por bloque;
+- **la página Indicadores**, con los 15 a la vez, por bloques;
 - **una ficha por indicador**, con su último dato, su gráfico desde 2000 y su comparación con las crisis de 2008, 2012 y 2020;
 - los avisos sobre los datos, una tabla con todos los periodos y la fuente de cada uno.
 

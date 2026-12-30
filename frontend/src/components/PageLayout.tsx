@@ -8,6 +8,8 @@ interface Props {
   readonly header: ReactNode;
   /** The rest of the page, on white. */
   readonly children?: ReactNode;
+  /** A part of the page that stands out from the white, before the grey. */
+  readonly tinted?: ReactNode;
   /** How to read the page, on grey, at the end. */
   readonly context?: ReactNode;
 }
@@ -33,6 +35,7 @@ const SECTIONS = [
 export default function PageLayout({
   header,
   children,
+  tinted,
   context,
 }: Props): JSX.Element {
   const [address] = useLocation();
@@ -57,6 +60,11 @@ export default function PageLayout({
         <div className="content">{header}</div>
       </div>
       <div className="content">{children}</div>
+      {tinted && (
+        <div className="page-tinted">
+          <div className="content">{tinted}</div>
+        </div>
+      )}
       {context && (
         <div className="page-context">
           <div className="content">{context}</div>

@@ -257,16 +257,6 @@ button {
   font-weight: 700;
 }
 
-.blocks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-m) var(--space-l);
-}
-
-.blocks h2 {
-  font-size: var(--size-subtitle);
-}
-
 .unbroken {
   white-space: nowrap;
 }

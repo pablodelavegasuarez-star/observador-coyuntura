@@ -32,21 +32,24 @@ function byDay(updates: readonly Update[]): readonly Day[] {
   return days;
 }
 
-/** The last five new values, in the order and with the texts of the API. */
+/** The last new values, in the order and with the texts of the API. The one
+    that opens the front page is left out: it is already the headline. */
 export default function LatestUpdates({
   frontPage,
   onRetry,
 }: Props): JSX.Element {
+  const updates = frontPage?.latest_updates.filter(
+    ({ id }) => id !== frontPage.lead?.id,
+  );
   return (
     <section aria-labelledby="updates-title">
       <h2 id="updates-title">Últimas actualizaciones</h2>
-      <p className="note">Con el día en que nos llegó cada dato.</p>
-      {frontPage ? (
-        frontPage.latest_updates.length === 0 ? (
+      {updates ? (
+        updates.length === 0 ? (
           <p>Sin dato.</p>
         ) : (
           <div className="updates">
-            {byDay(frontPage.latest_updates).map(({ day, items }) => (
+            {byDay(updates).map(({ day, items }) => (
               <div key={items[0]?.id}>
                 <h3>
                   <time dateTime={day}>{formatDay(day)}</time>
@@ -70,10 +73,10 @@ export default function LatestUpdates({
           </div>
         )
       ) : (
-        <div className={frontPage === undefined ? "updates" : undefined}>
+        <div className={frontPage === null ? undefined : "updates"}>
           <PieceStatus
             name="las últimas actualizaciones"
-            data={frontPage}
+            data={frontPage === null ? null : undefined}
             onRetry={onRetry}
           />
         </div>

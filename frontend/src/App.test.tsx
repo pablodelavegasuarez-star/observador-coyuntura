@@ -250,31 +250,9 @@ test("on another page, the focus goes to its heading", async () => {
   expect(document.activeElement).toBe(document.body);
   fireEvent.click(screen.getByRole("link", { name: "Indicadores" }));
   expect(document.activeElement).toBe(heading());
-  expect(heading().textContent).toBe("Indicadores");
-  expect(document.title).toBe("Indicadores · Observador de coyuntura");
+  expect(heading().textContent).toBe("Los 15 indicadores");
+  expect(document.title).toBe("Los 15 indicadores · Observador de coyuntura");
   expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
-});
-
-test("the index has the 15 by blocks, and leads to them", async () => {
-  open("/indicadores");
-  render(<App />);
-  await screen.findByRole("heading", { name: "Mercados y precios" });
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
-  const links = within(screen.getByRole("main")).getAllByRole("listitem");
-  expect(links).toHaveLength(15);
-  fireEvent.click(screen.getByRole("link", { name: "PIB" }));
-  await screen.findByRole("heading", { name: "Hoy frente a las crisis" });
-  expect(window.location.pathname).toBe("/indicadores/pib");
-});
-
-test("the index can be retried", async () => {
-  answers[""] = () => jsonResponse({}, 500);
-  open("/indicadores");
-  render(<App />);
-  await screen.findByRole("alert");
-  delete answers[""];
-  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-  await screen.findByRole("link", { name: "Inflación" });
 });
 
 test("an unknown address says so and links to the indicators", () => {

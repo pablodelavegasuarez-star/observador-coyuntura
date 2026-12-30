@@ -1,7 +1,14 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import App from "../App";
-import { FIXED_IDS, INDICATOR_PAGES, pagePath } from "../pages";
+import { BLOCKS, FIXED_IDS, INDICATOR_PAGES, pagePath } from "../pages";
 import { jsonResponse, pretendApi } from "../test/api";
 import {
   exampleOf,
@@ -12,8 +19,12 @@ import {
 import { SLOW_NOTICE_MS } from "./Loading";
 
 const { answers, open } = pretendApi();
-/** In the four figures and in the cards. */
-const ALL_CHARTS = FIXED_IDS.length + INDICATOR_PAGES.length;
+const BLOCKS_TITLE = "Los 15 indicadores, por bloques";
+/** In the four figures, in the unusual ones and in the cards of a block. */
+const ALL_CHARTS =
+  FIXED_IDS.length +
+  frontPageExample.unusual.length +
+  (BLOCKS[0]?.pages.length ?? 0);
 const HEADLINE = /^La inflación baja al 2,5\s%/;
 
 function region(name: string): HTMLElement {
@@ -53,7 +64,7 @@ test("has its five parts in order, and the notes at the end", async () => {
     "Cuatro cifras de la economía",
     "Lo que se sale de lo normal",
     "Últimas actualizaciones",
-    "Los 15 indicadores",
+    BLOCKS_TITLE,
     "Cómo leer estos datos",
   ]);
 });
@@ -61,9 +72,11 @@ test("has its five parts in order, and the notes at the end", async () => {
 test("the header has the period, the change and the three comparisons", async () => {
   await visit();
   const text = screen.getByRole("region", { name: HEADLINE }).textContent;
-  expect(text).toContain("Octubre de 2026, Eurostat");
-  expect(text).toContain("−0,3 puntos* (calculado por nosotros)");
-  expect(text).toContain("Frente al mes anterior");
+  expect(text).toContain("Último dato: octubre de 2026, Eurostat");
+  expect(text).toContain(
+    "−0,3 puntos* (calculado por nosotros) (p)(dato provisional) frente al mes anterior",
+  );
+  expect(document.querySelector(".change-box")).toBeNull();
   expect(text).toContain(
     "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
   );
@@ -96,11 +109,12 @@ test("shows the texts of the API and its order, without choosing", async () => {
     "Ninguna bajada mayor desde 2008",
   );
   expect(unusual.textContent).toContain(
-    "No significa que sean buenos ni malos.",
+    "Los cambios menos habituales en su propia historia. No significa que sean buenos ni malos.",
   );
   const links = within(region("Últimas actualizaciones")).getAllByRole("link");
   expect(links.map((link) => link.textContent.replace(/\s/g, " "))).toEqual(
-    frontPageExample.latest_updates.map(({ headline }) => headline),
+    // All but the one that opens the front page.
+    frontPageExample.latest_updates.slice(1).map(({ headline }) => headline),
   );
 });
 
@@ -124,22 +138,78 @@ test("the updates say each day once, over its headlines, in the order of the API
       .map(({ textContent }) => textContent),
   ).toEqual(["28 de diciembre de 2026", "27 de diciembre de 2026"]);
   expect(updates.textContent).toContain(
-    "28 de diciembre de 2026Titular 1Titular 227 de diciembre de 2026Titular 3Titular 4",
+    "28 de diciembre de 2026Titular 227 de diciembre de 2026Titular 3Titular 4",
   );
 });
 
-test("every indicator leads to its page, by blocks", async () => {
+/** Names of the cards, in order. */
+function cardNames(): (string | null)[] {
+  return within(region(BLOCKS_TITLE))
+    .getAllByRole("heading", { level: 3 })
+    .map(({ textContent }) => textContent);
+}
+
+/** Each button of the blocks and whether it is the chosen one. */
+function blockButtons(): (string | null)[][] {
+  return within(screen.getByRole("group", { name: "Bloque" }))
+    .getAllByRole("button")
+    .map((item) => [item.textContent, item.getAttribute("aria-pressed")]);
+}
+
+const ACTIVITY = [
+  "PIB",
+  "Producción industrial",
+  "Bienes de equipo",
+  "Consumo de los hogares",
+];
+
+test("starts with the first block, and a screen reader hears which one it is", async () => {
   await visit();
-  const cards = region("Los 15 indicadores");
-  const links = within(cards).getAllByRole("link");
-  expect(links.map((link) => link.getAttribute("href"))).toEqual(
-    INDICATOR_PAGES.map((page) => pagePath(page)),
-  );
+  expect(blockButtons()).toEqual([
+    ["Actividad", "true"],
+    ["Empleo", "false"],
+    ["Confianza", "false"],
+    ["Hogares y crédito", "false"],
+    ["Vivienda", "false"],
+    ["Mercados y precios", "false"],
+  ]);
+  expect(cardNames()).toEqual(ACTIVITY);
   expect(
-    within(cards)
-      .getAllByRole("heading", { level: 3 })
-      .map(({ textContent }) => textContent),
-  ).toEqual([...new Set(INDICATOR_PAGES.map(({ block }) => block))]);
+    within(region(BLOCKS_TITLE)).getByRole("list", { name: "Actividad" }),
+  ).toBeTruthy();
+  expect(region(BLOCKS_TITLE).textContent).not.toContain("Lo que produce");
+});
+
+test("each button shows all the cards of its block, also the four fixed ones", async () => {
+  await visit();
+  const address = window.location.href;
+  for (const { name, pages } of BLOCKS) {
+    const button = screen.getByRole("button", { name });
+    fireEvent.click(button);
+    expect(cardNames()).toEqual(pages.map((page) => page.name));
+    expect(blockButtons().filter(([, chosen]) => chosen === "true")).toEqual([
+      [name, "true"],
+    ]);
+  }
+  // The choice does not go in the address.
+  expect(window.location.href).toBe(address);
+});
+
+test("on coming back, it starts again with the first block", async () => {
+  await visit();
+  fireEvent.click(screen.getByRole("button", { name: "Vivienda" }));
+  expect(cardNames()).toEqual(["Compraventa de viviendas"]);
+  fireEvent.click(
+    screen.getByRole("link", { name: "Ver todos en una página" }),
+  );
+  expect(window.location.pathname).toBe("/indicadores");
+  fireEvent.click(screen.getByRole("link", { name: "Portada" }));
+  expect(blockButtons()[0]).toEqual(["Actividad", "true"]);
+  expect(cardNames()).toEqual(ACTIVITY);
+});
+
+test("the four figures lead to their pages", async () => {
+  await visit();
   expect(
     within(region("Cuatro cifras de la economía"))
       .getAllByRole("link")
@@ -151,18 +221,42 @@ test("every indicator leads to its page, by blocks", async () => {
   );
 });
 
+test("on a phone, how to read the data is folded, and on a computer it is not", async () => {
+  await visit();
+  const title = "Cómo leer estos datos";
+  expect(region(title).querySelector("details")).toBeNull();
+  cleanup();
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  await visit();
+  const details = region(title).querySelector("details");
+  expect(details?.open).toBe(false);
+  expect(details?.querySelector("summary")?.textContent).toBe(title);
+  expect(details?.textContent).toContain("Dato provisional");
+});
+
+/** The card of an indicator, with its block chosen. */
+function cardOf(name: string, block: string): HTMLElement {
+  fireEvent.click(screen.getByRole("button", { name: block }));
+  return within(region(BLOCKS_TITLE))
+    .getAllByRole("listitem")
+    .find((item) => item.querySelector("h3")?.textContent === name)!;
+}
+
 test("each card has the figure and the change of the specification", async () => {
   await visit();
-  const [gdp, , , , unemployment] = within(
-    region("Los 15 indicadores"),
-  ).getAllByRole("listitem");
   // Yearly change, and then the short one.
-  expect(gdp?.textContent).toContain("−0,6 % (p)(dato provisional) en un año");
-  expect(gdp?.textContent).toContain("−0,9 % en un trimestre (p)");
+  const gdp = cardOf("PIB", "Actividad");
+  expect(gdp.textContent).toContain("−0,6 % (p)(dato provisional) en un año");
+  expect(gdp.textContent).toContain("−0,9 % en un trimestre (p)");
   // Level, and then the yearly change.
-  expect(unemployment?.textContent).toContain("21,2 %");
-  expect(unemployment?.textContent).toContain("−3,6 puntos en un año*");
-  expect(region("Los 15 indicadores").textContent).toContain(
+  const unemployment = cardOf("Tasa de paro", "Empleo");
+  expect(unemployment.textContent).toContain("21,2 %");
+  expect(unemployment.textContent).toContain("−3,6 puntos en un año*");
+  expect(cardOf("Compraventa de viviendas", "Vivienda").textContent).toContain(
     `${homeSalesExample.source.name}. Datos desde 2007`,
   );
 });
@@ -200,14 +294,14 @@ test.each([
       yearly_change: { ...example.yearly_change, value },
     });
   await visit();
-  const card = within(region("Los 15 indicadores")).getAllByRole(
-    "listitem",
-  )[4]!;
+  const card = cardOf("Tasa de paro", "Empleo");
   for (const item of [box("Tasa de paro"), card]) {
     const change = within(item).getByText(
       new RegExp(`^${text.replace("+", "\\+")}`),
     );
     expect(change.tagName).toBe("STRONG");
+    // Always in blue, whatever its direction.
+    expect(change.className).toBe("change-value");
     expect(change.closest("[aria-hidden]")).toBeNull();
   }
   expect(document.querySelector("[data-shape]")).toBeNull();
@@ -224,14 +318,17 @@ test("a box without a latest value says so, without a dot", async () => {
   expect(item.querySelector(".today-dot")).toBeNull();
 });
 
-test("if the front page fails, the figures and the 15 are still there", async () => {
+test("if the front page fails, the figures and the cards are still there", async () => {
   answers["front-page"] = () => jsonResponse({}, 503);
   await visit();
   expect(screen.getAllByRole("alert")).toHaveLength(1);
   expect(screen.getByRole("alert").textContent).toContain(
     "No hemos podido obtener el titular.",
   );
-  expect(document.querySelectorAll(".small-chart")).toHaveLength(ALL_CHARTS);
+  // Without the unusual ones, which come in that answer.
+  expect(document.querySelectorAll(".small-chart")).toHaveLength(
+    ALL_CHARTS - frontPageExample.unusual.length,
+  );
   expect(region("Cuatro cifras de la economía").textContent).toContain(
     "21,2 %",
   );
@@ -250,6 +347,10 @@ test("if an indicator fails, only its pieces do, and it can be retried", async (
   answers.gdp = () => jsonResponse({}, 503);
   await visit();
   expect(screen.queryByRole("alert")).toBeNull();
+  // Its card says so, and the others of its block are there.
+  const failed = cardOf("PIB", "Actividad");
+  expect(failed.textContent).toBe("PIBNo disponible.Reintentar: PIB");
+  expect(cardNames()).toEqual(ACTIVITY);
   const buttons = screen.getAllByRole("button", { name: "Reintentar: PIB" });
   // In the four figures and in the cards.
   expect(buttons).toHaveLength(2);
@@ -261,7 +362,7 @@ test("if an indicator fails, only its pieces do, and it can be retried", async (
   await vi.waitFor(() => {
     expect(document.querySelectorAll(".small-chart")).toHaveLength(ALL_CHARTS);
   });
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Reintentar/ })).toBeNull();
 });
 
 test("if the one that opens fails, its headline is still there", async () => {
@@ -278,11 +379,9 @@ test("says «sin dato» instead of zero", async () => {
     jsonResponse({ ...exampleOf("inflation"), ...dataOf(noDataExample) });
   await visit();
   const lead = screen.getByRole("region", { name: HEADLINE }).textContent;
-  expect(lead).toContain("Frente al mes anteriorsin dato");
+  expect(lead).toContain("sin dato frente al mes anterior");
   expect(lead).toContain("Frente a justo antes de la crisis de 2008: sin dato");
-  const card = within(region("Los 15 indicadores")).getAllByRole(
-    "listitem",
-  )[4]!;
+  const card = cardOf("Tasa de paro", "Empleo");
   expect(card.textContent).toContain("sin dato de la población activa");
   expect(card.textContent).toContain("sin dato en un año");
   // Without today's value there is no dot of today.
@@ -311,9 +410,7 @@ test("while it loads, the names are there and one notice explains why", async ()
   }
   open("/");
   render(<App />);
-  expect(
-    within(region("Los 15 indicadores")).getAllByRole("link"),
-  ).toHaveLength(15);
+  expect(cardNames()).toEqual(ACTIVITY);
   await act(() => vi.advanceTimersByTimeAsync(SLOW_NOTICE_MS));
   expect(screen.getAllByRole("status")).toHaveLength(1);
   expect(screen.getByRole("status").textContent).toContain(

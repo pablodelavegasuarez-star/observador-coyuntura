@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 10.1 (el punto de «hoy», dentro de la O de «Observador»)
+- **Versión:** 11.1 (alto y separación de la portada en móvil)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -96,23 +96,26 @@ De arriba abajo:
 1. **Cabecera** (salmón con degradado suave): el indicador que abre.
 2. **Cuatro cifras fijas:** crecimiento anual del PIB, tasa de paro, inflación y deuda de los hogares.
 3. **Lo que se sale de lo normal:** tres indicadores.
-4. **Últimas actualizaciones:** los cinco datos más recientes.
+4. **Últimas actualizaciones:** los datos más recientes, sin el que abre la portada. 2026-12-30. **Decide: Pablo.**
 5. **Los 15 indicadores, por bloques:** un botón por bloque y, debajo, las tarjetas del elegido (4.5). 2026-12-30. **Decide: Pablo.**
 
-Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.**
+Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.** En móvil (menos de 640 px) va plegado bajo su título, «Cómo leer estos datos»; en ordenador, abierto. 2026-12-30. **Decide: Pablo.**
+
+**Alto en móvil:** la portada no pasa de 3.500 px a 390 px de ancho, con el bloque que más ocupa abierto y el contexto plegado. Se mide en el caso lleno: tres indicadores en «Lo que se sale de lo normal» y cuatro actualizaciones, cada una de un día distinto. 2026-12-30. **Decide: Pablo.**
 
 **Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
 
-- **Título fijo de la página:** «La economía española, hoy». Ya no se ve: lo oye el lector de pantalla y va en la pestaña del navegador. Está aunque falle `GET /front-page`. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **Título fijo de la página:** «La economía española, hoy». Ya no se ve: lo oye el lector de pantalla y va en la pestaña del navegador. Está aunque falle `GET /front-page`. 2026-12-30. **Decide: Pablo.**
 - **Primero se lee el dato y después el gráfico.** Es el criterio de toda la web. 2026-12-28. **Decide: Pablo.**
 - **Jerarquía de la cabecera**, de arriba abajo: «Último dato: octubre de 2026, Banco de España», en letra normal y color secundario, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande (60 px en ordenador y 38 px en móvil); la variación que lo acompaña, en una línea y sin recuadro («−0,4 puntos* frente a hace un año»); y las tres comparaciones. La cabecera reserva el sitio del titular más largo de los 15, para que nada se mueva al cargar. 2026-12-30. **Decide: Pablo.**
-- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que antes de la crisis de 2008». Una fila por crisis, con una línea fina encima: la cifra en la letra de los titulares, a 24 px (19 px en móvil), y el texto a 15 px, en color secundario. 2026-12-30. **Decide: Pablo.**
+- **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «0,5 puntos menos* que justo antes de la crisis de 2008». Una fila por crisis, con una línea fina encima: la cifra en la letra de los titulares, a 24 px (19 px en móvil), y el texto a 15 px, en color secundario. 2026-12-30. **Decide: Pablo.**
 - **Cuatro cifras fijas:** una fila de cuatro en ordenador y 2 × 2 en móvil, sin cajas. 2026-12-30. **Decide: Pablo.**
   - De arriba abajo: nombre, cifra (68 px en ordenador y 40 px en móvil) con su «%» más pequeño, unidad como llega de la API, variación, y periodo y fuente. La variación sigue la regla de las tarjetas (4.5).
   - En ordenador, el gráfico pequeño va debajo del texto. En móvil, sin gráfico. En los móviles más estrechos (menos de 360 px), en una columna.
   - El nombre es el enlace a la ficha, en el color del texto; se subraya al señalarlo.
 - **Lo que se sale de lo normal y Últimas actualizaciones** van en paralelo en ordenador, la primera más ancha, y una debajo de otra en móvil. 2026-12-30. **Decide: Pablo.**
-- **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API.
+- **Lo que se sale de lo normal:** una fila por indicador. A la izquierda, nombre, variación con su plazo, frase de rareza, y periodo y fuente; a la derecha, el gráfico pequeño. En móvil, sin gráfico. Debajo del título: «Los cambios menos habituales en su propia historia. No significa que sean buenos ni malos». 2026-12-30. **Decide: Pablo.**
+- **Últimas actualizaciones:** la fecha, una sola vez por día, encima de los titulares de ese día. El orden sigue siendo el de la API, que manda también el dato que abre la portada: la pantalla lo omite, porque ya es el titular. Sin texto debajo del título. 2026-12-30. **Decide: Pablo.**
 - **Textos cortos:** «Frente a hace un año», no «Frente al mismo mes del año anterior».
 - Se guía con tamaño, peso y espacio, no con más colores.
 
@@ -146,7 +149,7 @@ Los tres desgloses del paro no compiten. Un indicador sin último dato tampoco.
 - El percentil del **nivel** no se usa: el PIB está casi siempre en máximos y saldría siempre.
 - Una variación sin percentil no cuenta.
 - Si la corta y la anual se alejan lo mismo, decide la corta. Los percentiles se comparan sin redondear; solo se redondean al mostrarlos. 2026-12-28. **Decide: Pablo.**
-- **Lo que se sale de lo normal:** los tres más raros, sin contar el que abre la portada; si empatan, el orden del contrato. Si solo hay dos con percentil, sin contar el que abre, se muestran dos. Con el aviso: «No significa que sean buenos ni malos».
+- **Lo que se sale de lo normal:** los tres más raros, sin contar el que abre la portada; si empatan, el orden del contrato. Si solo hay dos con percentil, sin contar el que abre, se muestran dos. Con el aviso de que no significa que sean buenos ni malos (§4).
 
 ### 4.3 Frase de rareza
 
@@ -221,7 +224,11 @@ Debajo del titular, la variación y las tres comparaciones con antes de cada cri
 
 **Seis botones**, uno por bloque, en el orden del cuadro. Al entrar está elegido el primero, Actividad. Al pulsar otro, cambian las tarjetas de debajo. El lector de pantalla oye qué botón está elegido, y todo se usa con teclado. Al final, un enlace a la página Indicadores: «Ver todos en una página». 2026-12-30. **Decide: Pablo.**
 
-La elección no va en la dirección ni se recuerda al volver. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+La elección no va en la dirección ni se recuerda al volver: siempre se entra por Actividad. 2026-12-30. **Decide: Pablo.**
+
+- **Las cuatro cifras fijas también salen en su bloque,** aunque se repitan: así cada bloque está completo. 2026-12-30. **Decide: Pablo.**
+- **Un bloque con pocos indicadores deja hueco a la derecha.** Las tarjetas no se ensanchan ni se juntan bloques. 2026-12-30. **Decide: Pablo.**
+- **Si falla un indicador,** su tarjeta lo dice y las demás se siguen viendo (P10).
 
 Está pensado para crecer: un indicador nuevo entra en su bloque y la portada no se alarga.
 
@@ -255,6 +262,8 @@ Qué variación acompaña a la cifra principal: si es el nivel, la anual, o la c
 
 Los 15 a la vez, para quien los quiera ver juntos. Se mantiene sencilla: reutiliza las tarjetas y no se le dedica un diseño propio. 2026-12-30. **Decide: Pablo.**
 
+- **El número de indicadores** que aparece en los títulos («Los 15 indicadores») sale de contar los que hay, no se escribe a mano. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **El título de la página y el de la pestaña del navegador** pasan a ser «Los 15 indicadores». En la navegación sigue siendo «Indicadores». 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
 - **Cabecera:** el título «Los 15 indicadores» y, debajo, un enlace a cada bloque de la página.
 - **Cuerpo:** los seis bloques, en el orden del cuadro, cada uno con su título y sus tarjetas (4.5). En ordenador, cuatro tarjetas por fila.
 - **Al final,** el mismo contexto en gris que la portada.
@@ -359,7 +368,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Gloock | Solo el nombre de la web | Un único peso. No se usa en ningún otro sitio |
 | STIX Two Text | Titulares, títulos de sección, cifras grandes, diferencias y los titulares de Últimas actualizaciones | Seminegrita; en Últimas actualizaciones, normal |
 | STIX Two Text cursiva | Las frases que explican: la de rareza, «Qué mide» y la posición en la historia de la ficha | Normal |
-| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase (no en las frases en cursiva), en los títulos pequeños del bloque gris y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal |
+| Libre Franklin | Todo lo demás: nombres de indicador, variaciones, unidades, periodos, fuentes, botones y notas | Negrita (700) solo en las variaciones, en las cifras dentro de un botón o de una frase (no en las frases en cursiva), en los títulos pequeños del bloque gris y en la página actual de la navegación; nombres de indicador y de crisis en 600; el resto, normal. La variación, siempre en azul |
 
 **Precisiones.** 2026-12-30. **Decide: Pablo.**
 
@@ -384,7 +393,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 
 - **Portada y ficha, tres bloques de color:** salmón en degradado (el dato), blanco (cuerpo) y gris (contexto). 2026-12-28. **Decide: Pablo.**
 - **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en el «Hoy» de la ficha, que va sobre blanco, con un contraste mínimo de 4,5; nunca sobre el salmón o el gris. Una prueba lo vigila. 2026-12-28. **Decide: Pablo.**
-- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del bloque gris de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.**
+- **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del bloque gris de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.** En la portada, en móvil (menos de 640 px), 24 px arriba y abajo de cada sección; la ficha sigue en 40 px. 2026-12-30. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente

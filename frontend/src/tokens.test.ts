@@ -85,6 +85,33 @@ test.each(["--color-text", "--color-text-secondary", "--color-accent"])(
   },
 );
 
+test("the texts, the buttons and the charts can be seen under the blocks", () => {
+  const tinted = hex("--color-tinted");
+  for (const name of [
+    "--color-text",
+    "--color-text-secondary",
+    "--color-accent",
+  ]) {
+    expect(contrast(hex(name), tinted)).toBeGreaterThanOrEqual(TEXT);
+  }
+  expect(contrast(hex("--color-today"), tinted)).toBeGreaterThanOrEqual(
+    GRAPHIC,
+  );
+});
+
+test("on a phone, only the front page has less room between its sections", () => {
+  expect(token("--space-section")).toBe("2.5rem");
+  expect(token("--space-section-compact")).toBe("1.5rem");
+  const uses = Object.entries(styles)
+    .filter(([file]) => file !== "./tokens.css")
+    .flatMap(([, css]) =>
+      [...css.matchAll(/([^{}]+)\{[^{}]*--space-section-compact[^{}]*\}/g)].map(
+        ([, selector]) => selector?.trim(),
+      ),
+    );
+  expect(uses).toEqual([".front"]);
+});
+
 test("the small charts stand out on white and on a crisis", () => {
   const band = hex("--color-crisis");
   expect(contrast(hex("--color-accent"), band)).toBeGreaterThanOrEqual(GRAPHIC);

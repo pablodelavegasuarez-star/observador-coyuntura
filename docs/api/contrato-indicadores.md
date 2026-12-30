@@ -110,7 +110,7 @@ Solo cambian estos campos:
 |---|---|---|---|
 | `id`, `name`, `block`, `frequency` | texto | No | Primera tabla |
 | `technical_name` | texto | Sí | Nombre técnico, en los siete indicadores cuyo nombre público es más corto ([nombres públicos](../diseno/especificacion-pantallas.md#nombres-públicos), columna «Antes»). Null en los otros ocho y en los desgloses |
-| `what_it_measures` | texto | No | Frase «Qué mide» ([especificación de las pantallas, 4.5](../diseno/especificacion-pantallas.md#45-tarjetas-de-los-15-indicadores)). Los desgloses llevan la de la tasa de paro |
+| `what_it_measures` | texto | No | Frase «Qué mide» ([especificación de las pantallas, 4.5](../diseno/especificacion-pantallas.md#45-los-15-indicadores-por-bloques)). Los desgloses llevan la de la tasa de paro |
 | `breakdown_of` | texto | Sí | `id` del indicador principal; null si no es un desglose |
 | `unit` | texto | No | Segunda tabla. Es la unidad de `latest.value`, de `series[].value`, de `history_minimum` y `history_maximum`, y de `reference` y `current` en las comparaciones |
 | `adjustment` | texto | No | Segunda tabla (R1) |

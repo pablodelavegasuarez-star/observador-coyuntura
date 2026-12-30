@@ -2,13 +2,10 @@ import type { JSX } from "react";
 import type { FrontPage, Indicator, IndicatorId } from "../api/indicator";
 import { useFrontPage } from "../api/useFrontPage";
 import { FIXED_IDS, FRONT_NAME, pageOf, type IndicatorPage } from "../pages";
-import FrontPageContext from "./FrontPageContext";
+import BlockCards from "./BlockCards";
+import DataNotes from "./DataNotes";
 import FrontPageLead from "./FrontPageLead";
-import {
-  FixedFigure,
-  IndicatorCards,
-  UnusualIndicator,
-} from "./FrontPageCards";
+import { FixedFigure, UnusualIndicator } from "./FrontPageCards";
 import LatestUpdates from "./LatestUpdates";
 import PageHeading from "./PageHeading";
 import PageLayout from "./PageLayout";
@@ -33,12 +30,15 @@ function Unusual({
   return (
     <section aria-labelledby="unusual-title">
       <h2 id="unusual-title">Lo que se sale de lo normal</h2>
-      <p className="note">No significa que sean buenos ni malos.</p>
+      <p className="note">
+        Los cambios menos habituales en su propia historia. No significa que
+        sean buenos ni malos.
+      </p>
       {frontPage ? (
         frontPage.unusual.length === 0 ? (
           <p>Sin dato.</p>
         ) : (
-          <ul className="columns-3 unusual">
+          <ul className="unusual">
             {frontPage.unusual.map((item) => (
               <UnusualIndicator
                 key={item.id}
@@ -69,11 +69,11 @@ function Unusual({
 export default function FrontPageScreen(): JSX.Element {
   const { frontPage, answers, retry, retryFrontPage } = useFrontPage();
   return (
-    <div className="front bands">
+    <div className="front with-cards bands">
       <PageLayout
         header={
           <>
-            <PageHeading>{FRONT_NAME}</PageHeading>
+            <PageHeading isHidden>{FRONT_NAME}</PageHeading>
             <FrontPageLead
               frontPage={frontPage}
               answers={answers}
@@ -82,7 +82,8 @@ export default function FrontPageScreen(): JSX.Element {
             />
           </>
         }
-        context={<FrontPageContext />}
+        tinted={<BlockCards answers={answers} onRetry={retry} />}
+        context={<DataNotes />}
       >
         <section aria-label="Cuatro cifras de la economía">
           <ul className="fixed-figures">
@@ -98,14 +99,15 @@ export default function FrontPageScreen(): JSX.Element {
             ))}
           </ul>
         </section>
-        <Unusual
-          frontPage={frontPage}
-          answers={answers}
-          onRetry={retry}
-          onRetryFrontPage={retryFrontPage}
-        />
-        <LatestUpdates frontPage={frontPage} onRetry={retryFrontPage} />
-        <IndicatorCards answers={answers} onRetry={retry} />
+        <div className="pair">
+          <Unusual
+            frontPage={frontPage}
+            answers={answers}
+            onRetry={retry}
+            onRetryFrontPage={retryFrontPage}
+          />
+          <LatestUpdates frontPage={frontPage} onRetry={retryFrontPage} />
+        </div>
       </PageLayout>
     </div>
   );

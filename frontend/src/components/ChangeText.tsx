@@ -15,7 +15,8 @@ interface Props {
   readonly term: string;
 }
 
-/** "−0,8 puntos en un mes*", with the marks of rules P3 and P4. */
+/** "−0,8 puntos en un mes*", with the marks of rules P3 and P4, and in blue
+    whatever its direction, like in ChangeValue. */
 export default function ChangeText({ change, data, term }: Props): JSX.Element {
   if (change.value === null) {
     return (
@@ -28,7 +29,7 @@ export default function ChangeText({ change, data, term }: Props): JSX.Element {
   const flag = change.calculated ? data.latest.flag : change.flag;
   return (
     <>
-      <strong>
+      <strong className="change-value">
         {formatSigned(change.value, data.change_decimals)}{" "}
         {formatUnit(change.unit)}
       </strong>

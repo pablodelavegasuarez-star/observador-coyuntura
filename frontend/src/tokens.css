@@ -11,6 +11,8 @@
   --color-line: #e6dad3;
   /* On white; its version for the header is below. */
   --color-crisis: #fbe7db;
+  /* Under the cards of the blocks, on the front page. */
+  --color-tinted: #fbf6f3;
   --color-context: #eceae8;
   --color-line-on-context: #c9c4c0;
   --color-line-on-header: rgba(140, 62, 32, 0.28);
@@ -51,9 +53,12 @@
   --size-change-pair: 1.0625rem;
   --size-difference: 1.5rem;
   /* Front page. */
-  --size-headline: 2.25rem;
-  --size-lead-difference: 1rem;
-  --size-fixed-figure: 2.625rem;
+  --size-headline: 2.375rem;
+  --size-lead-change: 1rem;
+  --size-lead-difference: 1.1875rem;
+  --size-lead-comparison: 0.9375rem;
+  --size-fixed-figure: 2.5rem;
+  --size-fixed-symbol: 1.375rem;
   --size-card-figure: 1.75rem;
   /* A change in its box. */
   --size-change: 1.375rem;
@@ -73,6 +78,8 @@
   --space-page: 1rem;
   /* Above and below each section, and between columns. */
   --space-section: 2.5rem;
+  /* On a phone, only on the front page. */
+  --space-section-compact: 1.5rem;
   --space-columns: 1.5rem;
 
   /* 1216 px of contents and the two margins. */
@@ -83,12 +90,19 @@
   --width-small-chart: 7.5rem;
   /* Enough for the longest headline of the 15 with its chart. */
   --height-lead: 46.25rem;
-  /* An item of these two lists, with its text in two lines. */
-  --height-unusual: 8.25rem;
+  /* An item of these two lists, with its text in two lines. As with the cards
+     and the four figures: what the longest one takes at each width, so that
+     nothing moves when the data arrive. */
+  --height-unusual: 10.125rem;
   --height-update: 4.0625rem;
   --height-update-day: 2rem;
-  --height-fixed: 10.6875rem;
-  --height-fixed-chart: 7rem;
+  --height-fixed: 8.5rem;
+  --height-card: 7.9375rem;
+  /* The line of the unit, in the cards that have one. */
+  --height-card-unit: 1.0625rem;
+  /* What the indicator measures, in the page with all of them. */
+  --height-card-measures: 0rem;
+  --height-card-chart: 6rem;
   /* Page of an indicator: its period, figure, changes and place in the history,
      without the lines of the unit. Only where the changes go one under the
      other does each one add its own height. */
@@ -105,13 +119,13 @@
 @media (min-width: 22.5rem) {
   :root {
     --size-brand: 2.375rem;
-    --height-fixed: 14.75rem;
+    --height-fixed: 12.625rem;
   }
 }
 
 @media (min-width: 24rem) {
   :root {
-    --height-fixed: 13.25rem;
+    --height-fixed: 11.25rem;
   }
 }
 
@@ -121,7 +135,11 @@
     --space-page: 2rem;
     --height-update: 2.5625rem;
     --height-figures: 15.75rem;
-    --height-fixed: 10.625rem;
+    --height-fixed: 15.5rem;
+    --height-unusual: 8.75rem;
+    --height-card: 17rem;
+    --height-card-unit: 0rem;
+    --height-card-measures: 3.125rem;
   }
 }
 
@@ -131,8 +149,10 @@
     --size-brand: 3.5rem;
     --space-brand: 1rem;
     --size-headline: 2.75rem;
-    --size-lead-difference: 1.125rem;
-    --size-fixed-figure: 3.75rem;
+    --size-lead-change: 1.25rem;
+    --size-lead-difference: 1.5rem;
+    --size-fixed-figure: 4.25rem;
+    --size-fixed-symbol: 2.25rem;
     --size-section: 2.25rem;
     --size-section-context: 1.875rem;
     --size-section-minor: 1.5rem;
@@ -147,8 +167,8 @@
     --space-columns: 3.5rem;
     --height-lead: 38rem;
     --width-small-chart: 12rem;
-    --height-unusual: 11rem;
-    --height-fixed: 12.875rem;
+    --height-fixed: 17.5rem;
+    --height-card-measures: 1.875rem;
   }
 }
 
@@ -159,7 +179,10 @@
     --size-figure: 5.5rem;
     --height-figures: 19.8125rem;
     --height-change: 0rem;
-    --height-unusual: 9.75rem;
+    --height-unusual: 10.25rem;
+    --height-fixed: 18.75rem;
+    --height-card: 19.75rem;
+    --height-card-measures: 3.125rem;
   }
 }
 
@@ -169,6 +192,9 @@
     --size-figure: 6.5rem;
     --size-change-pair: 1.375rem;
     --height-chart: 26rem;
+    --height-unusual: 8.75rem;
+    --height-fixed: 17.5rem;
+    --height-card: 18.5rem;
   }
 }
 
@@ -179,7 +205,7 @@
     --height-change: 5.3125rem;
     --height-lead: 49rem;
     --width-small-chart: 5rem;
-    --height-unusual: 9.75rem;
+    --height-unusual: 11.5rem;
     --height-update: 5.5625rem;
   }
 }
