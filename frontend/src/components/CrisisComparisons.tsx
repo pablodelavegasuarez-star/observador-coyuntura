@@ -53,7 +53,7 @@ export default function CrisisComparisons({ data }: Props): JSX.Element {
       <h2 id="crisis-title">Hoy frente a las crisis</h2>
       <p className="crisis-key">
         La barra es la distancia entre el dato de hoy (marca naranja) y el de
-        justo antes de cada crisis (círculo). Más a la derecha, un dato más
+        justo antes de cada crisis (marca azul). Más a la derecha, un dato más
         alto.
       </p>
       <ul className="crisis-rows">

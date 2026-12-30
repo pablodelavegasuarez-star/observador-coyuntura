@@ -70,8 +70,7 @@ test("no background of the pages is white", () => {
       ),
     ].map(([, selector]) => selector?.trim()),
   );
-  // The circle of just before a crisis.
-  expect(uses).toEqual([".distance-then"]);
+  expect(uses).toEqual([]);
 });
 
 test("the black is only for the name of the site, and the texts are blue", () => {

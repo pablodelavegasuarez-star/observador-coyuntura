@@ -195,7 +195,7 @@
   position: relative;
   height: 5.5rem;
   /* Half a mark, so that it does not stick out. */
-  margin: 0 0.625rem;
+  margin: 0 2px;
 }
 
 .distance::before {
@@ -248,24 +248,23 @@
   );
 }
 
-.distance-then {
-  position: absolute;
-  top: 2.125rem;
-  box-sizing: border-box;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: -0.625rem;
-  border: var(--width-focus) solid var(--color-accent);
-  border-radius: 50%;
-  background: var(--color-white);
-}
-
+/* Two equal marks, and nothing that looks as if it could be dragged. Each one
+   is a little nearer to its text: with the same value, both can be seen. */
+.distance-then,
 .distance-today {
   position: absolute;
-  top: 1.75rem;
   width: 4px;
   height: 2rem;
   margin-left: -2px;
+}
+
+.distance-then {
+  top: 2rem;
+  background: var(--color-accent);
+}
+
+.distance-today {
+  top: 1.5rem;
   background: var(--color-today);
 }
 
