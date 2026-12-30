@@ -67,7 +67,7 @@ button {
   padding: 0 var(--space-m);
   border: var(--width-line) solid var(--color-accent);
   border-radius: var(--radius);
-  color: var(--color-page);
+  color: var(--color-white);
   background: var(--color-accent);
   font: inherit;
   cursor: pointer;
@@ -87,7 +87,7 @@ button {
   white-space: nowrap;
 }
 
-/* The pages in three blocks of colour: header, white and grey. Each section has
+/* The pages in three blocks of colour: header, page and context. Each section has
    the same room above and below. */
 .bands .page-header + .content,
 .bands .page-context .content {
@@ -140,7 +140,7 @@ button {
   display: block;
   padding-top: var(--space-brand);
   padding-bottom: var(--space-brand);
-  color: var(--color-text);
+  color: var(--color-brand);
   font-family: var(--font-brand);
   font-size: var(--size-brand);
   font-weight: 400;

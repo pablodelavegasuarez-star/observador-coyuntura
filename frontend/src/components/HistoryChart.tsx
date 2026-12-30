@@ -24,7 +24,7 @@ import {
 // Names of tokens.css. The chart is always on the header.
 const LINE_COLOR = "var(--color-accent)";
 const TODAY_COLOR = "var(--color-today)";
-const PAGE_COLOR = "var(--color-page)";
+const CIRCLE_COLOR = "var(--color-white)";
 const BAND_COLOR = "var(--color-crisis-on-header)";
 const THIN_LINE_COLOR = "var(--color-line-on-header)";
 const TEXT = { fill: "var(--color-text)", fontSize: "var(--size-small)" };
@@ -129,7 +129,7 @@ export default function HistoryChart({ data }: Props): JSX.Element {
           cx={cx}
           cy={cy}
           r={5}
-          fill={PAGE_COLOR}
+          fill={CIRCLE_COLOR}
           stroke={LINE_COLOR}
           strokeWidth={2}
         />
@@ -215,7 +215,7 @@ export default function HistoryChart({ data }: Props): JSX.Element {
         stroke={LINE_COLOR}
         strokeWidth={2}
         connectNulls={false}
-        activeDot={{ fill: LINE_COLOR, stroke: PAGE_COLOR }}
+        activeDot={{ fill: LINE_COLOR, stroke: CIRCLE_COLOR }}
         isAnimationActive={false}
         dot={(dot: { index: number; cx?: number; cy?: number }) =>
           drawDot(dot.index, dot.cx, dot.cy)

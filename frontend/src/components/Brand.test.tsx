@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import css from "../index.css?raw";
 import tokens from "../tokens.css?raw";
 import { pretendApi } from "../test/api";
+import { addSiteStyles } from "../test/siteStyles";
 
 const { open } = pretendApi();
 
@@ -107,6 +108,19 @@ test("the dot is round and of the colour of today", async () => {
   } finally {
     sheet.remove();
     today.remove();
+  }
+});
+
+// Section 8: the name is the only text in black.
+test("the name of the site keeps its black, and the rest is blue", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await openSite("/no-existe");
+    expect(getComputedStyle(brand()).color).toBe("rgb(28, 26, 30)");
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(getComputedStyle(title).color).toBe("rgb(29, 58, 102)");
+  } finally {
+    removeStyles();
   }
 });
 

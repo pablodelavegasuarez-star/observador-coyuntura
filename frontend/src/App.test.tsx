@@ -156,7 +156,7 @@ test("is read in this order: figure, chart, crises and how to read it", async ()
   );
 });
 
-test("the only text in orange is on white", async () => {
+test("the only text in orange is on the page", async () => {
   await visit("/indicadores/pib");
   const labels = document.querySelectorAll(".distance-today-label");
   expect(labels).toHaveLength(3);

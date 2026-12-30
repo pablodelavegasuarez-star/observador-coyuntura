@@ -6,11 +6,11 @@ import Brand from "./Brand";
 interface Props {
   /** What goes on the coloured header, under the navigation. */
   readonly header: ReactNode;
-  /** The rest of the page, on white. */
+  /** The rest of the page, on its own colour. */
   readonly children?: ReactNode;
-  /** A part of the page that stands out from the white, before the grey. */
+  /** A part of the page that stands out from the rest, before the context. */
   readonly tinted?: ReactNode;
-  /** How to read the page, on grey, at the end. */
+  /** How to read the page, on the colour of the context, at the end. */
   readonly context?: ReactNode;
 }
 

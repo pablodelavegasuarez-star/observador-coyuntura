@@ -16,6 +16,7 @@ import {
   homeSalesExample,
   noDataExample,
 } from "../test/examples";
+import { addSiteStyles } from "../test/siteStyles";
 import { SLOW_NOTICE_MS } from "./Loading";
 
 const { answers, open } = pretendApi();
@@ -67,6 +68,51 @@ test("has its five parts in order, and the notes at the end", async () => {
     BLOCKS_TITLE,
     "Cómo leer estos datos",
   ]);
+});
+
+// Section 4: only a screen reader finds it.
+test("the title of the page is there and cannot be seen", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.textContent).toBe("La economía española, hoy");
+    const { position, width, height, overflow, clipPath, display } =
+      getComputedStyle(title);
+    expect({ position, width, height, overflow, clipPath }).toEqual({
+      position: "absolute",
+      width: "1px",
+      height: "1px",
+      overflow: "hidden",
+      clipPath: "inset(50%)",
+    });
+    // Hidden like this, a screen reader would not find it either.
+    expect(display).not.toBe("none");
+  } finally {
+    removeStyles();
+  }
+});
+
+test("the names and the headlines of the updates are not underlined, the other links are", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const line = (link: Element): string =>
+      getComputedStyle(link).textDecorationLine ||
+      getComputedStyle(link).textDecoration;
+    const plain = [
+      ...document.querySelectorAll("li h3 a"),
+      ...within(region("Últimas actualizaciones")).getAllByRole("link"),
+    ];
+    expect(plain.length).toBeGreaterThan(ACTIVITY.length + FIXED_IDS.length);
+    for (const link of plain) {
+      expect(line(link)).toMatch(/^none/);
+    }
+    const all = screen.getByRole("link", { name: "Ver todos en una página" });
+    expect(line(all)).not.toMatch(/^none/);
+  } finally {
+    removeStyles();
+  }
 });
 
 test("the header has the period, the change and the three comparisons", async () => {
@@ -300,7 +346,6 @@ test.each([
       new RegExp(`^${text.replace("+", "\\+")}`),
     );
     expect(change.tagName).toBe("STRONG");
-    // Always in blue, whatever its direction.
     expect(change.className).toBe("change-value");
     expect(change.closest("[aria-hidden]")).toBeNull();
   }

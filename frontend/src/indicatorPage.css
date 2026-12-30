@@ -60,7 +60,7 @@
 }
 
 .groups [aria-current] {
-  color: var(--color-page);
+  color: var(--color-white);
   background: var(--color-accent);
 }
 
@@ -214,7 +214,7 @@
   white-space: nowrap;
 }
 
-/* The only text in orange: it is on white. */
+/* The only text in orange: it is on the page. */
 .distance-today-label {
   top: 0;
   color: var(--color-today);
@@ -257,7 +257,7 @@
   margin-left: -0.625rem;
   border: var(--width-focus) solid var(--color-accent);
   border-radius: 50%;
-  background: var(--color-page);
+  background: var(--color-white);
 }
 
 .distance-today {
@@ -269,7 +269,7 @@
   background: var(--color-today);
 }
 
-/* How to read it, on grey. */
+/* How to read it, on the context. */
 .sheet .page-context section {
   padding-bottom: var(--space-l);
 }
