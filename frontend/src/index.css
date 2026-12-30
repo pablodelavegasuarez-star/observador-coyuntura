@@ -246,13 +246,6 @@ button {
   font-weight: 700;
 }
 
-.change-symbol {
-  width: 0.65em;
-  height: 0.65em;
-  margin-right: 0.35em;
-  fill: var(--color-accent);
-}
-
 .change-box .provisional {
   font-size: var(--size-small);
 }
