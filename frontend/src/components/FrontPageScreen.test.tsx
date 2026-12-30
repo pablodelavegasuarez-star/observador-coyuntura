@@ -67,7 +67,7 @@ test("the header has the period, the change and the three comparisons", async ()
   expect(text).toContain(
     "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
   );
-  expect(text).toContain("que justo antes de la crisis de 2011-2013");
+  expect(text).toContain("que justo antes de la crisis de 2012");
   // The comparison of averages stays in the page of the indicator.
   expect(text).not.toContain("Con la media");
 });

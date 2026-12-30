@@ -18,7 +18,7 @@ from observatorio.analytics.episodes import (
 from observatorio.analytics.series import Frequency, Observation, Series
 
 M, Q = Frequency.MONTHLY, Frequency.QUARTERLY
-CRISIS_2008, CRISIS_2011, CRISIS_2020 = EPISODES
+CRISIS_2008, CRISIS_2012, CRISIS_2020 = EPISODES
 START = date(2007, 7, 1)  # First month of the 2008 reference.
 
 
@@ -45,8 +45,8 @@ def _empty(series: Series, period: date) -> Series:
     [
         (CRISIS_2008, "2008", ("2008-07", "2009-12", 18), ("2008-07", "2009-10", 6)),
         (
-            CRISIS_2011,
-            "2011-2013",
+            CRISIS_2012,
+            "2012",
             ("2011-01", "2013-06", 30),
             ("2011-01", "2013-04", 10),
         ),
@@ -74,7 +74,7 @@ def test_recession_periods(
     ("episode", "monthly", "quarterly"),
     [
         (CRISIS_2008, ("2007-07", "2008-06"), ("2007-07", "2008-04")),
-        (CRISIS_2011, ("2010-01", "2010-12"), ("2010-01", "2010-10")),
+        (CRISIS_2012, ("2010-01", "2010-12"), ("2010-01", "2010-10")),
         (CRISIS_2020, ("2019-01", "2019-12"), ("2019-01", "2019-10")),
     ],
 )

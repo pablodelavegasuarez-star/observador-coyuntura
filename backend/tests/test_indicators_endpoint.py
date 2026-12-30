@@ -289,7 +289,7 @@ def test_every_indicator(
     assert body["what_it_measures"] == definition.texts.what_it_measures
     assert body["late_start"] is None
     assert [item["period"] for item in body["series"]] == every[per_year:]
-    assert [c["label"] for c in body["comparisons"]] == ["2008", "2011-2013", "2020"]
+    assert [c["label"] for c in body["comparisons"]] == ["2008", "2012", "2020"]
     assert [c["point_reference_period"] for c in body["comparisons"]] == (
         ["2008-06", "2010-12", "2019-12"]
         if is_monthly
