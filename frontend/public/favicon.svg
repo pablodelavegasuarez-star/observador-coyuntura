@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The line and the dot of the brand, simplified to be told apart at 16 px.
+  <!-- The O of the brand, drawn from Gloock, with the dot of today inside.
        The square makes it look the same on light and dark tabs. -->
   <rect width="32" height="32" rx="6" fill="#FFF1E6" />
-  <path d="M4 22 L9 25 L16 7 L22 19 L25 16" fill="none" stroke="#1D3A66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="25" cy="16" r="4.5" fill="#C2390E" />
+  <path transform="translate(16 16) scale(0.034 -0.034) translate(-439 -375)" fill="#1C1A1E" d="M439 -14Q319 -14 228.5 34.5Q138 83 87.5 170.5Q37 258 37 375Q37 492 87.5 579.5Q138 667 228.5 715.5Q319 764 439 764Q559 764 649.5 715.5Q740 667 790.5 579.5Q841 492 841 375Q841 258 790.5 170.5Q740 83 649.5 34.5Q559 -14 439 -14ZM439 2Q491 2 534 29Q577 56 608 105Q638 154 654.5 223Q671 292 671 376Q671 460 654.5 529.5Q638 599 608 648Q577 697 534 724Q491 751 439 751Q387 751 344 724Q301 697 271 648Q240 599 223.5 529.5Q207 460 207 376Q207 292 223.5 223Q240 154 271 105Q301 56 344 29Q387 2 439 2Z" />
+  <circle cx="16" cy="16" r="5.8" fill="#C2390E" />
 </svg>
