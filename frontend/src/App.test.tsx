@@ -52,7 +52,7 @@ test("shows a monthly indicator whole", async () => {
     "Los últimos meses pueden cambiarSon estimaciones provisionales: Eurostat las calcula",
   );
   expect(text).toContain("(p) Dato provisional: la fuente puede revisarlo.");
-  expect(text).toContain("2011-2013: de enero de 2011 a junio de 2013");
+  expect(text).toContain("2012: de enero de 2011 a junio de 2013");
   expect(
     screen.getByRole("region", { name: "Qué datos hemos usado" }).textContent,
   ).toContain(

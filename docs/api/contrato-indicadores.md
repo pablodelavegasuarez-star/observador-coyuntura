@@ -128,7 +128,7 @@ Solo cambian estos campos:
 | `series[].value` | número | Sí | |
 | `series[].flag` | texto | Sí | Bandera de la fuente. Ver «Banderas» |
 | `episodes` | lista de objetos | No | Los tres episodios de crisis (§6), en orden. Los límites son el primer y el último periodo marcados como recesión, ambos incluidos |
-| `episodes[].label` | texto | No | `"2008"`, `"2011-2013"` o `"2020"` |
+| `episodes[].label` | texto | No | `"2008"`, `"2012"` o `"2020"` |
 | `source` | objeto | No | Ver «Fuente» |
 
 **Inicio de la historia.** `series` empieza en 2000-01 o 2000-Q1; si la fuente empieza después, en su primer periodo (R5). No se rellenan los periodos anteriores.
@@ -190,7 +190,7 @@ Cada elemento de `comparisons` compara la situación anterior a una crisis con l
 | Episodio | Media de referencia, mensual | Media de referencia, trimestral | Punto de referencia |
 |---|---|---|---|
 | 2008 | 2007-07 a 2008-06 | 2007-Q3 a 2008-Q2 | 2008-06 / 2008-Q2 |
-| 2011-2013 | 2010-01 a 2010-12 | 2010-Q1 a 2010-Q4 | 2010-12 / 2010-Q4 |
+| 2012 | 2010-01 a 2010-12 | 2010-Q1 a 2010-Q4 | 2010-12 / 2010-Q4 |
 | 2020 | 2019-01 a 2019-12 | 2019-Q1 a 2019-Q4 | 2019-12 / 2019-Q4 |
 
 - Una media a la que le falta algún periodo es null: no se calcula con los que quedan.

@@ -67,9 +67,20 @@ test("the header has the period, the change and the three comparisons", async ()
   expect(text).toContain(
     "1,0 puntos menos* (calculado por nosotros) que justo antes de la crisis de 2008",
   );
-  expect(text).toContain("que justo antes de la crisis de 2011-2013");
+  expect(text).toContain("que justo antes de la crisis de 2012");
   // The comparison of averages stays in the page of the indicator.
   expect(text).not.toContain("Con la media");
+});
+
+test("the notes name the three crises and warn about the reference of 2012", async () => {
+  await visit();
+  const text = region("Cómo leer estos datos").textContent;
+  expect(text).toContain(
+    "Las franjas señalan las crisis de 2008, 2012 y 2020.",
+  );
+  expect(text).toContain(
+    "La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008.",
+  );
 });
 
 test("shows the texts of the API and its order, without choosing", async () => {

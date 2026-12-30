@@ -41,7 +41,7 @@ class Episode:
 
 EPISODES = (
     Episode("2008", peak=date(2008, 4, 1), trough=date(2009, 10, 1)),
-    Episode("2011-2013", peak=date(2010, 10, 1), trough=date(2013, 4, 1)),
+    Episode("2012", peak=date(2010, 10, 1), trough=date(2013, 4, 1)),
     Episode("2020", peak=date(2019, 10, 1), trough=date(2020, 4, 1)),
 )
 

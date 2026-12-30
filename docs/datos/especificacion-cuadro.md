@@ -8,6 +8,7 @@
   - Precisiones de cálculo en R4, R11 (§2), récord (§4) y comparaciones (§7): bloque 4, 2026-12-23. **Decide: Pablo.**
   - Nombres públicos (§1), decimales al mostrar (§2) y redondeo de la diferencia (§7): bloque 5, 2026-12-28. **Decide: Pablo.**
   - Nombres públicos cortos (§1), comparaciones que se muestran (§7) y bandera provisional (Q9): bloque 6, 2026-12-28, en la [especificación de las pantallas](../diseno/especificacion-pantallas.md). **Decide: Pablo.**
+  - Nombre de los episodios (§6): bloque 6, 2026-12-30. **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -443,8 +444,10 @@ Fechas del Comité de Fechado del Ciclo Económico Español de la Asociación Es
 | Episodio (etiqueta) | Pico (AEE) | Valle (AEE) | Recesión marcada | Meses marcados |
 |---|---|---|---|---|
 | 2008 | 2008T2 | 2009T4 | 2008T3-2009T4 | 2008-07 a 2009-12 |
-| 2011-2013 | 2010T4 | 2013T2 | 2011T1-2013T2 | 2011-01 a 2013-06 |
+| 2012 | 2010T4 | 2013T2 | 2011T1-2013T2 | 2011-01 a 2013-06 |
 | 2020 | 2019T4 | 2020T2 | 2020T1-2020T2 | 2020-01 a 2020-06 |
+
+**Nombre de los episodios:** cada crisis se llama por un solo año: 2008, 2012 y 2020. Así los textos son más sencillos. El nombre no cambia las fechas: la crisis de 2012 es la recesión de 2011T1 a 2013T2, y la página de metodología explicará su duración exacta. 2026-12-30. **Decide: Pablo.**
 
 Fuente de las fechas: [archivo histórico del ciclo económico español](https://www.asesec.org/CFCweb/index.php/archivo-historico-del-ciclo-economico-espanol/) (consultado el 2026-11-24). Cita sugerida por el Comité: Asociación Española de Economía (2015), «Fechado del ciclo económico español», Comité de Fechado del Ciclo Económico Español.
 
@@ -472,7 +475,7 @@ Periodos de referencia que resultan de los picos de §6:
 | Episodio | Pico | Media de referencia, series mensuales | Media de referencia, series trimestrales | Punto de referencia |
 |---|---|---|---|---|
 | 2008 | 2008T2 | 2007-07 a 2008-06 | 2007T3 a 2008T2 | 2008-06 / 2008T2 |
-| 2011-2013 | 2010T4 | 2010-01 a 2010-12 | 2010T1 a 2010T4 | 2010-12 / 2010T4 |
+| 2012 | 2010T4 | 2010-01 a 2010-12 | 2010T1 a 2010T4 | 2010-12 / 2010T4 |
 | 2020 | 2019T4 | 2019-01 a 2019-12 | 2019T1 a 2019T4 | 2019-12 / 2019T4 |
 
 **Reglas de cálculo de las comparaciones.** 2026-12-23. **Decide: Pablo.**
@@ -483,7 +486,7 @@ Periodos de referencia que resultan de los picos de §6:
 - Si la referencia o el valor actual es «sin dato», la diferencia también lo es.
 - **Redondeo de la diferencia:** se calcula con los valores exactos y se redondea al final. 2026-12-28. **Decide: Pablo.**
 
-**Aviso de metodología:** la referencia de 2011 ya está deprimida por la crisis de 2008.
+**Aviso de metodología:** la referencia de la crisis de 2012 ya está deprimida por la crisis de 2008.
 
 ## 8. Qué se guarda por serie
 
@@ -508,7 +511,7 @@ Solo se anotan; se construyen en el bloque 6.
 
 - **Página de metodología** con todas las decisiones de este documento:
   - episodios y convención NBER, con la **ambigüedad del texto del Comité de Fechado de la AEE** (§6, Q1);
-  - periodos de referencia de las comparaciones, la medida que se compara y el aviso sobre 2011 (§7);
+  - periodos de referencia de las comparaciones, la medida que se compara y el aviso sobre la crisis de 2012 (§7);
   - **redondeo de las comparaciones:** la diferencia se calcula con los valores exactos y se redondea al final, así que puede no coincidir con la resta de los valores que se ven (§7);
   - revisiones (R7);
   - estimaciones del paro mensual, citando a Eurostat (§4, punto a);

@@ -14,11 +14,14 @@ export default function FrontPageContext(): JSX.Element {
         <li>
           <h3>Gráficos</h3>
           <p>
-            Las franjas señalan las crisis de 2008, 2011-2013 y 2020. El punto
+            Las franjas señalan las crisis de 2008, 2012 y 2020. El punto
             naranja es el último dato. Los círculos, el de justo antes de cada
             crisis.
           </p>
-          <p>La referencia de 2011 ya estaba afectada por la crisis de 2008.</p>
+          <p>
+            La referencia de la crisis de 2012 ya estaba afectada por la crisis
+            de 2008.
+          </p>
         </li>
         <li>
           <h3>Fuentes</h3>

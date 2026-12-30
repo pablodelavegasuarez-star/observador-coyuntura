@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 9 (título en Gloock sobre su franja, reparto de letras, regla de signos, portada con botones por bloque y página Indicadores)
+- **Versión:** 10 (un solo año para nombrar cada crisis: 2008, 2012 y 2020)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -50,6 +50,8 @@ Un solo nombre por indicador en toda la web. Siete cambian respecto a la especif
 
 La ficha dice, en «Cómo leer este dato», el nombre técnico: el que había antes.
 
+**Las crisis** se nombran por un solo año: 2008, 2012 y 2020. El nombre llega de la API; sus fechas están en la [especificación del cuadro, §6](../datos/especificacion-cuadro.md#6-episodios-de-referencia), y «Ver los datos del gráfico» dice de cuándo a cuándo va cada una: «2012: de enero de 2011 a junio de 2013». 2026-12-30. **Decide: Pablo.**
+
 ## 3. Navegación
 
 Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Radiografía** y **Metodología**. Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
@@ -97,7 +99,7 @@ De arriba abajo:
 4. **Últimas actualizaciones:** los cinco datos más recientes.
 5. **Los 15 indicadores, por bloques:** un botón por bloque y, debajo, las tarjetas del elegido (4.5). 2026-12-30. **Decide: Pablo.**
 
-Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de 2011 y las fuentes. 2026-12-28. **Decide: Pablo.**
+Al final, sobre gris, el contexto: qué significan `*` y `(p)`, qué son las franjas y los puntos, el aviso sobre la referencia de la crisis de 2012 y las fuentes. 2026-12-28. **Decide: Pablo.**
 
 **Cómo se presenta.** 2026-12-28. **Decide: Pablo.**
 
@@ -287,7 +289,7 @@ La misma para los 15, en tres bloques de color. Primero se lee el dato y despué
 - **La distancia:** una línea del mínimo al máximo desde el inicio de la historia, la misma escala en las tres. Una marca naranja en «Hoy», un círculo azul en «Entonces» y una barra entre los dos, con degradado: naranja en el extremo de «Hoy» y azul en el de «Entonces». El texto de «Hoy» va encima de la línea y el de «Entonces», debajo, para que dos valores casi iguales no se pisen; en el mínimo y en el máximo, el texto no se sale. 2026-12-28. **Decide: Pablo.**
 - **Es un dibujo:** se oculta al lector de pantalla, que oye en una sola frase la crisis, los dos valores y la diferencia. El frontend no calcula: solo coloca en la línea los valores que envía la API. 2026-12-28. **Decide: Pablo.**
 - **Textos,** según la diferencia redondeada: «{diferencia} más*», «{diferencia} menos*» o «Igual*». Si falta: «Sin dato», sin barra, y con la marca del valor que sí haya. 2026-12-28. **Decide: Pablo.**
-- **Al final,** el mínimo y el máximo de la escala, y el aviso fijo: la referencia de 2011 ya estaba afectada por la crisis de 2008. 2026-12-28. **Decide: Pablo.**
+- **Al final,** el mínimo y el máximo de la escala, y el aviso fijo: «La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008». 2026-12-30. **Decide: Pablo.**
 - **Media contra media,** aparte, en «¿Y si comparamos medias?»: la de los últimos 12 meses con la de los 12 meses hasta justo antes de cada crisis (4 trimestres si es trimestral, y el texto habla de trimestres). 2026-12-28. **Decide: Pablo.**
 - Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto da menos y la media, más.
 - Las comparaciones no llevan `(p)`, aunque el último dato sea provisional: la marca ya va junto a ese dato y a sus variaciones (P4). 2026-12-28. **Decide: Pablo.**

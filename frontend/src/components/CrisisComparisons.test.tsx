@@ -210,6 +210,13 @@ test("the three rows have the same scale", () => {
   expect(places(".distance-then")).toEqual(["0%", "50%", "100%"]);
 });
 
+test("warns that the reference of 2012 was already affected by 2008", () => {
+  const { container } = render(<CrisisComparisons data={monthlyExample} />);
+  expect(container.querySelector(".note")?.textContent).toContain(
+    "La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008.",
+  );
+});
+
 test("a screen reader hears one sentence for each row, and not the drawing", () => {
   const { container } = render(<CrisisComparisons data={monthlyExample} />);
   for (const row of container.querySelectorAll("li")) {
