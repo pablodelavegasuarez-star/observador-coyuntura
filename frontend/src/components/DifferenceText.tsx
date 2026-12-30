@@ -4,7 +4,7 @@ import { NO_DATA, capitalise, formatChange } from "../format/format";
 import { CalculatedMark } from "./Marks";
 
 interface Props {
-  readonly result: Difference;
+  readonly result: Pick<Difference, "difference" | "unit">;
   readonly decimals: number;
 }
 

@@ -1,4 +1,5 @@
 // A pretend API for the tests: it answers with the examples of the contract.
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
   exampleOf,
@@ -46,6 +47,8 @@ export function pretendApi(): {
     });
   });
   afterEach(() => {
+    // Before taking away what the page uses: an answer could still arrive.
+    cleanup();
     for (const id of Object.keys(answers)) {
       delete answers[id];
     }

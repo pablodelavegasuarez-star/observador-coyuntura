@@ -146,6 +146,7 @@ test("is read in this order: figure, chart, crises and how to read it", async ()
   ).toEqual([
     "Evolución",
     "Hoy frente a las crisis",
+    "Compara con otro momento",
     "Cómo leer este dato",
     "¿Y si comparamos medias?",
     "Qué datos hemos usado",
@@ -156,10 +157,11 @@ test("is read in this order: figure, chart, crises and how to read it", async ()
   );
 });
 
-test("the only text in orange is on the page", async () => {
+test("the only text in orange is on the page or on the blocks", async () => {
   await visit("/indicadores/pib");
+  await screen.findByLabelText("Año");
   const labels = document.querySelectorAll(".distance-today-label");
-  expect(labels).toHaveLength(3);
+  expect(labels).toHaveLength(4);
   for (const label of labels) {
     expect(label.closest(".page-header, .page-context")).toBeNull();
   }

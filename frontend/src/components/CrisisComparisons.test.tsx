@@ -198,10 +198,13 @@ test("the three rows have the same scale", () => {
         ...monthlyExample,
         history_minimum: 10,
         history_maximum: 30,
-        latest: { ...monthlyExample.latest, value: 15 },
         comparisons: monthlyExample.comparisons.map((item, index) => ({
           ...item,
-          point: { ...item.point, reference: [10, 20, 30][index] ?? null },
+          point: {
+            ...item.point,
+            current: 15,
+            reference: [10, 20, 30][index] ?? null,
+          },
         })),
       }}
     />,
