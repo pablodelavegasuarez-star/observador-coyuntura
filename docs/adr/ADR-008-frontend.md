@@ -198,6 +198,32 @@ Se publican también los demás alfabetos de los paquetes, pero en la prueba el 
 
 **Pendiente de verificar:** el salto en Android, que no tiene Arial ni Times New Roman y usa su letra sin ajustar. Al definir la `Content-Security-Policy` (bloque 8), tener en cuenta que Vite incrusta en el CSS, como `data:`, el fichero de letra menor de 4 KiB.
 
+## Seguimiento · 2026-12-30: Gloock y la cursiva de STIX Two Text
+
+**Decisión (Pablo):** el nombre de la web va en Gloock y las frases que explican, en la cursiva de STIX Two Text ([especificación de las pantallas, §8](../diseno/especificacion-pantallas.md)). Gloock es una dependencia nueva, `@fontsource/gloock` 5.3.1, licencia OFL-1.1, sin scripts de instalación ni dependencias. La cursiva ya venía en el paquete instalado.
+
+**Versión:** la 6.0.0 de Gloock (2026-12-25) estaba en cuarentena ([ADR-011](ADR-011-frontend-npm-node-ci.md)).
+
+**Solo el alfabeto latino de Gloock:** se importa `latin.css`, porque solo escribe el nombre.
+
+**Peso de las letras**, comprobado en Chrome página a página:
+
+| | Portada y fichas | Indicadores |
+| --- | --- | --- |
+| STIX Two Text y Libre Franklin | 57,8 kB | 57,8 kB |
+| Gloock | 26,4 kB | 26,4 kB |
+| Cursiva de STIX Two Text | 31,0 kB | No se descarga |
+| **Total** | **115,2 kB** | **84,2 kB** |
+
+El CSS pasa de 8,6 a 12,3 kB (gzip). Vite incrusta en él los ficheros de menos de 4 KiB, y el alfabeto cirílico extendido de la cursiva ocupa 3,3 kB. No se usa, pero el paquete no ofrece la cursiva solo en latino.
+
+**Letras de reserva:** `frontend/src/fonts.css` ajusta también las de Gloock, STIX normal, STIX cursiva y Libre Franklin 600.
+
+**Saltos.** Medido en Chrome (Windows) con datos ficticios, en doce anchos de 320 a 1440 px, comparando la posición de los bloques con la letra de reserva y con la definitiva. En 7 de los 36 casos (página y ancho) algún bloque se mueve al menos una línea; antes del cambio eran 6:
+
+- Portada: 390 px (las comparaciones de la cabecera), 640 y 768 px (las tarjetas del final).
+- Ficha del paro: 320, 375, 414 y 640 px.
+
 ## Anexo A · Alojamiento del sitio estático
 
 **Opción elegida: Render Static Sites** (ver Decisión). La comparación se conserva como registro.
