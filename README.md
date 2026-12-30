@@ -3,7 +3,7 @@
 Observador de la coyuntura económica en España para seguir una posible recesión:
 
 - **Indicadores adelantados y coincidentes** de fuentes oficiales: Eurostat, INE y Banco de España.
-- **Comparación histórica** con las crisis de 2008, 2011-2013 y 2020.
+- **Comparación histórica** con las crisis de 2008, 2012 y 2020.
 - **Semáforo de señales** que resume lo que dicen los indicadores.
 - **Panel personal** con usuario.
 
@@ -12,7 +12,7 @@ Observador de la coyuntura económica en España para seguir una posible recesi�
 En construcción. Es un proyecto de aprendizaje. La web publicada tiene:
 
 - **la portada**, con el último dato nuevo, cuatro cifras fijas, lo que se sale de lo normal, las últimas actualizaciones y los 15 indicadores;
-- **una ficha por indicador**, con su último dato, su gráfico desde 2000 y su comparación con las crisis de 2008, 2011-2013 y 2020;
+- **una ficha por indicador**, con su último dato, su gráfico desde 2000 y su comparación con las crisis de 2008, 2012 y 2020;
 - los avisos sobre los datos, una tabla con todos los periodos y la fuente de cada uno.
 
 Qué significa cada dato está en el [contrato de la API](docs/api/contrato-indicadores.md). Cómo son la portada y la ficha de cada indicador está en la [especificación de las pantallas](docs/diseno/especificacion-pantallas.md). El semáforo y el panel con usuario aún no están en la web.
