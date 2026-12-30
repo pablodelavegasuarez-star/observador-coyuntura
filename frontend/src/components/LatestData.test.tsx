@@ -35,3 +35,11 @@ test.each([
     expect(figure?.textContent.includes("(p)")).toBe(level === "p");
   },
 );
+
+test("the place in the history is one sentence, without bold in its figure", () => {
+  render(<LatestData data={quarterlyExample} />);
+  const place = document.querySelector(".latest-place");
+  expect(place?.textContent).toMatch(/^Ha sido más bajo en el [\d,]+ % de los/);
+  expect(place?.classList).toContain("explanation");
+  expect(place?.querySelector("strong")).toBeNull();
+});

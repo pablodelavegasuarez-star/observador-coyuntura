@@ -108,6 +108,12 @@ button {
   font-size: var(--size-section-context);
 }
 
+.page-context h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 /* The mark of today, the same as in the charts. */
 .today-dot {
   display: inline-block;
@@ -206,6 +212,19 @@ button {
   }
 }
 
+/* Each font has its work: section 8 of docs/diseno/especificacion-pantallas.md.
+   The sentences that explain go in the italic of the titles. */
+.explanation {
+  font-family: var(--font-title);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Names of indicators and crises. */
+.name {
+  font-weight: 600;
+}
+
 .note {
   color: var(--color-text-secondary);
   font-size: var(--size-small);
@@ -285,8 +304,4 @@ td {
   border-bottom: var(--width-line) solid var(--color-line);
   font-weight: 400;
   text-align: left;
-}
-
-thead th {
-  font-weight: 600;
 }

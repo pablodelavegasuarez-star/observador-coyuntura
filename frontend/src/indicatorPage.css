@@ -10,7 +10,6 @@
 
 .block {
   color: var(--color-accent);
-  font-weight: 700;
 }
 
 .sheet h1 {
@@ -82,10 +81,6 @@
   );
 }
 
-.latest-period {
-  font-weight: 700;
-}
-
 .latest-period .today-dot {
   margin-right: var(--space-s);
 }
@@ -130,7 +125,6 @@
   margin-top: var(--space-m);
   padding-top: 0.75rem;
   border-top: var(--width-line) solid var(--color-line-on-header);
-  font-family: var(--font-title);
   font-size: var(--size-place);
   line-height: 1.4;
 }
@@ -180,6 +174,11 @@
 .crisis-difference > span {
   color: var(--color-text-secondary);
   font-size: var(--size-small);
+}
+
+.averages strong {
+  font-family: var(--font-title);
+  font-weight: 600;
 }
 
 .crisis-difference > strong {
@@ -301,9 +300,6 @@
 .guide h3 {
   margin-bottom: var(--space-xs);
   color: var(--color-accent);
-  font-family: var(--font-body);
-  font-weight: 700;
-  line-height: 1.5;
 }
 
 .minor > p,

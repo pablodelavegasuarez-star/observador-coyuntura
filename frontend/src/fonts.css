@@ -57,3 +57,40 @@
   descent-override: 21.16%;
   line-gap-override: 0%;
 }
+
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  font-weight: 400;
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"),
+    local("Liberation Serif");
+  size-adjust: 103.38%;
+  ascent-override: 73.71%;
+  descent-override: 23.02%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "STIX Two Text Fallback";
+  font-style: italic;
+  font-weight: 400;
+  src:
+    local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"),
+    local("Liberation Serif Italic");
+  size-adjust: 99.86%;
+  ascent-override: 76.31%;
+  descent-override: 23.83%;
+  line-gap-override: 0%;
+}
+
+/* Arial has no 600: its bold, narrowed. */
+@font-face {
+  font-family: "Libre Franklin Fallback";
+  font-weight: 600;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 98.63%;
+  ascent-override: 97.94%;
+  descent-override: 24.94%;
+  line-gap-override: 0%;
+}

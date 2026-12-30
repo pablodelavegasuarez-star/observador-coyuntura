@@ -64,7 +64,7 @@ export default function CrisisComparisons({ data }: Props): JSX.Element {
               <Sentence data={data} comparison={comparison} />
               <div className="crisis-row" aria-hidden="true">
                 <p className="crisis-name">
-                  <strong>Crisis de {label}</strong>{" "}
+                  <strong className="name">Crisis de {label}</strong>{" "}
                   <span>{capitalise(formatShortPeriod(period))}</span>
                 </p>
                 <DistanceBar data={data} reference={point.reference} />

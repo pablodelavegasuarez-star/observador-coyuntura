@@ -15,8 +15,13 @@
   margin: 0;
   font-family: var(--font-body);
   font-size: var(--size-body);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.5;
+}
+
+/* Titles, not names. */
+.front .context-notes h3 {
+  font-weight: 700;
 }
 
 /* Header: one step of size and weight for each thing that is said. */
@@ -44,7 +49,6 @@
 
 .lead-texts .lead-period {
   min-height: 1.5em;
-  font-weight: 700;
 }
 
 .lead-period .today-dot {
@@ -87,7 +91,9 @@
 
 .lead-comparisons strong {
   color: var(--color-text);
-  font-size: var(--size-body);
+  font-family: var(--font-title);
+  font-size: var(--size-lead-difference);
+  font-weight: 600;
 }
 
 .lead-chart {
@@ -206,9 +212,8 @@
 }
 
 .unusual-change strong {
-  font-family: var(--font-title);
   font-size: var(--size-card-figure);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -230,11 +235,12 @@
   color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--size-small);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.5;
 }
 
 .updates li {
+  font-family: var(--font-title);
   padding: var(--space-s) 0;
   border-bottom: var(--width-line) solid var(--color-line);
 }
@@ -411,10 +417,6 @@
 
   .lead-comparisons li {
     font-size: var(--size-body);
-  }
-
-  .lead-comparisons strong {
-    font-size: 1.125rem;
   }
 
   .fixed-figures {

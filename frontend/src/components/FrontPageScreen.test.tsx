@@ -80,6 +80,10 @@ test("shows the texts of the API and its order, without choosing", async () => {
   expect(items[0]?.textContent).toContain("Compraventa de viviendas");
   expect(items[0]?.textContent).toMatch(/\+11,7 % en un año\*/);
   expect(items[0]?.textContent).toContain("Ninguna bajada mayor desde 2008");
+  // The sentences that explain go in italics.
+  expect(items[0]?.querySelector(".explanation")?.textContent).toBe(
+    "Ninguna bajada mayor desde 2008",
+  );
   expect(unusual.textContent).toContain(
     "No significa que sean buenos ni malos.",
   );

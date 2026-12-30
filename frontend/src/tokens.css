@@ -53,6 +53,7 @@
   --size-difference: 1.5rem;
   /* Front page. */
   --size-headline: 2.25rem;
+  --size-lead-difference: 1rem;
   --size-fixed-figure: 2.625rem;
   --size-card-figure: 1.75rem;
   /* A change in its box. */
@@ -131,6 +132,7 @@
     --size-brand: 3.5rem;
     --space-brand: 1rem;
     --size-headline: 2.75rem;
+    --size-lead-difference: 1.125rem;
     --size-fixed-figure: 3.75rem;
     --size-section: 2.25rem;
     --size-section-context: 1.875rem;
