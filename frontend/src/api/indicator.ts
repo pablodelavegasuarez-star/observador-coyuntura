@@ -57,6 +57,15 @@ export function crisisEpisodes(data: Indicator): readonly Episode[] {
       }));
 }
 
+/** The main comparison with a crisis, which the API decides: its figures, or
+    the averages of the last 12 months. */
+export function mainComparison(
+  data: Indicator,
+  comparison: Pick<CrisisComparison, Indicator["comparison_basis"]>,
+): Difference {
+  return comparison[data.comparison_basis];
+}
+
 /** First year with data: 2000, or later if the source starts later (R5). */
 export function firstYear(data: Indicator): string {
   return (data.late_start ?? FIRST_PERIOD[data.frequency]).slice(0, 4);

@@ -19,7 +19,7 @@ import {
 import { addSiteStyles } from "../test/siteStyles";
 import { SLOW_NOTICE_MS } from "./Loading";
 
-const { answers, open } = pretendApi();
+const { answers, asked, open } = pretendApi();
 const BLOCKS_TITLE = "Los 15 indicadores, por bloques";
 /** In the four figures, in the unusual ones and in the cards of a block. */
 const ALL_CHARTS =
@@ -164,6 +164,55 @@ test("the header has the period, the change and the three comparisons", async ()
   expect(text).toContain("frente a justo antes de la crisis de 2012");
   // The comparison of averages stays in the page of the indicator.
   expect(text).not.toContain("Con la media");
+});
+
+const AVERAGES_LINE =
+  "Comparamos medias de 12 meses, porque las ventas varían mucho de un mes a otro.";
+
+test("when home sales open it, the three comparisons are of averages, and it says so", async () => {
+  answers["front-page"] = () =>
+    jsonResponse({
+      lead: {
+        id: "home-sales",
+        headline: "Las ventas de viviendas suben un 11,7 % en un año",
+        change: "yearly_change",
+      },
+      unusual: [],
+      latest_updates: [
+        {
+          id: "home-sales",
+          headline: "Las ventas de viviendas suben un 11,7 % en un año",
+          first_captured_on: "2026-12-28",
+        },
+      ],
+    });
+  await visit();
+  const lead = region("Las ventas de viviendas suben un 11,7\u00a0% en un año");
+  expect(
+    [...lead.querySelectorAll(".lead-comparisons strong")].map(
+      ({ textContent }) => textContent,
+    ),
+  ).toEqual(
+    ["−20,7 %", "−24,7 %", "−27,2 %"].map(
+      (text) => `${text}* (calculado por nosotros)`,
+    ),
+  );
+  // The change over them is still that of the month.
+  expect(lead.querySelector(".lead-change")?.textContent).toContain("+11,7 %");
+  expect(lead.querySelector(".lead-comparisons + p")?.textContent).toBe(
+    AVERAGES_LINE,
+  );
+});
+
+test("with any other indicator that line is not there", async () => {
+  await visit();
+  expect(document.body.textContent).not.toContain("Comparamos medias");
+});
+
+test("does not ask for the moments of any indicator", async () => {
+  await visit();
+  expect(asked.length).toBeGreaterThan(INDICATOR_PAGES.length);
+  expect(asked.filter((path) => path.includes("moments"))).toEqual([]);
 });
 
 test("the notes name the three crises and warn about the reference of 2012", async () => {

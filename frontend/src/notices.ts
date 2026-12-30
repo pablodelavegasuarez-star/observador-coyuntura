@@ -1,4 +1,4 @@
-// Own notices of each indicator, approved by Pablo on 2026-12-28
+// Own notices of each indicator, approved by Pablo on 2026-12-28 and 2026-12-30
 // (docs/diseno/especificacion-pantallas.md, section 5.3). They live here and
 // not in the API because their full explanation will be in Metodología.
 import type { IndicatorId } from "./api/indicator";
@@ -30,7 +30,7 @@ export const NOTICES: Partial<Record<IndicatorId, Notice>> = {
   },
   "home-sales": {
     title: "Datos desde 2007",
-    text: "Los datos empiezan en 2007. La serie no está desestacionalizada, así que solo mostramos la variación frente al mismo mes del año anterior.",
+    text: "Los datos empiezan en 2007. La serie no está desestacionalizada: por eso la variación es frente al mismo mes del año anterior, y las demás comparaciones usan medias de 12 meses.",
   },
   "ten-year-bond-yield": {
     title: "El bono en 2011 y 2012",

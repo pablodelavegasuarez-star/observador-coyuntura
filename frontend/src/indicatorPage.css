@@ -225,6 +225,19 @@
   color: var(--color-accent);
 }
 
+/* The scale has its place while it loads and if it fails. */
+.scale-place {
+  display: grid;
+}
+
+.scale-place > * {
+  grid-area: 1 / 1;
+}
+
+.scale-place .is-waiting {
+  visibility: hidden;
+}
+
 /* Without its scale, only the two values, or nothing while it loads. */
 .without-scale::before {
   content: none;

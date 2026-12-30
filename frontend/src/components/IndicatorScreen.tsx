@@ -102,13 +102,16 @@ export default function IndicatorScreen({ page }: Props): JSX.Element {
           data && (
             <>
               <ReadingGuide data={data} />
-              <AverageComparisons data={data} />
+              {/* With averages above, there is nothing left to say here. */}
+              {data.comparison_basis === "point" && (
+                <AverageComparisons data={data} />
+              )}
               <DataUsed data={data} />
             </>
           )
         }
       >
-        {data && <CrisisComparisons data={data} />}
+        {data && <CrisisComparisons data={data} moments={moments} />}
       </PageLayout>
     </div>
   );

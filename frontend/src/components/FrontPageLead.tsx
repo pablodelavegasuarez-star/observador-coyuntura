@@ -1,7 +1,12 @@
 import type { JSX } from "react";
 import { Link } from "wouter";
 import { changeOf, type ChangeField } from "../api/frontPage";
-import type { FrontPage, Indicator, IndicatorId } from "../api/indicator";
+import {
+  mainComparison,
+  type FrontPage,
+  type Indicator,
+  type IndicatorId,
+} from "../api/indicator";
 import { NO_DATA, formatPeriod, keepTogether } from "../format/format";
 import { pageOf, pagePath } from "../pages";
 import BigChart from "./BigChart";
@@ -29,27 +34,31 @@ const TERMS: Record<
 function Comparisons({ data }: { readonly data: Indicator }): JSX.Element {
   return (
     <ul className="lead-comparisons">
-      {data.comparisons.map(({ label, point }) => (
-        <li key={label}>
-          {point.difference === null ? (
-            <>
-              Frente a justo antes de la{" "}
-              <span className="unbroken">crisis de {label}</span>: {NO_DATA}
-            </>
-          ) : (
-            <>
-              <strong>
-                <DifferenceText
-                  result={point}
-                  decimals={data.change_decimals}
-                />
-              </strong>{" "}
-              {point.difference === 0 ? "que" : "frente a"} justo antes de la{" "}
-              <span className="unbroken">crisis de {label}</span>
-            </>
-          )}
-        </li>
-      ))}
+      {data.comparisons.map((comparison) => {
+        const { label } = comparison;
+        const result = mainComparison(data, comparison);
+        return (
+          <li key={label}>
+            {result.difference === null ? (
+              <>
+                Frente a justo antes de la{" "}
+                <span className="unbroken">crisis de {label}</span>: {NO_DATA}
+              </>
+            ) : (
+              <>
+                <strong>
+                  <DifferenceText
+                    result={result}
+                    decimals={data.change_decimals}
+                  />
+                </strong>{" "}
+                {result.difference === 0 ? "que" : "frente a"} justo antes de la{" "}
+                <span className="unbroken">crisis de {label}</span>
+              </>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -115,6 +124,12 @@ export default function FrontPageLead({
               {TERMS[lead.change][change?.value === 0 ? "same" : "signed"]}
             </p>
             <Comparisons data={data} />
+            {data.comparison_basis === "average" && (
+              <p className="lead-averages note">
+                Comparamos medias de 12 meses, porque las ventas varían mucho de
+                un mes a otro.
+              </p>
+            )}
           </>
         ) : (
           <PieceStatus
