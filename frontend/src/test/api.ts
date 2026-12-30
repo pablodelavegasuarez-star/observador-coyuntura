@@ -1,6 +1,12 @@
 // A pretend API for the tests: it answers with the examples of the contract.
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
-import { exampleOf, frontPageExample, listExample } from "./examples";
+import {
+  exampleOf,
+  frontPageExample,
+  listExample,
+  momentsOf,
+} from "./examples";
 
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
@@ -8,7 +14,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
 
 type Answers = Record<string, () => Response | Promise<Response>>;
 
-/** Starts at an address, and lets a test change the answer of an indicator. */
+/** Starts at an address, and lets a test change the answer of an indicator, or
+    of its moments: "gdp/moments". */
 export function pretendApi(): {
   readonly answers: Answers;
   /** The addresses asked, in order. */
@@ -30,7 +37,9 @@ export function pretendApi(): {
           ? frontPageExample
           : id === ""
             ? listExample
-            : exampleOf(id);
+            : id.endsWith("/moments")
+              ? momentsOf(id.replace("/moments", ""))
+              : exampleOf(id);
       return Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),
@@ -38,6 +47,8 @@ export function pretendApi(): {
     });
   });
   afterEach(() => {
+    // Before taking away what the page uses: an answer could still arrive.
+    cleanup();
     for (const id of Object.keys(answers)) {
       delete answers[id];
     }

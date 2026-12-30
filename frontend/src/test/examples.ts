@@ -4,7 +4,11 @@ import homeSales from "../../../docs/api/examples/indicator-change-not-calculate
 import list from "../../../docs/api/examples/indicator-list.fictitious.json";
 import monthly from "../../../docs/api/examples/indicator-monthly.fictitious.json";
 import quarterly from "../../../docs/api/examples/indicator-quarterly.fictitious.json";
+import momentsAverages from "../../../docs/api/examples/moments-averages.fictitious.json";
+import momentsMonthly from "../../../docs/api/examples/moments-monthly.fictitious.json";
+import momentsQuarterly from "../../../docs/api/examples/moments-quarterly.fictitious.json";
 import type { FrontPage, Indicator, IndicatorList } from "../api/indicator";
+import type { Moments } from "../api/moments";
 
 // The import types text fields as plain strings; indicator.test.ts proves that
 // the examples have these shapes.
@@ -16,6 +20,16 @@ export const quarterlyExample = quarterly as Extract<
   { frequency: "Q" }
 >;
 export const homeSalesExample = homeSales as typeof monthlyExample;
+
+export const monthlyMoments = momentsMonthly as Extract<
+  Moments,
+  { frequency: "M" }
+>;
+export const quarterlyMoments = momentsQuarterly as Extract<
+  Moments,
+  { frequency: "Q" }
+>;
+export const averageMoments = momentsAverages as typeof monthlyMoments;
 
 const empty = { ...monthlyExample.latest, value: null, flag: null };
 
@@ -49,4 +63,25 @@ export function exampleOf(id: string): Indicator | undefined {
   }
   const example = summary.frequency === "Q" ? quarterlyExample : monthlyExample;
   return { ...example, ...summary } as Indicator;
+}
+
+/** The moments when the last month has no figure. */
+export const noDataMoments: typeof monthlyMoments = {
+  ...monthlyMoments,
+  current: { ...monthlyMoments.current, value: null },
+  moments: monthlyMoments.moments.map((item) => ({
+    ...item,
+    value: item.period === "2014-05" ? null : item.value,
+    difference: null,
+  })),
+};
+
+/** Moments of the contract with the identity of any of the 18 indicators. */
+export function momentsOf(id: string): Moments | undefined {
+  const summary = listExample.indicators.find((item) => item.id === id);
+  if (summary === undefined || id === averageMoments.id) {
+    return summary && averageMoments;
+  }
+  const example = summary.frequency === "Q" ? quarterlyMoments : monthlyMoments;
+  return { ...example, id: summary.id } as Moments;
 }

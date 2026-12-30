@@ -1,104 +1,137 @@
 import type { JSX } from "react";
-import { firstYear, type Indicator } from "../api/indicator";
+import { firstYear, mainComparison, type Indicator } from "../api/indicator";
+import type { Moments } from "../api/moments";
 import {
-  NO_DATA,
   capitalise,
-  formatDifference,
+  currentLabel,
+  formatCompared,
   formatLevel,
   formatPeriod,
   formatShortPeriod,
 } from "../format/format";
-import DifferenceText from "./DifferenceText";
-import DistanceBar from "./DistanceBar";
-import { CalculatedMark } from "./Marks";
+import { ComparisonRow, ComparisonSentence } from "./ComparisonRow";
+import DistanceBar, { type Scale } from "./DistanceBar";
+
+const BEFORE = "justo antes de la crisis";
+const WARNING =
+  "La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008.";
 
 interface Props {
   readonly data: Indicator;
+  /** undefined: still loading. null: not available. Only an indicator that
+      compares averages needs it, for its scale. */
+  readonly moments: Moments | null | undefined;
 }
 
-type Comparison = Indicator["comparisons"][number];
+function Key({ data }: { readonly data: Indicator }): JSX.Element {
+  return data.comparison_basis === "point" ? (
+    <p className="crisis-key">
+      La barra es la distancia entre el dato de hoy (marca naranja) y el de
+      justo antes de cada crisis (marca azul). Más a la derecha, un dato más
+      alto.
+    </p>
+  ) : (
+    <>
+      <p className="crisis-key">
+        Las ventas varían mucho de un mes a otro, así que comparamos medias de
+        12 meses. La media tarda en notar los cambios: lo último está arriba, en
+        «Frente a hace un año».
+      </p>
+      <p className="crisis-key">
+        La barra es la distancia entre la media de los últimos 12 meses (marca
+        naranja) y la de los 12 meses hasta justo antes de cada crisis (marca
+        azul). Más a la derecha, una media más alta.
+      </p>
+    </>
+  );
+}
 
-/** What a screen reader hears of a row, in one go: the crisis, the two values
-    and the difference, with words instead of a sign (rule P15). */
-function Sentence({
+function ScaleNote({
   data,
-  comparison: { label, point, point_reference_period: period },
+  scale: { minimum, maximum },
 }: {
   readonly data: Indicator;
-  readonly comparison: Comparison;
+  readonly scale: NonNullable<Scale>;
 }): JSX.Element {
+  const isPoint = data.comparison_basis === "point";
   return (
-    <p className="visually-hidden">
-      Crisis de {label}, {formatPeriod(period)}. Hoy,{" "}
-      {formatLevel(data.latest.value, data)}. Entonces,{" "}
-      {formatLevel(point.reference, data)}.{" "}
-      {point.difference === null ? (
-        `Diferencia: ${NO_DATA}.`
-      ) : (
-        <>
-          {capitalise(
-            formatDifference(point, point.difference, data.change_decimals),
-          )}
-          <CalculatedMark /> que justo antes de la crisis.
-        </>
-      )}
-    </p>
+    <>
+      Las tres líneas usan la misma escala:{" "}
+      {isPoint ? "del mínimo" : "de la media más baja"} desde {firstYear(data)}{" "}
+      <span className="unbroken">({formatLevel(minimum, data)})</span>{" "}
+      {isPoint ? "al máximo" : "a la más alta"}{" "}
+      <span className="unbroken">({formatLevel(maximum, data)})</span>.
+    </>
   );
 }
 
 /** One row for each crisis, all of them with the same scale. */
-export default function CrisisComparisons({ data }: Props): JSX.Element {
+export default function CrisisComparisons({
+  data,
+  moments,
+}: Props): JSX.Element {
+  const measure = { basis: data.comparison_basis, frequency: data.frequency };
+  const today = currentLabel(measure);
+  const history = {
+    minimum: data.history_minimum,
+    maximum: data.history_maximum,
+  };
+  const scale: Scale = measure.basis === "point" ? history : moments;
   return (
     <section aria-labelledby="crisis-title">
       <h2 id="crisis-title">Hoy frente a las crisis</h2>
-      <p className="crisis-key">
-        La barra es la distancia entre el dato de hoy (marca naranja) y el de
-        justo antes de cada crisis (círculo). Más a la derecha, un dato más
-        alto.
-      </p>
+      <Key data={data} />
       <ul className="crisis-rows">
         {data.comparisons.map((comparison) => {
-          const { label, point, point_reference_period: period } = comparison;
+          const { label, point_reference_period: period } = comparison;
+          const result = mainComparison(data, comparison);
           return (
             <li key={label}>
-              <Sentence data={data} comparison={comparison} />
-              <div className="crisis-row" aria-hidden="true">
-                <p className="crisis-name">
-                  <strong className="name">Crisis de {label}</strong>{" "}
-                  <span>{capitalise(formatShortPeriod(period))}</span>
-                </p>
-                <DistanceBar data={data} reference={point.reference} />
-                <p className="crisis-difference">
-                  <strong>
-                    <DifferenceText
-                      result={point}
-                      decimals={data.change_decimals}
-                    />
-                  </strong>
-                  {point.difference !== null && (
-                    <span>
-                      {point.difference === 0 ? "que" : "frente a"} justo antes
-                      de la crisis
-                    </span>
-                  )}
-                </p>
-              </div>
+              <ComparisonSentence
+                data={data}
+                title={`Crisis de ${label}, ${formatCompared(formatPeriod(period), measure)}`}
+                currentLabel={today}
+                result={result}
+                than={`que ${BEFORE}`}
+              />
+              <ComparisonRow
+                data={data}
+                name={`Crisis de ${label}`}
+                detail={capitalise(
+                  formatCompared(formatShortPeriod(period), measure),
+                )}
+                result={result}
+                against={`${result.difference === 0 ? "que" : "frente a"} ${BEFORE}`}
+              >
+                <DistanceBar
+                  data={data}
+                  scale={scale}
+                  currentLabel={today}
+                  current={result.current}
+                  reference={result.reference}
+                />
+              </ComparisonRow>
             </li>
           );
         })}
       </ul>
-      <p className="note">
-        Las tres líneas usan la misma escala: del mínimo desde {firstYear(data)}{" "}
-        <span className="unbroken">
-          ({formatLevel(data.history_minimum, data)})
-        </span>{" "}
-        al máximo{" "}
-        <span className="unbroken">
-          ({formatLevel(data.history_maximum, data)})
-        </span>
-        . La referencia de la crisis de 2012 ya estaba afectada por la crisis de
-        2008.
-      </p>
+      {scale ? (
+        <p className="note">
+          <ScaleNote data={data} scale={scale} /> {WARNING}
+        </p>
+      ) : (
+        <div className="scale-place note">
+          {/* As long as the one that is coming: nothing moves later. */}
+          <p className="is-waiting" aria-hidden="true">
+            <ScaleNote data={data} scale={history} /> {WARNING}
+          </p>
+          <p>
+            {scale === null &&
+              "Falta la escala de las barras: no está disponible en este momento. "}
+            {WARNING}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

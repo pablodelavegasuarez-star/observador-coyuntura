@@ -104,6 +104,11 @@
   font-weight: 600;
 }
 
+/* Only with the indicators that compare averages. */
+.lead-texts .lead-averages {
+  margin-top: var(--space-s);
+}
+
 .lead-chart {
   position: relative;
   flex: 1;

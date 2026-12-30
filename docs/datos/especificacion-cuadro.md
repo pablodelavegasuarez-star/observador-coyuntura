@@ -464,7 +464,7 @@ Fuente de las fechas: [archivo histórico del ciclo económico español](https:/
 
 Se calculan y se muestran las dos comparaciones: **punto contra punto** como principal y, debajo, **media contra media** ([especificación de las pantallas, 5.2](../diseno/especificacion-pantallas.md#52-comparación-con-las-crisis)). 2026-12-28. **Decide: Pablo.**
 
-**Excepción, la compraventa de viviendas (#29):** la principal es **media contra media**, con medias de 12 meses. La serie no está desestacionalizada, así que un mes suelto no se puede comparar con cualquier otro. La API lo dice en `comparison_basis`; la pantalla lo aplicará en su propio cambio. 2026-12-30. **Decide: Pablo.**
+**Excepción, la compraventa de viviendas (#29):** la principal es **media contra media**, con medias de 12 meses. La serie no está desestacionalizada, así que un mes suelto no se puede comparar con cualquier otro. La API lo dice en `comparison_basis`, y la pantalla lo aplica. 2026-12-30. **Decide: Pablo.**
 
 | Comparación | Referencia antes de la crisis | Frente a |
 |---|---|---|

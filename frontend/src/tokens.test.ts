@@ -70,8 +70,7 @@ test("no background of the pages is white", () => {
       ),
     ].map(([, selector]) => selector?.trim()),
   );
-  // The circle of just before a crisis.
-  expect(uses).toEqual([".distance-then"]);
+  expect(uses).toEqual([]);
 });
 
 test("the black is only for the name of the site, and the texts are blue", () => {
@@ -125,6 +124,16 @@ test.each([
   for (const name of ["--color-accent", "--color-today"]) {
     expect(contrast(hex(name), colour)).toBeGreaterThanOrEqual(GRAPHIC);
   }
+});
+
+// Measured in Chrome with the longest texts: general, computer, two columns and
+// narrowest phones. Changing the content of the part means measuring again.
+test("the comparison with another moment keeps its place at every width", () => {
+  expect(
+    [...tokens.matchAll(/--height-moment:\s*([^;]+);/g)].map(
+      ([, value]) => value,
+    ),
+  ).toEqual(["23rem", "19.5rem", "12.0625rem", "24.3125rem"]);
 });
 
 test("on a phone, only the front page has less room between its sections", () => {

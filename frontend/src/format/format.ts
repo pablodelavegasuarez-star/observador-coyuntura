@@ -1,6 +1,11 @@
 // Spanish formatting only: nothing here calculates or rounds. The API sends
 // numbers already rounded, and the check on arrival enforces it.
-import type { Difference, Frequency, IndicatorChange } from "../api/indicator";
+import type {
+  Difference,
+  Frequency,
+  Indicator,
+  IndicatorChange,
+} from "../api/indicator";
 
 const MONTH_NAMES = [
   "enero",
@@ -85,6 +90,43 @@ export function formatLevel(
   return `${formatNumber(value, data.level_decimals)}${symbol && ` ${symbol}`}`;
 }
 
+/** Units of the API that are long, or that do not read as a sentence, with the
+    words of section 4.4 of the specification of the screens. */
+export const SHORT_UNITS: ReadonlyMap<string, (figure: string) => string> =
+  new Map([
+    [
+      "Millones de euros, volúmenes encadenados (referencia 2020)",
+      (figure) => `${figure} millones de euros`,
+    ],
+    ["Índice, 2021 = 100", (figure) => `índice ${figure} (2021 = 100)`],
+    ["Saldo de respuestas", (figure) => `${figure} puntos`],
+    ["% (tasa interanual)", (figure) => `${figure} anual`],
+    ["% de la renta disponible bruta", (figure) => `${figure} de la renta`],
+    ["Número de viviendas", (figure) => `${figure} viviendas`],
+  ]);
+
+/** A level with its short unit: "359.294 millones de euros", "10,3 % de la
+    población activa", "56.427 viviendas al mes de media". */
+export function formatLevelWithUnit(
+  value: number | null,
+  data: {
+    readonly unit: string;
+    readonly level_decimals: number;
+    readonly basis: Indicator["comparison_basis"];
+  },
+): string {
+  const figure = formatLevel(value, data);
+  if (value === null) {
+    return figure;
+  }
+  const { rest } = splitUnit(data.unit);
+  const text =
+    SHORT_UNITS.get(data.unit)?.(figure) ?? `${figure}${rest && ` ${rest}`}`;
+  return keepTogether(
+    data.basis === "average" ? `${text} al mes de media` : text,
+  );
+}
+
 /** A change or a difference on screen (rule P15): "−0,5 puntos", or "Igual" if
     what is shown would be 0,0. */
 export function formatChange(
@@ -105,7 +147,7 @@ export function formatTerm(value: number | null, span: string): string {
 
 /** With words, only for a sentence read aloud: "0,5 puntos menos". */
 export function formatDifference(
-  { unit }: Difference,
+  { unit }: Pick<Difference, "unit">,
   difference: number,
   decimals: number,
 ): string {
@@ -134,6 +176,56 @@ export function formatShortPeriod(period: string): string {
   const quarter = period.slice(6);
   const ending = quarter === "1" || quarter === "3" ? ".er" : ".º";
   return `${quarter}${ending} trimestre de ${period.slice(0, 4)}`;
+}
+
+/** What is compared: the figure of a period, or the average that ends in it. */
+export interface Measure {
+  readonly basis: Indicator["comparison_basis"];
+  readonly frequency: Frequency;
+}
+
+function yearOfPeriods(frequency: Frequency): string {
+  const { inAYear, many } = PERIOD_WORDS[frequency];
+  return `${String(inAYear)} ${many}`;
+}
+
+/** The mark of today: "Hoy" or, with averages, "Últimos 12 meses". */
+export function currentLabel({ basis, frequency }: Measure): string {
+  return basis === "point" ? "Hoy" : `Últimos ${yearOfPeriods(frequency)}`;
+}
+
+/** "febrero de 2013" or, with averages, "12 meses hasta febrero de 2013". The
+    period comes already written, short or whole. */
+export function formatCompared(
+  period: string,
+  { basis, frequency }: Measure,
+): string {
+  return basis === "point"
+    ? period
+    : `${yearOfPeriods(frequency)} hasta ${period}`;
+}
+
+/** The same, after a difference: "frente a febrero de 2013", "frente al 2.º
+    trimestre de 2013", "frente a los 12 meses hasta febrero de 2013" and, if it
+    is the same (rule P15), "que en febrero de 2013". */
+export function formatAgainst(
+  period: string,
+  measure: Measure,
+  isSame: boolean,
+): string {
+  const compared = formatCompared(period, measure);
+  if (measure.basis === "average") {
+    return `${isSame ? "que en" : "frente a"} los ${compared}`;
+  }
+  if (measure.frequency === "Q") {
+    return `${isSame ? "que en el" : "frente al"} ${compared}`;
+  }
+  return `${isSame ? "que en" : "frente a"} ${compared}`;
+}
+
+/** "2013-02" -> "Febrero"; "2013-Q2" -> "2.º trimestre" */
+export function formatPartOfYear(period: string): string {
+  return capitalise(formatShortPeriod(period).slice(0, -" de 2013".length));
 }
 
 /** "de enero de 2020 a junio de 2020"; quarters take the article: "del primer

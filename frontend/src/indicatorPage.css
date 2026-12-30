@@ -195,7 +195,7 @@
   position: relative;
   height: 5.5rem;
   /* Half a mark, so that it does not stick out. */
-  margin: 0 0.625rem;
+  margin: 0 2px;
 }
 
 .distance::before {
@@ -214,7 +214,7 @@
   white-space: nowrap;
 }
 
-/* The only text in orange: it is on the page. */
+/* The only text in orange: it is on the page or on the colour of the blocks. */
 .distance-today-label {
   top: 0;
   color: var(--color-today);
@@ -223,6 +223,24 @@
 .distance-then-label {
   bottom: 0;
   color: var(--color-accent);
+}
+
+/* The scale has its place while it loads and if it fails. */
+.scale-place {
+  display: grid;
+}
+
+.scale-place > * {
+  grid-area: 1 / 1;
+}
+
+.scale-place .is-waiting {
+  visibility: hidden;
+}
+
+/* Without its scale, only the two values, or nothing while it loads. */
+.without-scale::before {
+  content: none;
 }
 
 /* Orange at the end of today and blue at the other one. */
@@ -248,25 +266,99 @@
   );
 }
 
-.distance-then {
-  position: absolute;
-  top: 2.125rem;
-  box-sizing: border-box;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: -0.625rem;
-  border: var(--width-focus) solid var(--color-accent);
-  border-radius: 50%;
-  background: var(--color-white);
-}
-
+/* Two equal marks, and nothing that looks as if it could be dragged. Each one
+   is a little nearer to its text: with the same value, both can be seen. */
+.distance-then,
 .distance-today {
   position: absolute;
-  top: 1.75rem;
   width: 4px;
   height: 2rem;
   margin-left: -2px;
+}
+
+.distance-then {
+  top: 2rem;
+  background: var(--color-accent);
+}
+
+.distance-today {
+  top: 1.5rem;
   background: var(--color-today);
+}
+
+/* On a phone, as easy to press as a button. */
+.moment-fold > summary {
+  box-sizing: border-box;
+  min-height: var(--height-control);
+}
+
+/* Today against the moment that the reader chooses. The same height in all its
+   states, so that nothing under it moves. */
+.moment {
+  box-sizing: border-box;
+  min-height: var(--height-moment);
+  padding-top: var(--space-m);
+}
+
+.moment-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: var(--space-l);
+}
+
+.moment-controls label {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.moment-controls select,
+.moment-controls button {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--height-control);
+  border: var(--width-line) solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  background: var(--color-page);
+  font: inherit;
+  font-size: var(--size-body);
+}
+
+.moment-controls select {
+  display: block;
+  padding: 0 var(--space-s);
+}
+
+.moment-controls button:hover {
+  text-decoration: underline;
+}
+
+/* On a computer, in one line: in two it would need more than its place. */
+.moment-record {
+  max-width: none;
+  font-family: var(--font-title);
+  font-size: var(--size-difference);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sheet .moment-record-figure {
+  margin-top: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+/* On a phone, its name is always over the other text: a longer month does not
+   change the height. */
+.moment .crisis-name {
+  display: block;
+}
+
+.moment .crisis-name > span,
+.moment .crisis-difference > span {
+  display: block;
 }
 
 /* How to read it, on the context. */
@@ -382,6 +474,13 @@
 
   .sheet .page-context .minor {
     padding-top: var(--space-xl);
+  }
+}
+
+@media (min-width: 40rem) {
+  .moment-controls {
+    grid-template-columns: 12rem 7rem auto auto;
+    justify-content: start;
   }
 }
 

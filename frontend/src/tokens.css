@@ -113,6 +113,8 @@
   --height-figures: 18.625rem;
   --height-change: 0rem;
   --height-text-line: 1.5rem;
+  /* The choice of another moment and its row, with the longest texts. */
+  --height-moment: 23rem;
   --height-control: 2.75rem;
   --width-line: 1px;
   --width-focus: 3px;
@@ -144,6 +146,7 @@
     --height-card: 17rem;
     --height-card-unit: 0rem;
     --height-card-measures: 3.125rem;
+    --height-moment: 19.5rem;
   }
 }
 
@@ -173,6 +176,7 @@
     --width-small-chart: 12rem;
     --height-fixed: 17.5rem;
     --height-card-measures: 1.875rem;
+    --height-moment: 12.0625rem;
   }
 }
 
@@ -211,5 +215,6 @@
     --width-small-chart: 5rem;
     --height-unusual: 11.5rem;
     --height-update: 5.5625rem;
+    --height-moment: 24.3125rem;
   }
 }

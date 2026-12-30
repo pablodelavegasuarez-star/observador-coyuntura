@@ -1,24 +1,45 @@
 import type { JSX } from "react";
-import type { Indicator } from "../api/indicator";
 import { placeOf } from "../format/drawing";
 import { formatLevel } from "../format/format";
 
+/** The ends of the line. undefined: still loading. null: not available. */
+export type Scale =
+  | { readonly minimum: number | null; readonly maximum: number | null }
+  | null
+  | undefined;
+
 interface Props {
-  readonly data: Indicator;
-  /** Value of just before the crisis. */
+  /** How its values are written. */
+  readonly data: { readonly unit: string; readonly level_decimals: number };
+  readonly scale: Scale;
+  /** "Hoy" or, with averages, "Últimos 12 meses". */
+  readonly currentLabel: string;
+  readonly current: number | null;
+  /** Value of the other moment. */
   readonly reference: number | null;
 }
 
-/** The distance between today and just before a crisis, on a line that goes
-    from the minimum to the maximum of the history. It is only a drawing: a
-    screen reader hears the sentence of its row. */
-export default function DistanceBar({ data, reference }: Props): JSX.Element {
-  const { history_minimum: minimum, history_maximum: maximum, latest } = data;
+/** The distance between today and another moment, on a line that goes from the
+    minimum to the maximum. It is only a drawing: a screen reader hears the
+    sentence of its row. */
+export default function DistanceBar({
+  data,
+  scale,
+  currentLabel,
+  current,
+  reference,
+}: Props): JSX.Element {
+  if (scale === undefined) {
+    // Only its place: the texts would move when the scale arrives.
+    return <div className="distance without-scale" aria-hidden="true" />;
+  }
+  const { minimum, maximum } = scale ?? { minimum: null, maximum: null };
+  // Never out of the line: the scale can come from an earlier answer.
   const place = (value: number | null): number | null =>
     value === null || minimum === null || maximum === null
       ? null
-      : placeOf(value, minimum, maximum) * 100;
-  const today = place(latest.value);
+      : Math.min(1, Math.max(0, placeOf(value, minimum, maximum))) * 100;
+  const today = place(current);
   const then = place(reference);
 
   // Moved back by its own share of the width, a label never gets out: at the
@@ -28,12 +49,15 @@ export default function DistanceBar({ data, reference }: Props): JSX.Element {
     transform: `translateX(-${String(at ?? 0)}%)`,
   });
   return (
-    <div className="distance" aria-hidden="true">
+    <div
+      className={`distance ${scale === null ? "without-scale" : ""}`}
+      aria-hidden="true"
+    >
       <span
         className="distance-label distance-today-label"
         style={label(today)}
       >
-        Hoy <strong>{formatLevel(latest.value, data)}</strong>
+        {currentLabel} <strong>{formatLevel(current, data)}</strong>
       </span>
       {today !== null && then !== null && (
         <span

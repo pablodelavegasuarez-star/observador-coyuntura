@@ -1,6 +1,7 @@
-import type { CSSProperties, JSX } from "react";
+import { useState, type CSSProperties, type JSX } from "react";
 import { useSearch } from "wouter";
 import { useIndicators } from "../api/useIndicators";
+import { useMoments } from "../api/useMoments";
 import { formatLevel, formatPeriod } from "../format/format";
 import { findGroup, type IndicatorPage } from "../pages";
 import AverageComparisons from "./AverageComparisons";
@@ -10,10 +11,12 @@ import DataUsed from "./DataUsed";
 import GroupSelector from "./GroupSelector";
 import LatestData from "./LatestData";
 import Loading from "./Loading";
+import MomentComparison from "./MomentComparison";
 import PageHeading from "./PageHeading";
 import PageLayout from "./PageLayout";
 import ReadingGuide from "./ReadingGuide";
 import Unavailable from "./Unavailable";
+import { NO_CHOICE, onAnotherGroup } from "./momentChoice";
 
 interface Props {
   readonly page: IndicatorPage;
@@ -28,6 +31,15 @@ export default function IndicatorScreen({ page }: Props): JSX.Element {
     page.groups?.map((item) => item.id) ?? [page.id],
   );
   const data = answers[id];
+  const { moments, retry: retryMoments } = useMoments(data);
+
+  // Here and not in its part, which goes away while another group loads.
+  const [choice, setChoice] = useState(NO_CHOICE);
+  const [chosenIn, setChosenIn] = useState(id);
+  if (chosenIn !== id) {
+    setChosenIn(id);
+    setChoice(onAnotherGroup);
+  }
 
   return (
     <div className="sheet bands">
@@ -75,17 +87,31 @@ export default function IndicatorScreen({ page }: Props): JSX.Element {
             </p>
           </>
         }
+        tinted={
+          data && (
+            <MomentComparison
+              data={data}
+              moments={moments}
+              choice={choice}
+              onChoose={setChoice}
+              onRetry={retryMoments}
+            />
+          )
+        }
         context={
           data && (
             <>
               <ReadingGuide data={data} />
-              <AverageComparisons data={data} />
+              {/* With averages above, there is nothing left to say here. */}
+              {data.comparison_basis === "point" && (
+                <AverageComparisons data={data} />
+              )}
               <DataUsed data={data} />
             </>
           )
         }
       >
-        {data && <CrisisComparisons data={data} />}
+        {data && <CrisisComparisons data={data} moments={moments} />}
       </PageLayout>
     </div>
   );

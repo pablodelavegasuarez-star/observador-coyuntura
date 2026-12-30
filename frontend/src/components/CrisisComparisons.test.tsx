@@ -6,6 +6,7 @@ import {
   noDataExample,
   quarterlyExample,
 } from "../test/examples";
+import { addSiteStyles } from "../test/siteStyles";
 import CrisisComparisons from "./CrisisComparisons";
 
 interface Case {
@@ -35,7 +36,9 @@ function withCase(
 
 /** The first row: its drawing, its visible difference and its sentence. */
 function firstRow(data: Indicator) {
-  const { container } = render(<CrisisComparisons data={data} />);
+  const { container } = render(
+    <CrisisComparisons data={data} moments={undefined} />,
+  );
   const row = container.querySelector("li")!;
   const style = (name: string): CSSStyleDeclaration | undefined =>
     row.querySelector<HTMLElement>(name)?.style;
@@ -193,14 +196,18 @@ test("without any history, nothing is drawn and nothing breaks", () => {
 test("the three rows have the same scale", () => {
   const { container } = render(
     <CrisisComparisons
+      moments={undefined}
       data={{
         ...monthlyExample,
         history_minimum: 10,
         history_maximum: 30,
-        latest: { ...monthlyExample.latest, value: 15 },
         comparisons: monthlyExample.comparisons.map((item, index) => ({
           ...item,
-          point: { ...item.point, reference: [10, 20, 30][index] ?? null },
+          point: {
+            ...item.point,
+            current: 15,
+            reference: [10, 20, 30][index] ?? null,
+          },
         })),
       }}
     />,
@@ -214,14 +221,45 @@ test("the three rows have the same scale", () => {
 });
 
 test("warns that the reference of 2012 was already affected by 2008", () => {
-  const { container } = render(<CrisisComparisons data={monthlyExample} />);
+  const { container } = render(
+    <CrisisComparisons data={monthlyExample} moments={undefined} />,
+  );
   expect(container.querySelector(".note")?.textContent).toContain(
     "La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008.",
   );
 });
 
+test("explains the bar with the colours of its two marks", () => {
+  const { container } = render(
+    <CrisisComparisons data={monthlyExample} moments={undefined} />,
+  );
+  expect(container.querySelector(".crisis-key")?.textContent).toBe(
+    "La barra es la distancia entre el dato de hoy (marca naranja) y el de justo antes de cada crisis (marca azul). Más a la derecha, un dato más alto.",
+  );
+});
+
+test("the two marks are equal lines, without anything round to drag", () => {
+  const removeStyles = addSiteStyles();
+  const { container } = render(
+    <CrisisComparisons data={monthlyExample} moments={undefined} />,
+  );
+  const [today, then] = [".distance-today", ".distance-then"].map((name) =>
+    getComputedStyle(container.querySelector(name)!),
+  );
+  for (const mark of [today, then]) {
+    expect(mark?.width).toBe("4px");
+    expect(mark?.height).toBe("32px");
+    expect(parseFloat(mark?.borderRadius ?? "")).toBe(0);
+  }
+  // One a little over the other: with the same value, both can be seen.
+  expect(today?.top).not.toBe(then?.top);
+  removeStyles();
+});
+
 test("a screen reader hears one sentence for each row, and not the drawing", () => {
-  const { container } = render(<CrisisComparisons data={monthlyExample} />);
+  const { container } = render(
+    <CrisisComparisons data={monthlyExample} moments={undefined} />,
+  );
   for (const row of container.querySelectorAll("li")) {
     const [sentence, drawing, ...rest] = row.children;
     expect(sentence?.closest("[aria-hidden]")).toBeNull();
