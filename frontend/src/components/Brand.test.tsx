@@ -181,3 +181,17 @@ test("the dot fits in the hole of the O, in its centre", () => {
   // It takes no width: the name does not move when it appears.
   expect(em("margin-left") + size + em("margin-right")).toBeCloseTo(0, 5);
 });
+
+// Read from the rules: jsdom always has the width of a computer and no fonts.
+test("in two lines, and only then, the first one is larger to end with the second", () => {
+  const [phone = "", computer = ""] = css.split("@media (min-width: 56rem) {");
+  const size = (rules: string, selector: string): string | undefined =>
+    new RegExp(`\\n\\s*\\${selector} \\{[^}]*?\\sfont-size: ([^;]+);`).exec(
+      rules,
+    )?.[1];
+  // Width of the second line over that of the first, in Gloock 5.3.1, up to the
+  // edge of the letters. Measured in Chrome on 2026-12-30.
+  expect(size(phone, ".brand")).toBe("calc(1.122 * var(--size-brand))");
+  expect(size(phone, ".brand-end")).toBe("var(--size-brand)");
+  expect(size(computer, ".brand")).toBe("var(--size-brand)");
+});

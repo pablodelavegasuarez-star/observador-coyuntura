@@ -115,6 +115,41 @@ test("the names and the headlines of the updates are not underlined, the other l
   }
 });
 
+test("the names and the headlines of the updates are underlined when the keyboard gets to them", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const updates = within(region("Últimas actualizaciones")).getAllByRole(
+      "link",
+    );
+    const names = [...document.querySelectorAll<HTMLElement>("li h3 a")];
+    expect(updates.length).toBeGreaterThan(0);
+    expect(names.length).toBeGreaterThan(FIXED_IDS.length);
+    for (const link of [...names, ...updates]) {
+      act(() => {
+        link.focus();
+      });
+      expect(link.matches(":focus-visible")).toBe(true);
+      const { textDecoration, textDecorationLine } = getComputedStyle(link);
+      expect(textDecorationLine || textDecoration).toMatch(/^underline/);
+    }
+  } finally {
+    removeStyles();
+  }
+});
+
+// Section 4: the period is not the main thing of the header.
+test("the line of the latest data is of the secondary colour", async () => {
+  const removeStyles = addSiteStyles();
+  try {
+    await visit();
+    const line = screen.getByText(/^Último dato:/);
+    expect(getComputedStyle(line).color).toBe("rgb(92, 75, 71)");
+  } finally {
+    removeStyles();
+  }
+});
+
 test("the header has the period, the change and the three comparisons", async () => {
   await visit();
   const text = screen.getByRole("region", { name: HEADLINE }).textContent;
