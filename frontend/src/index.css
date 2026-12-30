@@ -123,7 +123,9 @@ button {
   background: var(--color-today);
 }
 
-/* The name of the site, on its own band from side to side. */
+/* The name of the site, on its own band from side to side. In two lines, both
+   end at the same point: at the same size, the second one is 1.122 times as
+   wide as the first, up to the edge of its letters, in Gloock 5.3.1. */
 .brand-strip {
   background: var(--color-title-band);
 }
@@ -142,7 +144,7 @@ button {
   padding-bottom: var(--space-brand);
   color: var(--color-brand);
   font-family: var(--font-brand);
-  font-size: var(--size-brand);
+  font-size: calc(1.122 * var(--size-brand));
   font-weight: 400;
   line-height: 1.05;
   text-decoration: none;
@@ -152,6 +154,7 @@ button {
 /* In two lines it always breaks at the same place. */
 .brand-end {
   display: block;
+  font-size: var(--size-brand);
 }
 
 /* In the centre of the O of Gloock 5.3.1: 0.439em from its start and 0.376em
@@ -194,6 +197,10 @@ button {
 }
 
 @media (min-width: 56rem) {
+  .brand {
+    font-size: var(--size-brand);
+  }
+
   .brand-end {
     display: inline;
   }
