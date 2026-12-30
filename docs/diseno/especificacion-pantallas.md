@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 12.1 (las dos líneas de la marca terminan en el mismo punto)
+- **Versión:** 13 («Compara con otro momento», medias en la compraventa de viviendas y nuevo aspecto de las barras)
 - **Fecha:** 2026-12-30 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -109,6 +109,7 @@ Al final, sobre el fondo del contexto (§8), el contexto: qué significan `*` y 
 - **Primero se lee el dato y después el gráfico.** Es el criterio de toda la web. 2026-12-28. **Decide: Pablo.**
 - **Jerarquía de la cabecera**, de arriba abajo: «Último dato: octubre de 2026, Banco de España», en letra normal y color secundario, con un punto naranja delante, el mismo que marca «hoy» en el gráfico; titular muy grande (60 px en ordenador y 38 px en móvil); la variación que lo acompaña, en una línea y sin recuadro («−0,4 puntos* frente a hace un año»; si es 0,0, «Igual* que hace un año», «que el mes anterior» o «que el trimestre anterior»); y las tres comparaciones. La cabecera reserva el sitio del titular más largo de los 15, para que nada se mueva al cargar. 2026-12-30. **Decide: Pablo.**
 - **Comparaciones de la cabecera:** solo punto contra punto, sin barra ni media, que quedan en la ficha: «−0,5 puntos* frente a justo antes de la crisis de 2008» o, si es 0,0, «Igual* que justo antes de la crisis de 2008». «Crisis de 2008» no se parte entre dos líneas. Una fila por crisis, con una línea fina encima: la cifra en la letra de los titulares, a 24 px (19 px en móvil), y el texto a 15 px, en color secundario. 2026-12-30. **Decide: Pablo.**
+- **Cuando abre la compraventa de viviendas,** las tres comparaciones son de medias de 12 meses (§5.2), y la variación de encima sigue siendo la del mes. Debajo de las tres, en pequeño y en color secundario: «Comparamos medias de 12 meses, porque las ventas varían mucho de un mes a otro». Con los demás indicadores, esa línea no sale. 2026-12-30. **Decide: Pablo.**
 - **Cuatro cifras fijas:** una fila de cuatro en ordenador y 2 × 2 en móvil, sin cajas. 2026-12-30. **Decide: Pablo.**
   - De arriba abajo: nombre, cifra (68 px en ordenador y 40 px en móvil) con su «%» más pequeño, unidad como llega de la API, variación, y periodo y fuente. La variación sigue la regla de las tarjetas (4.5).
   - En ordenador, el gráfico pequeño va debajo del texto. En móvil, sin gráfico. En los móviles más estrechos (menos de 360 px), en una columna.
@@ -274,15 +275,15 @@ Los 15 a la vez, para quien los quiera ver juntos. Se mantiene sencilla: reutili
 La misma para los 15, en tres bloques de color. Primero se lee el dato y después el gráfico. 2026-12-28. **Decide: Pablo.**
 
 1. **Salmón, el dato.** Bloque, nombre y selector, a todo el ancho. Debajo, a la izquierda: punto naranja y periodo en letra normal (§8), cifra muy grande (104 px en ordenador y 80 px en móvil), unidad en pequeño, variaciones que lleve en sus recuadros (§8) y posición en su historia («Ha sido más bajo en el {percentil} % de los {meses/trimestres} desde {año}»). A la derecha, el gráfico grande del nivel, con las crisis, un círculo en la referencia de cada una y el último dato junto a su punto. La variación anual se llama «Frente a hace un año». 2026-12-28. **Decide: Pablo.**
-2. **Fondo de la página, «Hoy frente a las crisis»** (§5.2). 2026-12-28. **Decide: Pablo.**
+2. **Fondo de la página, «Hoy frente a las crisis»** (§5.2) y, debajo, **«Compara con otro momento»** (§5.4). 2026-12-30. **Decide: Pablo.**
 3. **Fondo del contexto, cómo leerlo.** 2026-12-28. **Decide: Pablo.**
    - **«Cómo leer este dato»:** qué mide, con el nombre técnico si lo hay; ajuste; aviso propio, con su título (§5.3); y significado de la bandera del último dato (P5).
-   - **«¿Y si comparamos medias?»** (§5.2).
+   - **«¿Y si comparamos medias?»** (§5.2). En la compraventa de viviendas no sale: allí ya se comparan medias. 2026-12-30. **Decide: Pablo.**
    - **«Qué datos hemos usado»:** fuente con su enlace, serie, fecha de actualización de la fuente (si la publica) y fecha de descarga; «Ver los datos del gráfico», plegado, con las crisis señaladas, los avisos sobre los datos y la tabla; y las notas de `*` y de `(p)`, esta solo si toca. Una fecha no se parte entre dos líneas.
 
-**En móvil:** la cifra va antes que el gráfico, las variaciones van en paralelo si caben, la fuente es una nota pequeña con todo seguido y las medias van plegadas. La ficha del paro no pasa de 3.000 px de alto a 390 px. 2026-12-28. **Decide: Pablo.**
+**En móvil:** la cifra va antes que el gráfico, las variaciones van en paralelo si caben, la fuente es una nota pequeña con todo seguido y las medias van plegadas. «Compara con otro momento» también va plegado. La ficha del paro no pasa de 3.100 px de alto a 390 px, con las dos partes plegadas. 2026-12-30. **Decide: Pablo.**
 
-**Nada se mueve al cargar:** la ficha reserva el sitio de la cifra, de los recuadros y del gráfico. 2026-12-28. **Decide: Pablo.**
+**Nada se mueve al cargar:** la ficha reserva el sitio de la cifra, de los recuadros, del gráfico y de «Compara con otro momento». 2026-12-30. **Decide: Pablo.**
 
 ### 5.1 Selector de grupo (solo la tasa de paro)
 
@@ -296,12 +297,19 @@ La misma para los 15, en tres bloques de color. Primero se lee el dato y despué
 ### 5.2 Comparación con las crisis
 
 - **Una fila por crisis:** su nombre y la fecha de su referencia («Junio de 2008», «2.º trimestre de 2008»), la distancia y la diferencia en grande, «−0,5 puntos*», con «frente a justo antes de la crisis» debajo. 2026-12-30. **Decide: Pablo.**
-- **La distancia:** una línea del mínimo al máximo desde el inicio de la historia, la misma escala en las tres. Una marca naranja en «Hoy», un círculo azul en «Entonces» y una barra entre los dos, con degradado: naranja en el extremo de «Hoy» y azul en el de «Entonces». El texto de «Hoy» va encima de la línea y el de «Entonces», debajo, para que dos valores casi iguales no se pisen; en el mínimo y en el máximo, el texto no se sale. 2026-12-28. **Decide: Pablo.**
+- **La distancia:** una línea del mínimo al máximo desde el inicio de la historia, la misma escala en las tres. Una marca vertical naranja en «Hoy», otra igual, azul, en «Entonces», y una barra entre las dos, con degradado: naranja en el extremo de «Hoy» y azul en el de «Entonces». Sin círculos ni nada que parezca un control que se arrastra: las barras no se mueven. 2026-12-30. **Decide: Pablo.** El texto de «Hoy» va encima de la línea y el de «Entonces», debajo, para que dos valores casi iguales no se pisen; en el mínimo y en el máximo, el texto no se sale. 2026-12-28. **Decide: Pablo.**
+- **Texto que lo explica,** bajo el título: «La barra es la distancia entre el dato de hoy (marca naranja) y el de justo antes de cada crisis (marca azul). Más a la derecha, un dato más alto». 2026-12-30. **Decide: Pablo.**
 - **Es un dibujo:** se oculta al lector de pantalla, que oye en una sola frase la crisis, los dos valores y la diferencia, esta con palabras: «1,0 puntos menos* que justo antes de la crisis». El frontend no calcula: solo coloca en la línea los valores que envía la API. 2026-12-28. **Decide: Pablo.**
 - **Textos,** según la diferencia redondeada: «+{diferencia}*», «−{diferencia}*» o «Igual*», este con «que justo antes de la crisis» debajo (P15). Si falta: «Sin dato», sin barra, y con la marca del valor que sí haya. 2026-12-30. **Decide: Pablo.**
 - **Al final,** el mínimo y el máximo de la escala, y el aviso fijo: «La referencia de la crisis de 2012 ya estaba afectada por la crisis de 2008». 2026-12-30. **Decide: Pablo.**
 - **Media contra media,** aparte, en «¿Y si comparamos medias?»: la de los últimos 12 meses con la de los 12 meses hasta justo antes de cada crisis (4 trimestres si es trimestral, y el texto habla de trimestres). La diferencia, con su signo o «Igual*» (P15). 2026-12-30. **Decide: Pablo.**
 - Se muestran las dos porque pueden no coincidir: con el paro y 2008, el punto sale negativo y la media, positiva.
+- **Compraventa de viviendas: medias de 12 meses.** Sus ventas varían mucho de un mes a otro y la serie no está desestacionalizada. 2026-12-30. **Decide: Pablo.**
+  - Todas sus comparaciones usan la media de los 12 meses que terminan en cada fecha: las de las crisis, las de «Compara con otro momento» y las de la cabecera de la portada. Lo dice la API en `comparison_basis`: la pantalla no lo decide por el nombre del indicador.
+  - Bajo el título: «Las ventas varían mucho de un mes a otro, así que comparamos medias de 12 meses. La media tarda en notar los cambios: lo último está arriba, en “Frente a hace un año”».
+  - La marca naranja dice «Últimos 12 meses», no «Hoy». La fecha de cada fila dice «12 meses hasta junio de 2008». 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+  - La escala va de la media más baja a la más alta (`minimum` y `maximum` de `GET /indicators/{id}/moments`), y la nota lo dice. En los demás indicadores, la escala no cambia y no depende de esa petición. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+  - La cifra grande, su variación anual y el gráfico siguen siendo los del mes.
 - Las comparaciones no llevan `(p)`, aunque el último dato sea provisional: la marca ya va junto a ese dato y a sus variaciones (P4). 2026-12-28. **Decide: Pablo.**
 
 ### 5.3 Avisos propios de cada indicador
@@ -323,9 +331,23 @@ Cada aviso lleva un título que dice qué hay que tener en cuenta. 2026-12-28. *
 
 Los otros ocho no llevan aviso propio: el §9 no recoge ninguno. Textos validados: 2026-12-28. **Decide: Pablo.**
 
+### 5.4 Compara con otro momento
+
+En las 15 fichas y en los grupos del paro. Los datos llegan ya calculados de `GET /indicators/{id}/moments` ([contrato](../api/contrato-indicadores.md)): la pantalla solo busca en la lista el periodo elegido (P1). 2026-12-30. **Decide: Pablo.**
+
+- **Dónde:** debajo de las tres crisis, sobre el fondo de los bloques (§8), con una fila igual que las suyas y **la misma escala**. En ordenador, abierto; en móvil (menos de 640 px), plegado bajo su título. 2026-12-30. **Decide: Pablo.**
+- **Se elige** el mes y el año, o el trimestre y el año en las series trimestrales, con dos desplegables normales del navegador. Al entrar sale hace un año. 2026-12-30. **Decide: Pablo.**
+- **Botones «El más alto» y «El más bajo»:** eligen el periodo que da la API en `highest` y `lowest`, y los desplegables cambian a esa fecha. 2026-12-30. **Decide: Pablo.**
+- **Si el récord es el dato actual,** no se compara hoy con hoy: en lugar de la fila sale «Hoy es el dato más alto desde 2000» o «más bajo»; en la compraventa, «La media de los últimos 12 meses es la más alta desde 2007» o «la más baja». El año es el del primer dato que se compara. Los desplegables no cambian, y al elegir una fecha vuelve la fila. 2026-12-30. **Decide: Pablo.**
+- **La fila:** el periodo elegido («Febrero de 2013») y debajo «El momento que has elegido»; la barra; y la diferencia en grande con «frente a febrero de 2013» debajo o, si es 0,0, «Igual*» con «que en febrero de 2013» (P15). En la compraventa, «12 meses hasta febrero de 2013». 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **Fechas que se pueden elegir:** solo las de la lista de la API. Al cambiar de año, si ese mes no existe, se pasa al más cercano que sí exista. Un periodo sin valor se puede elegir y dice «Sin dato», sin barra. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **Al cambiar de grupo** en el paro se mantiene la fecha elegida, y en móvil, si estaba desplegado. 2026-12-30. **Decide: Pablo.** La elección no va en la dirección ni se recuerda al volver. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **Lector de pantalla:** la fila es un dibujo, como las de las crisis. Al elegir una fecha se oye, sin mover el foco, una frase con el periodo, los dos valores y la diferencia con palabras. 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- **Carga y fallo:** se pide después de los datos de la ficha. Mientras llega, el sitio está reservado; si falla, lo dice esa parte, con «Reintentar», y el resto de la ficha sigue (P10). 2026-12-30. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+
 ## 6. Qué le falta a la API
 
-Nada pendiente para la portada ni para la ficha. Todo han sido campos o respuestas nuevas: no rompe nada.
+Nada pendiente para la portada ni para la ficha. La comparación con otro momento (§5.4) entró el 2026-12-30. Todo han sido campos o respuestas nuevas: no rompe nada.
 
 **Ya en el [contrato](../api/contrato-indicadores.md), para la ficha** (2026-12-28):
 
@@ -358,7 +380,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Círculos de los gráficos y texto de los botones azules | `#FFFFFF` |
 | Cabecera | Degradado a 105°: `#FFF1E6` (0 %), `#FCDDCA` (42 %), `#F5B795` (100 %) |
 | Franja del título | `#F5B390` |
-| Fondo de «Los 15 indicadores, por bloques» en la portada | `#FDEFE5` |
+| Fondo de «Los 15 indicadores, por bloques» en la portada y de «Compara con otro momento» en la ficha | `#FDEFE5` |
 | Fondo del contexto (notas, lectura y fuentes) | `#F4E4D8` |
 | Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
 | Franjas de crisis | `#F9DDCD` sobre los fondos claros; `rgba(178, 58, 22, .17)` sobre la cabecera |
@@ -398,13 +420,12 @@ Colores: 2026-12-30. **Decide: Pablo.**
 - **Gráfico grande:** el último dato, escrito a la derecha de su punto, con sitio reservado para cifras largas. Si los años del eje no caben, se escribe uno de cada dos o tres.
 
 - **Portada y ficha, tres bloques de color:** salmón en degradado (el dato), fondo de la página (cuerpo) y fondo del contexto. En la portada, además, el fondo de los bloques. 2026-12-30. **Decide: Pablo.**
-- **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en el «Hoy» de la ficha, que va sobre el fondo de la página, con un contraste mínimo de 4,5; nunca sobre la cabecera, los bloques o el contexto. Una prueba lo vigila. 2026-12-28. **Decide: Pablo.**
+- **Naranja, en toda la web:** solo para «hoy». Como marca, en cualquier fondo. Como texto, solo en la etiqueta de «Hoy» de las barras de la ficha («Últimos 12 meses» en la compraventa), que va sobre el fondo de la página o, en «Compara con otro momento», sobre el de los bloques (contraste de 4,8), con un mínimo de 4,5; nunca sobre la cabecera, el contexto ni la portada. Una prueba lo vigila. 2026-12-30. **Decide: Pablo.**
 - **Portada y ficha, espacios:** en ordenador, 72 px arriba y abajo de cada sección (40 px entre las del contexto de la ficha) y 56 px entre columnas. 2026-12-28. **Decide: Pablo.** En móvil, 40 px y una sola columna, salvo las cuatro cifras fijas (§4). 2026-12-28. **Decide: Pablo.** En la portada, en móvil (menos de 640 px), 24 px arriba y abajo de cada sección; la ficha sigue en 40 px. 2026-12-30. **Decide: Pablo.**
 - Los colores, las letras y los espacios se definen una vez (*design tokens*) y las piezas los usan por su nombre.
 
 ## 9. Pendiente
 
-- «Compara con otro momento» en la ficha, y el nuevo aspecto de las barras de §5.2: aprobado como idea por Pablo el 2026-12-30, sin especificar.
 - Diseño de Hoy frente a las crisis, Radiografía y Metodología.
 - Comentarios de las personas que han visto el boceto.
 
