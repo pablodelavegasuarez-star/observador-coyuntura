@@ -39,24 +39,20 @@ export default function PageLayout({
   const current = CURRENT[findPage(address).kind];
   return (
     <main>
+      <Brand />
       <div className="page-header">
         <div className="site-bar">
-          <div className="site">
-            <Brand />
-            <nav className="site-links" aria-label="Principal">
-              {SECTIONS.map(({ path, name }) => (
-                <Link
-                  key={path}
-                  href={path}
-                  aria-current={
-                    current?.path === path ? current.mark : undefined
-                  }
-                >
-                  {name}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <nav className="site-links" aria-label="Principal">
+            {SECTIONS.map(({ path, name }) => (
+              <Link
+                key={path}
+                href={path}
+                aria-current={current?.path === path ? current.mark : undefined}
+              >
+                {name}
+              </Link>
+            ))}
+          </nav>
         </div>
         <div className="content">{header}</div>
       </div>

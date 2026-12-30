@@ -92,6 +92,33 @@ test("the small charts stand out on white and on a crisis", () => {
   expect(contrast(hex("--color-today"), band)).toBeGreaterThanOrEqual(GRAPHIC);
 });
 
+// Section 8. The drawing goes on the band of the title: its line crosses the
+// two bands and its dot does not touch them (PageLayout.test.tsx).
+test("the name, the line and the dot of the brand stand out on their band", () => {
+  const title = hex("--color-title-band");
+  expect(contrast(hex("--color-text"), title)).toBeGreaterThanOrEqual(TEXT);
+  expect(contrast(hex("--color-today"), title)).toBeGreaterThanOrEqual(GRAPHIC);
+  for (const background of [title, over("--color-brand-band", title)]) {
+    expect(contrast(hex("--color-accent"), background)).toBeGreaterThanOrEqual(
+      GRAPHIC,
+    );
+  }
+});
+
+test("Gloock is only used in the name of the site", () => {
+  const uses = Object.entries(styles)
+    .filter(([file]) => file !== "./tokens.css" && file !== "./fonts.css")
+    .flatMap(([, css]) =>
+      [...css.matchAll(/([^{}]+)\{[^{}]*(?:--font-brand|Gloock)[^{}]*\}/g)].map(
+        ([, selector]) => selector?.trim(),
+      ),
+    );
+  expect(uses).toEqual([".brand"]);
+  for (const text of Object.values(code)) {
+    expect(text).not.toMatch(/--font-brand|fontFamily/);
+  }
+});
+
 test("white text can be read on the buttons", () => {
   expect(contrast(page, hex("--color-accent"))).toBeGreaterThanOrEqual(TEXT);
 });
@@ -150,6 +177,7 @@ test("the dark orange is only the text of «Hoy», which is on white", () => {
 });
 
 test("the fonts have their adjusted fallback next to them", () => {
+  expect(token("--font-brand")).toMatch(/^"Gloock",\s*"Gloock Fallback",/);
   expect(token("--font-title")).toMatch(
     /^"STIX Two Text Variable",\s*"STIX Two Text Fallback",/,
   );

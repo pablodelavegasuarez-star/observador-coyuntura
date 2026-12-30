@@ -117,17 +117,13 @@ button {
   background: var(--color-today);
 }
 
-/* The line goes from side to side; the contents, as wide as the page. */
-.site-bar {
-  border-bottom: var(--width-line) solid var(--color-line-on-header);
+/* The name of the site, on its own band from side to side. */
+.brand-strip {
+  background: var(--color-title-band);
 }
 
-.site {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-xl);
-  align-items: center;
-  justify-content: space-between;
+.brand,
+.site-links {
   box-sizing: border-box;
   max-width: var(--width-content);
   margin: 0 auto;
@@ -138,14 +134,20 @@ button {
   display: flex;
   gap: 0.35em;
   align-items: center;
-  padding: var(--space-m) 0 var(--space-s);
+  padding-top: var(--space-brand);
+  padding-bottom: var(--space-brand);
   color: var(--color-text);
-  font-family: var(--font-title);
+  font-family: var(--font-brand);
   font-size: var(--size-brand);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.05;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* In two lines it always breaks at the same place. */
+.brand-end {
+  display: block;
 }
 
 .brand svg {
@@ -170,10 +172,13 @@ button {
   fill: var(--color-today);
 }
 
-/* On a phone they go together to the second line. */
+/* The line goes from side to side; the pages, as wide as the contents. */
+.site-bar {
+  border-bottom: var(--width-line) solid var(--color-line-on-header);
+}
+
 .site-links {
   display: flex;
-  flex-basis: 100%;
   gap: var(--space-l);
 }
 
@@ -195,18 +200,9 @@ button {
   font-weight: 700;
 }
 
-@media (min-width: 40rem) {
-  .brand {
-    padding: var(--space-m) 0;
-  }
-
-  .site-links {
-    flex-basis: auto;
-    align-self: flex-end;
-  }
-
-  .site-links a {
-    padding: 1.25rem 0 1.125rem;
+@media (min-width: 56rem) {
+  .brand-end {
+    display: inline;
   }
 }
 

@@ -34,3 +34,31 @@ test("a screen reader hears the name of the site and not its drawing", () => {
   expect(brand.getAttribute("href")).toBe("/");
   expect(brand.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
 });
+
+test("the dot of the brand does not touch its bands", () => {
+  open("/indicadores");
+  render(<App />);
+  const brand = screen.getByRole("link", { name: "Observador de coyuntura" });
+  const size = (item: Element | null, name: string): number =>
+    Number(item?.getAttribute(name) ?? NaN);
+  const dot = brand.querySelector(".brand-today");
+  const bands = [...brand.querySelectorAll(".brand-band")];
+  expect(bands).toHaveLength(2);
+  for (const band of bands) {
+    expect(size(dot, "cx") - size(dot, "r")).toBeGreaterThan(
+      size(band, "x") + size(band, "width"),
+    );
+  }
+});
+
+test("the name goes first, over the navigation and outside of it", () => {
+  open("/indicadores");
+  render(<App />);
+  const brand = screen.getByRole("link", { name: "Observador de coyuntura" });
+  const navigation = screen.getByRole("navigation", { name: "Principal" });
+  expect(navigation.contains(brand)).toBe(false);
+  expect(
+    brand.compareDocumentPosition(navigation) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});

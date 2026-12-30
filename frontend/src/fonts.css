@@ -3,7 +3,8 @@
 
    size-adjust is the width of the texts of this page in our font divided by
    their width in the system font. The ascent and the descent are those of our
-   font divided by size-adjust. Measured in Chrome on 2026-12-28.
+   font divided by size-adjust. Measured in Chrome on 2026-12-28
+   and, for Gloock, the italic, the regular STIX and the 600, on 2026-12-30.
 
    Each sentence has its own ratio (from 101.3 % to 106.8 %). For the regular
    weight we take the one of the sentence over the chart: if it takes one line
@@ -42,5 +43,17 @@
   size-adjust: 103.55%;
   ascent-override: 93.29%;
   descent-override: 23.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Gloock Fallback";
+  font-weight: 400;
+  src:
+    local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"),
+    local("Liberation Serif Bold");
+  size-adjust: 106.32%;
+  ascent-override: 91.7%;
+  descent-override: 21.16%;
   line-gap-override: 0%;
 }
