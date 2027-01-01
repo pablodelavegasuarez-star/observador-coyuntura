@@ -67,23 +67,7 @@ def compare_moments(
     records. UndefinedChangeError if a percent difference has a zero or
     negative base (rule R4).
     """
-    periods = [o.period for o in every_period_since_2000(series).observations]
-    if not periods:
-        raise ValueError("The series has no period since 2000.")
-    last = periods.pop()
-    if basis is ComparisonBasis.AVERAGE:
-        # Before this one, the series does not have a whole year.
-        first = shift_months(
-            series.observations[0].period, 12 - series.frequency.months
-        )
-        periods = [p for p in periods if p >= first]
-
-    def measure(period: date) -> Observation:
-        average = basis is ComparisonBasis.AVERAGE
-        value = year_average(series, period) if average else series.value_at(period)
-        return Observation(period, value)
-
-    current, earlier = measure(last), [measure(p) for p in periods]
+    *earlier, current = measure_since_2000(series, basis).observations
     values = [o.value for o in (*earlier, current) if o.value is not None]
     return Moments(
         current=current,
@@ -94,6 +78,30 @@ def compare_moments(
         moments=tuple(
             Moment(o.period, o.value, change(current.value, o.value, unit))
             for o in earlier
+        ),
+    )
+
+
+def measure_since_2000(series: Series, basis: ComparisonBasis) -> Series:
+    """What is compared, for every period since 2000 (rule R5) and without gaps.
+
+    The averages start with the first whole year of the series. The last
+    period is always there, even if its average is "no data".
+    """
+    shown = every_period_since_2000(series)
+    if not shown.observations:
+        raise ValueError("The series has no period since 2000.")
+    if basis is ComparisonBasis.POINT:
+        return shown
+    last = shown.observations[-1].period
+    # Before this one, the series does not have a whole year.
+    first = shift_months(series.observations[0].period, 12 - series.frequency.months)
+    return Series(
+        series.frequency,
+        tuple(
+            Observation(o.period, year_average(series, o.period))
+            for o in shown.observations
+            if o.period >= first or o.period == last
         ),
     )
 
