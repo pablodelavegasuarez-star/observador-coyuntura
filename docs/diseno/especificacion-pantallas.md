@@ -1,8 +1,8 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 13.2 (periodo y valor actuales bajo la frase del récord, en §5.4)
-- **Fecha:** 2026-12-30 · **Decide:** Pablo
+- **Versión:** 14.0 (dónde se juzga, en §1, y pestañas nuevas, en §3)
+- **Fecha:** 2027-01-01 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
 
@@ -12,7 +12,7 @@
 - En diez segundos: cómo está hoy la economía y cómo se compara con las crisis.
 - Debe transmitir formalidad y criterio, y ser amigable. Nunca debe parecer un juguete.
 - Se diseña primero para ordenador. Es una sola web que se recoloca según el ancho, también en móvil.
-- **La web compara, no juzga.** No dice si un dato es bueno o malo hasta que exista el semáforo (bloque 7).
+- **La web solo juzga en Dónde estamos y en Radiografía.** Ahí dice si un indicador está bien o mal y si va a mejor o a peor, con las reglas y la bibliografía de la [especificación del cuadro, §13](../datos/especificacion-cuadro.md#13-bien-o-mal-a-mejor-o-a-peor). El resto de la web compara sin juzgar. El semáforo sigue previsto para el bloque 7. 2027-01-01. **Decide: Pablo.**
 
 ## 2. Reglas comunes
 
@@ -54,7 +54,7 @@ La ficha dice, en «Cómo leer este dato», el nombre técnico: el que había an
 
 ## 3. Navegación
 
-Cinco pestañas: **Portada**, **Indicadores**, **Hoy frente a las crisis**, **Radiografía** y **Metodología**. Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
+Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**, **Radiografía**, **Cara a cara** y **Metodología**. «Dónde estamos» sustituye a «Hoy frente a las crisis», que sigue siendo el nombre de un bloque de la ficha (§5.2). 2027-01-01. **Decide: Pablo.** Cada pantalla tiene su propia dirección, para poder enlazarla y volver atrás. Una pestaña no se publica hasta que tiene contenido.
 
 **Barra de navegación, la misma en todas las páginas.** 2026-12-28. **Decide: Pablo.**
 
@@ -432,7 +432,8 @@ Colores: 2026-12-30. **Decide: Pablo.**
 
 ## 9. Pendiente
 
-- Diseño de Hoy frente a las crisis, Radiografía y Metodología.
+- Diseño de Dónde estamos, Radiografía, Cara a cara y Metodología. Los datos de las dos primeras ya están en `GET /situation`.
+- Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.
 
 **Fuera de este proyecto:** las noticias automáticas. No se reserva hueco ni pestaña.

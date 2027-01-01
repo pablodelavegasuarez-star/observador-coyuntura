@@ -10,6 +10,7 @@
   - Nombres públicos cortos (§1), comparaciones que se muestran (§7) y bandera provisional (Q9): bloque 6, 2026-12-28, en la [especificación de las pantallas](../diseno/especificacion-pantallas.md). **Decide: Pablo.**
   - Nombre de los episodios (§6): bloque 6, 2026-12-30. **Decide: Pablo.**
   - Comparación principal de la compraventa de viviendas y comparación con cualquier otro momento (§7): bloque 6, 2026-12-30. **Decide: Pablo.**
+  - Bien o mal, a mejor o a peor (§13): bloque 6, 2027-01-01. **Decide: Pablo.**
 - **Fecha de verificación:** 2026-11-24. Todas las consultas de este documento se hicieron ese día salvo que se indique otra fecha.
 - **Documento de partida:** [inventario de fuentes](inventario-fuentes.md). Los números `#` son los de su tabla de candidatos.
 - **Cómo se verificó:** consultas a las API de Eurostat, INE y Banco de España (datos y metadatos devueltos ese día) y lectura de las fichas metodológicas oficiales citadas en cada caso. Lo que no se pudo verificar se marca como **pendiente**.
@@ -30,6 +31,7 @@ Leyenda de ajuste: **NSA** sin ajustar · **SA** desestacionalizada · **CA** co
 10. [Bono a 10 años](#10-bono-a-10-años)
 11. [Pendientes verificados y abiertos](#11-pendientes-verificados-y-abiertos)
 12. [Preguntas y respuestas](#12-preguntas-y-respuestas)
+13. [Bien o mal, a mejor o a peor](#13-bien-o-mal-a-mejor-o-a-peor)
 
 ## 1. Indicadores y bloques
 
@@ -606,3 +608,85 @@ Todas respondidas. **Decide: Pablo · Fecha: 2026-11-24.**
 | N2 | ¿El IPCA lleva también percentil de su variación en p. p.? | Sí: percentil de la tasa y de su variación en p. p. Lo mismo para #20, que se trata como el IPCA | #20, #30 |
 | N3 | Si la fuente publica una variación que R2 excluye, ¿se usa? | No: R2 manda. Se anota en la página de metodología | R2, R8, §9 |
 | N4 | Producción industrial: Eurostat publica la interanual en CA y NSA, no en SCA. ¿Se calcula sobre SCA o se toma la publicada en CA? | Se calcula sobre el índice SCA y se marca como dato calculado, porque es un cálculo sencillo. (La alternativa, si hubiera sido complicado, era tomar la publicada en CA) | #5, #6 |
+
+## 13. Bien o mal, a mejor o a peor
+
+Once indicadores se comparan con su propia historia para decir si están bien o mal, y con su situación de un año antes para decir si van a mejor o a peor. La API lo devuelve en [`GET /situation`](../api/contrato-indicadores.md#respuesta-de-get-situation). 2027-01-01. **Decide: Pablo.**
+
+### Qué se mide y qué es mejor
+
+| Indicador que se juzga | Medida | Qué es mejor | Fuente del signo |
+|---|---|---|---|
+| PIB | Variación anual | Más alto | Es la serie de referencia del ciclo: OCDE (§1) |
+| Producción industrial | Variación anual | Más alto | Componente del índice coincidente de España: [1] |
+| Bienes de equipo | Variación anual | Más alto | Componente del índice adelantado de España: [1] |
+| Consumo de los hogares | Variación anual | Más alto | Componente del índice coincidente de España («Final Consumption Expenditure»): [1] |
+| Tasa de paro | Nivel | Más bajo | Más paro registrado, más probabilidad de recesión en España: [2], p. 45 |
+| Empleo previsto en la construcción | Nivel | Más alto | Una de las preguntas del indicador de sentimiento económico, hecho para seguir el PIB: [3], pp. 5 y 18 |
+| Confianza del consumidor | Nivel | Más alto | Media de cuatro preguntas que forman parte de ese mismo indicador: [3], pp. 5, 16 y 18 |
+| Uso de la capacidad productiva | Nivel | Más alto | «Asociación positiva muy elevada con el ciclo de negocios», en la industria española: [4], p. 31, nota 24 |
+| Créditos dudosos | Nivel | Más bajo | Si la ratio sube, baja el crecimiento del PIB en la mayoría de los países; reducirla trae beneficios a medio plazo: [5], pp. 17 y 22-23 |
+| Bono a 10 años | Nivel | Más bajo | Componente del índice adelantado de España, con el signo invertido: [1] |
+| Inflación | Nivel | Más cerca del 2 % | Objetivo del 2 % a medio plazo, en el que alejarse por arriba es tan indeseable como por abajo: [6] |
+
+La variación anual es la que ya usa la API (R8): publicada en el PIB y el consumo, calculada en los otros dos.
+
+**La bibliografía respalda el signo, no el tamaño del efecto. Por eso todos los indicadores cuentan igual.**
+
+Fuentes, todas leídas en el original el 2027-01-01:
+
+- **[1]** The Conference Board, [nota de los índices adelantado y coincidente de España](https://www.conference-board.org/pdf_free/press/Spain_LEI_PR_2026-08.pdf), datos de agosto de 2026, publicada el 2026-10-09.
+- **[2]** Camacho y Ramallo, [«¿Qué indicadores económicos adelantan las recesiones en España?»](https://www.funcas.es/wp-content/uploads/2020/11/M%C3%A1ximo-CAMACHO-Salvador-RAMALLO.pdf), *Papeles de Economía Española* 165, Funcas, 2020. **Ese resultado usa la variación anual del paro registrado, no la tasa de paro.** El mismo artículo usa la tasa en otro ejercicio (pp. 37-38): ahí, un paro alto solo señala recesión si además cae la producción industrial.
+- **[3]** Comisión Europea, [guía de las encuestas de coyuntura](https://economy-finance.ec.europa.eu/system/files/2023-02/bcs_user_guide.pdf), 2023.
+- **[4]** Cuadrado y Moral-Benito, [«El crecimiento potencial de la economía española»](https://www.bde.es/f/webbde/SES/Secciones/Publicaciones/PublicacionesSeriadas/DocumentosOcasionales/16/Fich/do1603.pdf), Documentos Ocasionales 1603, Banco de España, 2016.
+- **[5]** Huljak, Martin, Moccero y Pancaro, [«Do non-performing loans matter for bank lending and the business cycle in euro area countries?»](https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2411~839bc74726.en.pdf), Working Paper 2411, BCE, 2020. España es uno de los doce países. Estudia los cambios de la ratio, no su nivel.
+- **[6]** BCE, [declaración sobre la estrategia de política monetaria](https://www.ecb.europa.eu/mopo/strategy/strategy-review/ecb.strategyreview202506_strategy_statement.en.html), 2025. El objetivo es para el conjunto de la zona euro y a medio plazo. **Aplicarlo a España, mes a mes, es una decisión de esta web.**
+
+**Fuera, sin signo:** tasa de ahorro, financiación a los hogares, deuda de los hogares, compraventa de viviendas y los tres desgloses del paro. No hay bibliografía que aclare, para España, cuándo son buena o mala señal.
+
+### Reglas de cálculo
+
+- **Posición:** porcentaje de los **demás** periodos desde 2000 con una medida **estrictamente peor**. Es R11 aplicada a «peor» en lugar de a «menor». No es 100 menos el percentil, que falla con los empates. Los periodos sin dato no cuentan.
+- **Toda la historia, también para el pasado:** la posición de 2008 se calcula con los datos de hoy. Si la fuente revisa un dato antiguo o llega uno nuevo, las posiciones pasadas pueden cambiar.
+- **Bien:** posición de 50 o más. **Mal:** por debajo de 50.
+- **Tendencia:** la posición menos la del mismo periodo un año antes. Más de 5, a mejor; menos de −5, a peor; entre −5 y 5, ambos incluidos, casi igual. En 2000 no hay tendencia, porque la historia empieza ese año (R5).
+- **Redondeo:** todo se decide con los valores exactos y se redondea solo al final, a un decimal. Por eso la diferencia entre dos posiciones puede no coincidir con la resta de las que se ven.
+- **Hoy:** el último periodo de cada indicador. Si está vacío, es «sin dato»: no se retrocede.
+- **Justo antes de cada crisis:** el punto de referencia de su episodio (§7): 2008-06, 2010-12 y 2019-12, o su trimestre.
+- **Serie trimestral:** de 2000T1 al último trimestre en el que todos tienen dato. El trimestre de una serie mensual es su último mes.
+- **Recuentos:** quien no tiene dato no cuenta, así que cada recuento lleva su total. Hay dos, porque un indicador puede tener posición y no tener tendencia.
+- **Falta un indicador entero** (sin cargar o no calculable): se omite, los demás salen igual, y la serie trimestral llega al último trimestre completo de los que quedan.
+
+Ejemplo con valores ficticios, si es mejor más alto: el actual es 12 y los demás son 8, 10, 12, 15 y uno sin dato. De los 4 con dato, 2 son peores que 12: posición 50, bien.
+
+### Grados y textos
+
+Los grados son para los colores. 2027-01-01. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+
+| Grado | Texto | Posición |
+|---|---|---|
+| 1 | Muy mal | Menos de 10 |
+| 2 | Mal | De 10 a menos de 30 |
+| 3 | Algo mal | De 30 a menos de 50 |
+| 4 | Algo bien | De 50 a menos de 70 |
+| 5 | Bien | De 70 a menos de 90 |
+| 6 | Muy bien | 90 o más |
+
+**Titular de hoy,** en dos piezas. 2027-01-01. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+
+- Primera, entre los que tienen posición: «Más de la mitad está bien», «La mitad está bien» o «Menos de la mitad está bien».
+- Segunda, entre los que tienen tendencia: «son más los que mejoran», «mejoran tantos como empeoran» o «son más los que empeoran».
+- Se unen con «, pero» si se contradicen (más de la mitad bien y empeoran más, o menos de la mitad bien y mejoran más), y con «, y» en los demás casos.
+- Si ningún indicador tiene posición, o ninguno tiene tendencia, no hay titular.
+
+**Titulares de las crisis.** Son fijos: no cambian aunque se revisen los datos.
+
+- «Antes de la crisis de 2008, casi todo iba ya a peor». 2027-01-01. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- «Antes de la crisis de 2012, la economía seguía tocada». 2027-01-01. **Propone: tutor. Decide: Pablo, al aprobar el PR.**
+- «Antes de la crisis de 2020, no había una señal clara». 2027-01-01. **Decide: Pablo.**
+
+**Resumen.** 2027-01-01. **Decide: Pablo.** Cifras ficticias:
+
+- Hoy: «3 de los 11 indicadores están en la mitad buena de su historia. En el último año, 6 han ido a peor, 1 a mejor y 4 siguen casi igual.»
+- Crisis: «Justo antes de la crisis de 2008, 1 de los 11 indicadores estaba en la mitad buena de su historia. En un año, 9 habían ido a peor, ninguno a mejor y 2 seguían casi igual.»
+- Si los dos totales no coinciden, la segunda frase dice el suyo: «En el último año, de los 10 que se pueden comparar, 6 han ido a peor…». Si solo queda uno: «En el último año, el único que se puede comparar ha ido a peor.» Si no queda ninguno, no hay segunda frase. **Propone: Claude. Decide: Pablo, al aprobar el PR.**
