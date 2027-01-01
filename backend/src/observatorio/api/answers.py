@@ -139,11 +139,7 @@ def build_answer(
         return period_text(period, definition.frequency)
 
     late_start = text(start) if start > HISTORY_START else None
-    episodes = [
-        (e.label, text(periods[0]), text(periods[-1]))
-        for e in EPISODES
-        if (periods := e.recession_periods(definition.frequency))
-    ]
+    episodes = episode_limits(definition.frequency)
 
     comparisons = _comparisons(definition, history)
 
@@ -241,6 +237,24 @@ def changes_up_to_latest(
     return calculate(history, definition.calculation_unit)
 
 
+def episode_limits(frequency: Frequency) -> list[tuple[str, str, str]]:
+    """Label, first and last period of each crisis, both included."""
+    return [
+        (
+            e.label,
+            period_text(periods[0], frequency),
+            period_text(periods[-1], frequency),
+        )
+        for e in EPISODES
+        if (periods := e.recession_periods(frequency))
+    ]
+
+
+def flag_at(stored: StoredSeries, period: date) -> str | None:
+    """The flag of the source in that exact period."""
+    return next((o.flag for o in stored.observations if o.period == period), None)
+
+
 def _check_loaded(code: str, stored: StoredSeries | None, frequency: Frequency) -> None:
     if stored is None:
         raise NotLoadedError(f"series {code} is not in the database")
@@ -269,9 +283,7 @@ def _change(
     changes = changes_up_to_latest(definition, origin, calculate, history, stored)
     flag = None
     if isinstance(origin, Published):
-        latest = history.observations[-1].period
-        observations = stored[origin.series_code].observations
-        flag = next((o.flag for o in observations if o.period == latest), None)
+        flag = flag_at(stored[origin.series_code], history.observations[-1].period)
     return Change(
         value=rounded_number(
             changes.observations[-1].value, definition.change_decimals

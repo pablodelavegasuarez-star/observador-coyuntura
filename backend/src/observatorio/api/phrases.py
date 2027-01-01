@@ -1,11 +1,11 @@
 """The sentences that the API writes, in Spanish and ready to show (P12).
 
-The only place for them. Those of the front page are the headlines (4.4) and
-rarity phrases (4.3) of docs/diseno/especificacion-pantallas.md; the tests
-compare them. They are fixed sentences with gaps: {X} is the change without its
-sign, {N} the level and {P} the period. Which indicator is shown is decided by
-analytics/front_page.py. Those of GET /situation, at the end, are in section 13
-of docs/datos/especificacion-cuadro.md.
+The only place for them. Those of the front page are the headlines (4.4),
+rarity phrases (4.3) and questions (4.7) of docs/diseno/especificacion-pantallas.md;
+the tests compare them. They are fixed sentences with gaps: {X} is the change
+without its sign, {N} the level and {P} the period. Which indicator is shown is
+decided by analytics/front_page.py. Those of GET /situation, at the end, are in
+section 13 of docs/datos/especificacion-cuadro.md.
 """
 
 from collections.abc import Mapping
@@ -15,6 +15,7 @@ from decimal import Decimal
 from typing import Final
 
 from observatorio.analytics.front_page import ChangeKind
+from observatorio.analytics.questions import Answer
 from observatorio.analytics.rounding import round_half_away
 from observatorio.analytics.series import Frequency
 from observatorio.analytics.situation import Counts
@@ -221,6 +222,25 @@ def rarity_phrase(
     if shown < 0 and percentile < 50:
         return f"Desde {first_year}, solo en el {periods} bajó más"
     return f"La variación fue mayor que en el {periods} {since}"
+
+
+# The questions, in the order of the front page (4.7). They do not judge.
+QUESTIONS: Final[Mapping[IndicatorId, str]] = {
+    "gdp": "¿Crece la economía?",
+    "unemployment-rate": "¿Hay más paro?",
+    "inflation": "¿Hay más inflación?",
+    "home-sales": "¿Se venden más casas?",
+    "household-debt": "¿Pesa más la deuda de las familias?",
+    "consumer-confidence": "¿Están más animadas las familias?",
+}
+ANSWERS: Final[Mapping[Answer, str]] = {
+    Answer.YES: "Sí",
+    Answer.NO: "No",
+    Answer.NO_CHANGE: "No, sigue igual",
+    Answer.SAME: "Igual",
+    Answer.ALMOST_SAME: "Casi igual",
+    Answer.NO_DATA: "Sin dato",
+}
 
 
 def _figure(value: Decimal) -> str:

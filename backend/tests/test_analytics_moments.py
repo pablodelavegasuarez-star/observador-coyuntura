@@ -21,6 +21,7 @@ from observatorio.analytics.moments import (
     Moments,
     RecordPeriod,
     compare_moments,
+    measure_since_2000,
 )
 from observatorio.analytics.rounding import round_half_away
 from observatorio.analytics.series import Frequency, Series, shift_months
@@ -329,3 +330,36 @@ def test_percent_over_a_base_not_above_zero_is_rejected(base: str) -> None:
 def test_series_without_periods_since_2000_is_rejected() -> None:
     with pytest.raises(ValueError, match="no period since 2000"):
         compare_moments(monthly({"1999-12": "5"}), POINT, POINTS, 1)
+
+
+# --- The measure of every period, also for the main series ---
+
+
+def test_averages_start_with_the_first_whole_year() -> None:
+    """Case 11 of 2027-01-01: an empty month leaves its 12 averages empty."""
+    values: list[str | None] = ["12"] * 40
+    values[14] = None
+
+    found = measure_since_2000(consecutive(M, SALES_START, values), AVERAGE)
+
+    assert found.observations[0].period == date(2007, 12, 1)
+    assert found.observations[-1].period == shift_months(SALES_START, 39)
+    empty = [o.period for o in found.observations if o.value is None]
+    assert empty == [shift_months(SALES_START, 14 + i) for i in range(12)]
+
+
+def test_the_last_period_is_always_there() -> None:
+    """With less than a year there is no average, but there is a last period."""
+    found = measure_since_2000(consecutive(M, SALES_START, ["5"] * 3), AVERAGE)
+
+    assert [(o.period, o.value) for o in found.observations] == [
+        (date(2007, 3, 1), None)
+    ]
+
+
+def test_the_point_is_the_value_since_2000() -> None:
+    series = consecutive(Q, date(1999, 10, 1), ["1", "2", None, "4"])
+
+    found = measure_since_2000(series, POINT)
+
+    assert found.observations == series.observations[1:]
