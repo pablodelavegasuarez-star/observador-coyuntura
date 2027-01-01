@@ -15,21 +15,14 @@ from conftest import local_test_database_url
 from contract_helpers import load
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event
-from sqlalchemy.orm import Session
+from stored_helpers import Values, history, ingest
 
-from observatorio.analytics.series import Frequency, shift_months
 from observatorio.api import front_page
 from observatorio.api.definitions import DEFINITIONS, Definition
 from observatorio.api.front_page_models import FrontPageResponse
 from observatorio.api.main import create_app
-from observatorio.api.periods import parse_period, period_text
 from observatorio.storage import database
 from observatorio.storage.database import DATABASE_URL_VARIABLE
-from observatorio.storage.repository import (
-    ObservationData,
-    get_or_create_series,
-    sync_observations,
-)
 
 URL = "/front-page"
 UNAVAILABLE = {"detail": "Los datos no están disponibles en este momento."}
@@ -41,8 +34,6 @@ LOADED = datetime(2026, 12, 23, 11, 0, tzinfo=UTC)
 YESTERDAY = datetime(2026, 12, 27, 11, 0, tzinfo=UTC)
 TODAY = datetime(2026, 12, 28, 11, 0, tzinfo=UTC)
 
-Values = dict[str, str | None]
-
 
 @pytest.fixture
 def client(
@@ -52,47 +43,6 @@ def client(
     monkeypatch.setenv(DATABASE_URL_VARIABLE, local_test_database_url())
     with TestClient(create_app()) as started:
         yield started
-
-
-def ingest(
-    engine: Engine,
-    definition: Definition,
-    values: Values,
-    at: datetime,
-    code: str | None = None,
-) -> None:
-    """Store a whole answer of the source as the daily ingestion does."""
-    observations = []
-    for text, value in values.items():
-        period = parse_period(text, definition.frequency)
-        assert period is not None, text
-        observations.append(
-            ObservationData(period, None if value is None else Decimal(value), None)
-        )
-    with Session(engine) as session, session.begin():
-        series = get_or_create_series(
-            session,
-            definition.source.code,
-            code or definition.series_code,
-            definition.frequency.value,
-        )
-        series.last_fetched_at = at
-        sync_observations(session, series, observations, at)
-
-
-def history(definition: Definition, count: int = 30, start: str = "") -> Values:
-    """That many periods, up and down."""
-    monthly = definition.frequency is Frequency.MONTHLY
-    first = parse_period(
-        start or ("2023-01" if monthly else "2018-Q1"), definition.frequency
-    )
-    assert first is not None
-    return {
-        period_text(
-            shift_months(first, i * definition.frequency.months), definition.frequency
-        ): str(100 + i * 7 % 11)
-        for i in range(count)
-    }
 
 
 def publish(

@@ -411,6 +411,64 @@
           }
         }
       }
+    },
+    "/situation": {
+      "get": {
+        "tags": [
+          "situation"
+        ],
+        "summary": "Qué indicadores están bien o mal, y cuáles van a mejor o a peor",
+        "description": "Once indicadores frente a su propia historia desde 2000: hoy, justo antes de cada crisis y trimestre a trimestre. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "read_situation_situation_get",
+        "responses": {
+          "200": {
+            "description": "La situación de cada indicador, con los recuentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lleva algún parámetro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hay datos disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "1": {
+                    "summary": "Los datos no están disponibles en este momento.",
+                    "value": {
+                      "detail": "Los datos no están disponibles en este momento."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -534,6 +592,50 @@
         "title": "ComparisonResult",
         "description": "Before the crisis against now (spec section 7)."
       },
+      "CrisisSituation": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SituationCounts"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorSituation"
+            },
+            "type": "array",
+            "title": "Indicators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "headline",
+          "summary",
+          "counts",
+          "indicators"
+        ],
+        "title": "CrisisSituation",
+        "description": "Just before one crisis: the reference point of its episode."
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -588,6 +690,28 @@
         "title": "FrontPageResponse",
         "description": "Body of GET /front-page."
       },
+      "GradeText": {
+        "properties": {
+          "grade": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Grade"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grade",
+          "text"
+        ],
+        "title": "GradeText",
+        "description": "One grade of the position, for the legend."
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -620,6 +744,162 @@
         ],
         "title": "IndicatorListResponse",
         "description": "Body of GET /indicators, in the order of the contract."
+      },
+      "IndicatorSituation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-Q[1-4]$"
+              }
+            ],
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "position_year_before": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Year Before"
+          },
+          "position_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Change"
+          },
+          "is_good": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Good"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "better",
+                  "worse",
+                  "same"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 6.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "grade_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "period",
+          "value",
+          "position",
+          "position_year_before",
+          "position_change",
+          "is_good",
+          "trend",
+          "grade",
+          "grade_text"
+        ],
+        "title": "IndicatorSituation",
+        "description": "One indicator at one moment; null means \"no data\"."
       },
       "IndicatorSource": {
         "properties": {
@@ -745,6 +1025,103 @@
         ],
         "title": "IndicatorSummary",
         "description": "What identifies an indicator; it needs no database."
+      },
+      "JudgedIndicator": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "M",
+              "Q"
+            ],
+            "title": "Frequency"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "level",
+              "yearly_change"
+            ],
+            "title": "Measure"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Decimals"
+          },
+          "calculated": {
+            "type": "boolean",
+            "title": "Calculated"
+          },
+          "better": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "closer_to_target"
+            ],
+            "title": "Better"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "frequency",
+          "measure",
+          "unit",
+          "decimals",
+          "calculated",
+          "better",
+          "target"
+        ],
+        "title": "JudgedIndicator",
+        "description": "What is measured of an indicator and which way is better."
       },
       "LatestUpdate": {
         "properties": {
@@ -1396,6 +1773,137 @@
         "title": "MonthlyRecord",
         "description": "The month of a record; the most recent one if several look the same."
       },
+      "NotJudgedIndicator": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NotJudgedIndicator",
+        "description": "A main indicator without a known good or bad direction."
+      },
+      "QuarterPosition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "number",
+                "ge": 0,
+                "le": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 6.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "grade"
+        ],
+        "title": "QuarterPosition",
+        "description": "One indicator in one quarter: its last month, if it is monthly."
+      },
+      "QuarterSituation": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SituationCounts"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterPosition"
+            },
+            "type": "array",
+            "title": "Indicators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "counts",
+          "indicators"
+        ],
+        "title": "QuarterSituation",
+        "description": "One quarter of the history."
+      },
       "QuarterlyCrisisComparison": {
         "properties": {
           "label": {
@@ -1949,6 +2457,168 @@
         ],
         "title": "QuarterlyRecord",
         "description": "The quarter of a record; the most recent one if several look the same."
+      },
+      "SituationCounts": {
+        "properties": {
+          "good": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Good"
+          },
+          "bad": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bad"
+          },
+          "with_position": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "With Position"
+          },
+          "better": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Better"
+          },
+          "worse": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Worse"
+          },
+          "same": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Same"
+          },
+          "with_trend": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "With Trend"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "good",
+          "bad",
+          "with_position",
+          "better",
+          "worse",
+          "same",
+          "with_trend"
+        ],
+        "title": "SituationCounts",
+        "description": "How many indicators are in each state, with their two totals."
+      },
+      "SituationResponse": {
+        "properties": {
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/JudgedIndicator"
+            },
+            "type": "array",
+            "title": "Indicators"
+          },
+          "not_judged": {
+            "items": {
+              "$ref": "#/components/schemas/NotJudgedIndicator"
+            },
+            "type": "array",
+            "title": "Not Judged"
+          },
+          "grades": {
+            "items": {
+              "$ref": "#/components/schemas/GradeText"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Grades"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyEpisode"
+            },
+            "type": "array",
+            "title": "Episodes"
+          },
+          "today": {
+            "$ref": "#/components/schemas/TodaySituation"
+          },
+          "before_crises": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisSituation"
+            },
+            "type": "array",
+            "title": "Before Crises"
+          },
+          "quarters": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterSituation"
+            },
+            "type": "array",
+            "title": "Quarters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "indicators",
+          "not_judged",
+          "grades",
+          "episodes",
+          "today",
+          "before_crises",
+          "quarters"
+        ],
+        "title": "SituationResponse",
+        "description": "Body of GET /situation."
+      },
+      "TodaySituation": {
+        "properties": {
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SituationCounts"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorSituation"
+            },
+            "type": "array",
+            "title": "Indicators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "headline",
+          "summary",
+          "counts",
+          "indicators"
+        ],
+        "title": "TodaySituation",
+        "description": "The last period of each indicator."
       },
       "UnusualIndicator": {
         "properties": {

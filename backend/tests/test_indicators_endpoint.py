@@ -1041,9 +1041,10 @@ def test_openapi_describes_both_answers_and_the_errors_as_they_are(
         "/indicators/{id}/moments",
         "/indicators/{id}",
         "/front-page",
+        "/situation",
     ]
     assert all(list(item) == ["get"] for item in paths.values())
-    listed, moments, one, _ = (item["get"] for item in paths.values())
+    listed, moments, one, *_ = (item["get"] for item in paths.values())
     assert list(listed["responses"]) == ["200", "422"]
     assert list(one["responses"]) == ["200", "404", "422", "503"]
     assert [p["name"] for p in one["parameters"]] == ["id", "from", "to"]

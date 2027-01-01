@@ -1,9 +1,9 @@
 # Contrato de la API · Indicadores
 
 - **Estado:** aceptado y construido. Sustituye al contrato de la tasa de paro (2026-12-23), que se retiró con el pull request de los endpoints. La pantalla publicada, que solo muestra el paro, sigue funcionando sin cambios.
-- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`.
+- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`, y el 2027-01-01 con `GET /situation`.
 - **Decide:** Pablo
-- **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12 y §3 a §9.
+- **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12, §3 a §9 y §13.
 - **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
 - **OpenAPI:** [`openapi.json`](openapi.json), generado desde la API. De él salen los tipos del frontend ([ADR-016](../adr/ADR-016-tipos-del-contrato.md)).
 
@@ -15,10 +15,11 @@
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
 | `GET /indicators/{id}/moments` | El indicador hoy, frente a cualquier otro momento | Ninguno |
 | `GET /front-page` | Qué indicadores destaca la portada, con sus textos | Ninguno |
+| `GET /situation` | Qué indicadores están bien o mal, y cuáles van a mejor o a peor | Ninguno |
 
 Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
 
-`GET /indicators/`, con barra final, responde igual que `GET /indicators`, sin redirección y con las mismas reglas; la dirección oficial, la única que aparece en OpenAPI, es la que no lleva barra. 2026-12-28. **Decide: Pablo.** `GET /front-page/` sigue la misma regla.
+`GET /indicators/`, con barra final, responde igual que `GET /indicators`, sin redirección y con las mismas reglas; la dirección oficial, la única que aparece en OpenAPI, es la que no lleva barra. 2026-12-28. **Decide: Pablo.** `GET /front-page/` y `GET /situation/` siguen la misma regla.
 
 ### Filtro por fechas
 
@@ -292,6 +293,64 @@ Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4]
 - **Un indicador que no se puede calcular se omite** (serie sin cargar, o base cero o negativa) y se anota en el registro del servidor. Los demás salen igual. 2026-12-28. **Decide: Pablo.**
 - **Una sola lectura:** toda la respuesta sale de la misma foto de la base (*snapshot*). Las peticiones posteriores a `GET /indicators/{id}` son otras lecturas: si una ingesta termina entre medias, pueden traer un dato más nuevo que el titular. Se corrige al recargar.
 
+## Respuesta de `GET /situation`
+
+Dice, de once indicadores, **si están bien o mal respecto a su historia y si han ido a mejor o a peor en un año**: hoy, justo antes de cada crisis y trimestre a trimestre. Reglas de cálculo, textos y fuentes: [§13 de la especificación del cuadro](../datos/especificacion-cuadro.md#13-bien-o-mal-a-mejor-o-a-peor). 2027-01-01. **Decide: Pablo.**
+
+| Campo de la situación | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `indicators` | lista de objetos | No | Los que se juzgan, en el orden del contrato. Todas las listas `indicators` de la respuesta llevan los mismos, en el mismo orden |
+| `not_judged` | lista de objetos | No | `id` y `name` de los cuatro principales que quedan fuera. Es siempre la misma |
+| `grades` | lista de objetos | No | La leyenda: `grade`, de 1 (peor) a 6 (mejor), y su `text` |
+| `episodes` | lista de objetos | No | Las tres crisis: `label`, `first_quarter` y `last_quarter`, ambos incluidos |
+| `today` | objeto | No | El último periodo de cada indicador. Ver «Momentos» |
+| `before_crises` | lista de objetos | No | Justo antes de cada crisis, en el orden de `episodes`. Ver «Momentos» |
+| `quarters` | lista de objetos | No | Todos los trimestres desde 2000-Q1 hasta el último en el que todos tienen dato. Vacía si no hay ninguno |
+| `quarters[].period` | trimestre | No | |
+| `quarters[].counts` | objeto | No | Como en los momentos |
+| `quarters[].indicators` | lista de objetos | No | Solo `id`, `position` y `grade`. Las series mensuales usan el último mes del trimestre |
+
+Cada elemento de `indicators`, en la raíz de la respuesta:
+
+| Campo del indicador | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `id`, `name`, `frequency` | texto | No | Los de `GET /indicators` |
+| `measure` | texto | No | Qué se mide: `"level"`, el nivel, o `"yearly_change"`, la variación anual |
+| `unit` | texto | No | Unidad de `value`, que es la de esa medida |
+| `decimals` | 0, 1 o 2 | No | Decimales de `value` |
+| `calculated` | booleano | No | `true` si la medida es una variación calculada por nosotros: lleva asterisco (R8) |
+| `better` | texto | No | Qué es mejor: `"higher"`, más alto; `"lower"`, más bajo; `"closer_to_target"`, más cerca de `target` |
+| `target` | número | Sí | Solo en la inflación: 2. En los demás, null |
+
+### Momentos
+
+`today` y cada elemento de `before_crises` tienen los mismos campos, salvo `label`, que solo llevan las crisis:
+
+| Campo del momento | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `label` | texto | No | La etiqueta del episodio. Solo en `before_crises` |
+| `headline` | texto | Sí | Titular. El de una crisis es fijo y nunca es null. El de hoy es null si ningún indicador tiene posición o ninguno tiene tendencia |
+| `summary` | texto | Sí | Los recuentos, en palabras. Null si ningún indicador tiene posición |
+| `counts` | objeto | No | `good`, bien; `bad`, mal; y su total, `with_position`. `better`, a mejor; `worse`, a peor; `same`, casi igual; y su total, `with_trend` |
+| `indicators[].id` | texto | No | |
+| `indicators[].period` | periodo | No | En el formato de la serie. Puede ser distinto en cada indicador |
+| `indicators[].value` | número | Sí | La medida en ese periodo |
+| `indicators[].position` | número de 0 a 100 | Sí | Porcentaje de los demás periodos desde 2000 que son peores |
+| `indicators[].position_year_before` | número de 0 a 100 | Sí | La posición del mismo periodo un año antes |
+| `indicators[].position_change` | número | Sí | De la posición de un año antes a la del periodo |
+| `indicators[].is_good` | booleano | Sí | `true`, bien; `false`, mal |
+| `indicators[].trend` | texto | Sí | `"better"`, a mejor; `"worse"`, a peor; `"same"`, casi igual |
+| `indicators[].grade` | de 1 a 6 | Sí | Grado de la posición |
+| `indicators[].grade_text` | texto | Sí | El texto de ese grado en `grades` |
+
+- **Periodo sin dato:** `value`, `position` y todo lo que depende de ella son null, y el indicador no entra en los recuentos. `position_year_before` puede tener valor.
+- **Falta el dato de un año antes:** hay posición, bien o mal y grado, pero `position_year_before`, `position_change` y `trend` son null.
+- **Todo se decide con los valores exactos** y se redondea al final. `position_change` puede no coincidir con la resta de las dos posiciones que se ven, y la pantalla no debe recalcularla.
+- **Hoy y el último trimestre no son lo mismo:** `today` usa el último dato de cada indicador, aunque su trimestre no haya terminado.
+- **Un indicador que no se puede calcular se omite** de toda la respuesta (serie sin cargar, o base cero o negativa) y se anota en el registro del servidor. Los demás salen igual.
+- **Una sola lectura:** toda la respuesta sale de la misma foto de la base.
+- **No lleva banderas.** Si una pantalla llega a mostrar `value`, antes hay que añadir aquí su bandera ([P4](../diseno/especificacion-pantallas.md#2-reglas-comunes)). 2027-01-01. **Decide: Pablo.**
+
 ## Banderas
 
 La API envía el código de la fuente tal cual y no inventa ninguno (R7). La pantalla muestra su significado; si no conoce el código, lo muestra sin traducir.
@@ -336,6 +395,7 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 - `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
 - `GET /indicators/{id}/moments` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Lo demás es igual que en la ficha, también el 503 si falta por cargar una serie de variación publicada, aunque aquí no se use. Una diferencia: como las medias de `home-sales` son positivas aunque un mes sea cero, ese mes da 503 en la ficha y no aquí. 2026-12-30. **Decide: Pablo.**
 - `GET /front-page` tampoco admite parámetros. Da 503 si la base no está disponible o si no se puede calcular **ninguno** de los 15 indicadores. Un error inesperado da 500: no se tapa. 2026-12-28. **Decide: Pablo.**
+- `GET /situation` sigue las mismas reglas que `GET /front-page`: da 503 si no se puede calcular **ninguno** de sus 11 indicadores. 2027-01-01. **Decide: Pablo.**
 - Un año `0000` es un periodo imposible.
 - La pantalla se guía por el código HTTP, no por el texto.
 
@@ -373,12 +433,13 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`moments-averages.fictitious.json`](examples/moments-averages.fictitious.json) | Momentos de la compraventa de viviendas: medias de 12 meses, desde 2007-12 |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
 | [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones |
+| [`situation.fictitious.json`](examples/situation.fictitious.json) | La situación de los once, con los 107 trimestres. Los titulares de las crisis son los reales y fijos, así que no describen estos datos inventados |
 | [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | La tasa de paro solo con los campos que lee la pantalla actual, con tres banderas |
 | [`unemployment-rate-no-data.fictitious.json`](examples/unemployment-rate-no-data.fictitious.json) | Lo mismo, sin dato en 2014-05 y en el último mes, y sin fecha de actualización |
 
 Los dos últimos son del contrato anterior. Se conservan porque los usan las pruebas del frontend y su [vista en local](../../README.md#ejemplos-con-datos-ficticios).
 
-[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py) y [`test_moments_endpoint.py`](../../backend/tests/test_moments_endpoint.py) comprueban que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
+[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py), [`test_moments_endpoint.py`](../../backend/tests/test_moments_endpoint.py) y [`test_situation_endpoint.py`](../../backend/tests/test_situation_endpoint.py) comprueban que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
 
 ## Fuera del contrato
 
