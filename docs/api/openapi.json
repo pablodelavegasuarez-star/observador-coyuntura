@@ -188,6 +188,130 @@
         }
       }
     },
+    "/indicators/{id}/main-series": {
+      "get": {
+        "tags": [
+          "indicators"
+        ],
+        "summary": "La serie de la cifra principal de un indicador",
+        "description": "La variación anual, la media de 12 meses o el nivel, según el indicador, en todos los periodos desde 2000. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "operationId": "read_main_series_indicators__id__main_series_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identificador del indicador",
+              "enum": [
+                "gdp",
+                "industrial-production",
+                "capital-goods-production",
+                "household-consumption",
+                "unemployment-rate",
+                "construction-employment-expectations",
+                "consumer-confidence",
+                "capacity-utilisation",
+                "household-debt",
+                "household-financing-growth",
+                "household-saving-rate",
+                "doubtful-loans-ratio",
+                "home-sales",
+                "ten-year-bond-yield",
+                "inflation",
+                "unemployment-rate-men",
+                "unemployment-rate-women",
+                "unemployment-rate-under-25"
+              ],
+              "title": "Id"
+            },
+            "description": "Identificador del indicador"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La serie: una forma si es mensual y otra si es trimestral, según `frequency`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MonthlyMainSeriesResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuarterlyMainSeriesResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "frequency",
+                    "mapping": {
+                      "M": "#/components/schemas/MonthlyMainSeriesResponse",
+                      "Q": "#/components/schemas/QuarterlyMainSeriesResponse"
+                    }
+                  },
+                  "title": "Response Read Main Series Indicators  Id  Main Series Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El indicador no existe",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Indicador no encontrado.",
+                    "value": {
+                      "detail": "Indicador no encontrado."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lleva algún parámetro",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Parámetro desconocido.",
+                    "value": {
+                      "detail": "Parámetro desconocido."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hay datos disponibles",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "1": {
+                    "summary": "Los datos no están disponibles en este momento.",
+                    "value": {
+                      "detail": "Los datos no están disponibles en este momento."
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/indicators/{id}": {
       "get": {
         "tags": [
@@ -1544,6 +1668,114 @@
         "title": "MonthlyIndicatorResponse",
         "description": "An indicator with monthly data."
       },
+      "MonthlyMainSeriesResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "level",
+              "yearly_change",
+              "average"
+            ],
+            "title": "Measure"
+          },
+          "measure_text": {
+            "type": "string",
+            "title": "Measure Text"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Decimals"
+          },
+          "calculated": {
+            "type": "boolean",
+            "title": "Calculated"
+          },
+          "source_name": {
+            "type": "string",
+            "enum": [
+              "Eurostat",
+              "INE",
+              "Banco de España"
+            ],
+            "title": "Source Name"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "M",
+            "title": "Frequency"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/MonthlyObservation"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyPoint"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyEpisode"
+            },
+            "type": "array",
+            "title": "Episodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "measure_text",
+          "unit",
+          "decimals",
+          "calculated",
+          "source_name",
+          "frequency",
+          "latest",
+          "series",
+          "episodes"
+        ],
+        "title": "MonthlyMainSeriesResponse",
+        "description": "The main figure of a monthly indicator."
+      },
       "MonthlyMoment": {
         "properties": {
           "period": {
@@ -1759,6 +1991,34 @@
           "flag"
         ],
         "title": "MonthlyObservation",
+        "description": "One month of the series; value null means \"no data\"."
+      },
+      "MonthlyPoint": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "MonthlyPoint",
         "description": "One month of the series; value null means \"no data\"."
       },
       "MonthlyRecord": {
@@ -2229,6 +2489,114 @@
         "title": "QuarterlyIndicatorResponse",
         "description": "An indicator with quarterly data."
       },
+      "QuarterlyMainSeriesResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "level",
+              "yearly_change",
+              "average"
+            ],
+            "title": "Measure"
+          },
+          "measure_text": {
+            "type": "string",
+            "title": "Measure Text"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "decimals": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Decimals"
+          },
+          "calculated": {
+            "type": "boolean",
+            "title": "Calculated"
+          },
+          "source_name": {
+            "type": "string",
+            "enum": [
+              "Eurostat",
+              "INE",
+              "Banco de España"
+            ],
+            "title": "Source Name"
+          },
+          "frequency": {
+            "type": "string",
+            "const": "Q",
+            "title": "Frequency"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/QuarterlyObservation"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyPoint"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/QuarterlyEpisode"
+            },
+            "type": "array",
+            "title": "Episodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "measure_text",
+          "unit",
+          "decimals",
+          "calculated",
+          "source_name",
+          "frequency",
+          "latest",
+          "series",
+          "episodes"
+        ],
+        "title": "QuarterlyMainSeriesResponse",
+        "description": "The main figure of a quarterly indicator."
+      },
       "QuarterlyMoment": {
         "properties": {
           "period": {
@@ -2444,6 +2812,34 @@
           "flag"
         ],
         "title": "QuarterlyObservation",
+        "description": "One quarter of the series; value null means \"no data\"."
+      },
+      "QuarterlyPoint": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-Q[1-4]$",
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "QuarterlyPoint",
         "description": "One quarter of the series; value null means \"no data\"."
       },
       "QuarterlyRecord": {

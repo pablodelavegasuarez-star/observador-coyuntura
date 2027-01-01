@@ -15,10 +15,10 @@ from observatorio.api.indicator_models import (
     Block,
     ChangeUnitText,
     IndicatorId,
+    MainMeasureName,
+    SourceName,
 )
 from observatorio.api.texts import TEXTS, Texts
-
-SourceName = Literal["Eurostat", "INE", "Banco de España"]
 
 SCA: Final = "Desestacionalizada y corregida de calendario"
 SA: Final = "Desestacionalizada"
@@ -87,6 +87,8 @@ class Definition:
     breakdown_of: Literal["unemployment-rate"] | None = None
     # The main comparison with other periods (spec section 7).
     comparison_basis: ComparisonBasis = ComparisonBasis.POINT
+    # What GET /indicators/{id}/main-series sends.
+    main_measure: MainMeasureName = "level"
 
     @property
     def texts(self) -> Texts:
@@ -132,6 +134,7 @@ DEFINITIONS: Final = (
         yearly_change=Published("namq_10_gdp.Q.CLV_PCH_SM.SCA.B1GQ.ES"),
         change_unit=PERCENT,
         level_decimals=0,
+        main_measure="yearly_change",
     ),
     Definition(
         id="industrial-production",
@@ -146,6 +149,7 @@ DEFINITIONS: Final = (
         # Eurostat publishes it, but not with this adjustment (N4).
         yearly_change=CALCULATED,
         change_unit=PERCENT,
+        main_measure="yearly_change",
     ),
     Definition(
         id="capital-goods-production",
@@ -159,6 +163,7 @@ DEFINITIONS: Final = (
         short_change=Published("sts_inpr_m.M.PRD.MIG_CAG.SCA.PCH_PRE.ES"),
         yearly_change=CALCULATED,
         change_unit=PERCENT,
+        main_measure="yearly_change",
     ),
     Definition(
         id="household-consumption",
@@ -173,6 +178,7 @@ DEFINITIONS: Final = (
         yearly_change=Published("namq_10_fcs.Q.CLV_PCH_SM.SCA.P31_S14.ES"),
         change_unit=PERCENT,
         level_decimals=0,
+        main_measure="yearly_change",
     ),
     Definition(
         id="unemployment-rate",
@@ -294,6 +300,7 @@ DEFINITIONS: Final = (
         level_decimals=0,
         # Not adjusted: one month is not comparable with any other month.
         comparison_basis=ComparisonBasis.AVERAGE,
+        main_measure="average",
     ),
     Definition(
         id="ten-year-bond-yield",

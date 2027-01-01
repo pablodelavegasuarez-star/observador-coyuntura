@@ -1,7 +1,7 @@
 # Contrato de la API · Indicadores
 
 - **Estado:** aceptado y construido. Sustituye al contrato de la tasa de paro (2026-12-23), que se retiró con el pull request de los endpoints. La pantalla publicada, que solo muestra el paro, sigue funcionando sin cambios.
-- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`, y el 2027-01-01 con `GET /situation` y las preguntas de `GET /front-page`.
+- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`, y el 2027-01-01 con `GET /situation`, las preguntas de `GET /front-page` y `GET /indicators/{id}/main-series`.
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12, §3 a §9 y §13.
 - **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
@@ -14,6 +14,7 @@
 | `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
 | `GET /indicators/{id}/moments` | El indicador hoy, frente a cualquier otro momento | Ninguno |
+| `GET /indicators/{id}/main-series` | La serie de la cifra principal del indicador | Ninguno |
 | `GET /front-page` | Qué indicadores destaca la portada y las seis preguntas del último año, con sus textos | Ninguno |
 | `GET /situation` | Qué indicadores están bien o mal, y cuáles van a mejor o a peor | Ninguno |
 
@@ -269,6 +270,52 @@ Como en la ficha, hay una forma mensual y otra trimestral, que se distinguen por
 
 2026-12-30. **Decide: Pablo.**
 
+## Respuesta de `GET /indicators/{id}/main-series`
+
+La cifra principal de cada indicador ([4.5](../diseno/especificacion-pantallas.md#45-los-15-indicadores-por-bloques)), en todos los periodos desde 2000, para los 18. Es para «Cara a cara». En la compraventa de viviendas, en lugar del dato del mes, la media de 12 meses. 2027-01-01. **Decide: Pablo.**
+
+Como en la ficha, hay una forma mensual y otra trimestral, que se distinguen por `frequency`.
+
+| Campo de la serie | Tipo | ¿Null? | Regla |
+|---|---|---|---|
+| `id`, `name`, `frequency` | texto | No | Los de la ficha |
+| `measure` | texto | No | Qué se mide: `"level"`, el nivel; `"yearly_change"`, la variación anual (R8); `"average"`, la media de los 12 meses que terminan en el periodo |
+| `measure_text` | texto | No | La medida, en pocas palabras. Tabla siguiente |
+| `unit` | texto | No | Unidad de los valores: la del nivel o, si es la variación anual, la de las variaciones |
+| `decimals` | 0, 1 o 2 | No | Decimales de los valores |
+| `calculated` | booleano | No | `true` si la variación o la media la calculamos nosotros: lleva asterisco ([P3](../diseno/especificacion-pantallas.md#2-reglas-comunes)) |
+| `latest` | objeto | No | El último periodo del nivel: `period`, `value` y `flag`. Es también el último de `series` |
+| `latest.flag` | texto | Sí | La de la variación, si es publicada; si no, la del nivel en ese periodo ([P4](../diseno/especificacion-pantallas.md#2-reglas-comunes)). En la media, la de su último mes |
+| `series` | lista de objetos | No | `period` y `value`, del más antiguo al más reciente y sin saltos. `value` es null si falta el dato |
+| `episodes` | lista de objetos | No | Las tres crisis, como en la ficha |
+| `source_name` | texto | No | Nombre de la fuente |
+
+| `id` de la serie | Medida | `measure_text` |
+|---|---|---|
+| `gdp` | Variación anual | Crecimiento en un año |
+| `industrial-production` | Variación anual | Crecimiento en un año |
+| `capital-goods-production` | Variación anual | Crecimiento en un año |
+| `household-consumption` | Variación anual | Crecimiento en un año |
+| `unemployment-rate` | Nivel | Porcentaje de la población activa |
+| `construction-employment-expectations` | Nivel | Saldo de respuestas |
+| `consumer-confidence` | Nivel | Saldo de respuestas |
+| `capacity-utilisation` | Nivel | Porcentaje de la capacidad |
+| `household-debt` | Nivel | Porcentaje del PIB |
+| `household-financing-growth` | Nivel | Crecimiento en un año |
+| `household-saving-rate` | Nivel | Porcentaje de la renta |
+| `doubtful-loans-ratio` | Nivel | Porcentaje de los créditos |
+| `home-sales` | Media de 12 meses | Media de 12 meses |
+| `ten-year-bond-yield` | Nivel | Interés anual |
+| `inflation` | Nivel | Variación de los precios en un año |
+| `unemployment-rate-men` | Nivel | Porcentaje de la población activa |
+| `unemployment-rate-women` | Nivel | Porcentaje de la población activa |
+| `unemployment-rate-under-25` | Nivel | Porcentaje de la población activa |
+
+- **El último dato es la cifra principal de la ficha.** En `home-sales`, es `current` de `GET /indicators/{id}/moments`.
+- **Medias:** en `home-sales`, la serie empieza en `"2007-12"`. Un mes vacío deja a null las 12 medias en las que entra.
+- **Variación publicada:** en `gdp` y `household-consumption` son las cifras de la fuente, no las que saldrían de los niveles. Como en la ficha, si no llega al último periodo del nivel, ese periodo va a null; si llega más lejos, lo que sobra se ignora.
+- **Último periodo vacío:** `latest.value` es null. No se retrocede al anterior.
+
 ## Respuesta de `GET /front-page`
 
 Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4](../diseno/especificacion-pantallas.md#41-qué-indicador-abre) de la especificación de las pantallas. Lleva también las seis preguntas del último año, con su respuesta ([4.7](../diseno/especificacion-pantallas.md#47-preguntas-de-la-portada)). No lleva los datos de los indicadores, que se piden a `GET /indicators/{id}`, salvo el de un año antes de cada pregunta. Solo participan los 15 indicadores del cuadro, no los desgloses del paro. 2026-12-28. **Decide: Pablo.**
@@ -400,6 +447,7 @@ El cuerpo es siempre `{"detail": "…"}`: un texto en español, sin detalles int
 - El motivo de un 503 solo se escribe en el registro del servidor, sin contraseñas ni cadenas de conexión.
 - `GET /indicators` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Nunca da 503.
 - `GET /indicators/{id}/moments` no admite parámetros: cualquiera da 422, «Parámetro desconocido». Lo demás es igual que en la ficha, también el 503 si falta por cargar una serie de variación publicada, aunque aquí no se use. Una diferencia: como las medias de `home-sales` son positivas aunque un mes sea cero, ese mes da 503 en la ficha y no aquí. 2026-12-30. **Decide: Pablo.**
+- `GET /indicators/{id}/main-series` sigue las mismas reglas que `/moments`, también en el 503 si falta por cargar una serie de variación publicada que no use. Una base cero o negativa da 503 solo en las dos variaciones que calculamos, `industrial-production` y `capital-goods-production`: un mes de `home-sales` a cero no la impide. 2027-01-01. **Decide: Pablo.**
 - `GET /front-page` tampoco admite parámetros. Da 503 si la base no está disponible o si no se puede calcular **ninguno** de los 15 indicadores. Un error inesperado da 500: no se tapa. 2026-12-28. **Decide: Pablo.**
 - `GET /situation` sigue las mismas reglas que `GET /front-page`: da 503 si no se puede calcular **ninguno** de sus 11 indicadores. 2027-01-01. **Decide: Pablo.**
 - Un año `0000` es un periodo imposible.
@@ -437,6 +485,9 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`moments-monthly.fictitious.json`](examples/moments-monthly.fictitious.json) | Momentos de la tasa de paro, con los datos del ejemplo mensual |
 | [`moments-quarterly.fictitious.json`](examples/moments-quarterly.fictitious.json) | Momentos del PIB, con los datos del ejemplo trimestral |
 | [`moments-averages.fictitious.json`](examples/moments-averages.fictitious.json) | Momentos de la compraventa de viviendas: medias de 12 meses, desde 2007-12 |
+| [`main-series-monthly.fictitious.json`](examples/main-series-monthly.fictitious.json) | Serie principal de la tasa de paro: el nivel |
+| [`main-series-quarterly.fictitious.json`](examples/main-series-quarterly.fictitious.json) | Serie principal del PIB: la variación anual publicada. Las de 2000 van a null, porque el ejemplo no tiene niveles de 1999 |
+| [`main-series-averages.fictitious.json`](examples/main-series-averages.fictitious.json) | Serie principal de la compraventa de viviendas: medias de 12 meses, desde 2007-12 |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
 | [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones. Solo hay tres indicadores, así que lleva dos preguntas |
 | [`front-page-questions.fictitious.json`](examples/front-page-questions.fictitious.json) | La portada con las seis preguntas |
@@ -446,7 +497,7 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 
 Los dos últimos son del contrato anterior. Se conservan porque los usan las pruebas del frontend y su [vista en local](../../README.md#ejemplos-con-datos-ficticios).
 
-[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py), [`test_moments_endpoint.py`](../../backend/tests/test_moments_endpoint.py) y [`test_situation_endpoint.py`](../../backend/tests/test_situation_endpoint.py) comprueban que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
+[`test_indicators_contract.py`](../../backend/tests/test_indicators_contract.py) comprueba que cumplen los modelos, que sus cifras cuadran con `analytics` y que coinciden con las tablas de este documento. [`test_indicators_endpoint.py`](../../backend/tests/test_indicators_endpoint.py), [`test_moments_endpoint.py`](../../backend/tests/test_moments_endpoint.py), [`test_main_series_endpoint.py`](../../backend/tests/test_main_series_endpoint.py), [`test_front_page_endpoint.py`](../../backend/tests/test_front_page_endpoint.py) y [`test_situation_endpoint.py`](../../backend/tests/test_situation_endpoint.py) comprueban que la API los devuelve. En el ejemplo del PIB, las variaciones «publicadas» son las que salen de sus propios niveles, para poder comprobarlas.
 
 ## Fuera del contrato
 

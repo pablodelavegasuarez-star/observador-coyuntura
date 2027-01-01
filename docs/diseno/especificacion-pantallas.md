@@ -20,7 +20,7 @@
 |---|---|
 | P1 | El frontend no calcula: dibuja lo que manda la API. Escalar un gráfico no es calcular |
 | P2 | Cada dato lleva su periodo y su fuente. En las tarjetas basta el nombre: «Octubre de 2026, Eurostat» |
-| P3 | `*` = variación o diferencia calculada por nosotros (R8). Nota al pie: «Calculado por nosotros a partir de los datos de la fuente». El titular de la cabecera no lleva asterisco; la cifra que lo acompaña, sí. 2026-12-28. **Decide: Pablo.** |
+| P3 | `*` = variación, diferencia o media calculada por nosotros (R8). Las medias, desde el 2027-01-01. **Decide: Pablo.** Nota al pie: «Calculado por nosotros a partir de los datos de la fuente». El titular de la cabecera no lleva asterisco; la cifra que lo acompaña, sí. 2026-12-28. **Decide: Pablo.** |
 | P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
 | P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, «Cómo leer este dato» explica solo la bandera del último dato, con el significado de la tabla del contrato. Las demás siguen en los avisos y la tabla. 2026-12-28. **Decide: Pablo.** |
 | P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
@@ -464,6 +464,7 @@ Colores: 2026-12-30. **Decide: Pablo.**
 ## 9. Pendiente
 
 - **Preguntas de la portada (4.7):** construir la pantalla, en lugar de las cuatro cifras fijas, y subir el límite de alto en móvil a 3.900 px en ese mismo PR. 2027-01-01. **Decide: Pablo.**
+- **Asterisco de las medias en la ficha (P3).** En la compraventa de viviendas, las medias de las barras y la de la frase del récord de «Compara con otro momento» van hoy sin marca; solo la llevan sus diferencias. 2027-01-01. **Decide: Pablo.**
 - Diseño de Dónde estamos, Radiografía, Cara a cara y Metodología. Los datos de las dos primeras ya están en `GET /situation`.
 - Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.
