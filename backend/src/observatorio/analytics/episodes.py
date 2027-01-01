@@ -11,7 +11,12 @@ from datetime import date
 from decimal import Decimal
 
 from observatorio.analytics.changes import ChangeUnit, change
-from observatorio.analytics.series import Frequency, Series, shift_months
+from observatorio.analytics.series import (
+    Frequency,
+    Series,
+    end_of_quarter,
+    shift_months,
+)
 
 
 @dataclass(frozen=True)
@@ -25,7 +30,7 @@ class Episode:
     def recession_periods(self, frequency: Frequency) -> tuple[date, ...]:
         """Every month or quarter marked as recession."""
         return _periods_until(
-            _last_period(self.trough, frequency),
+            end_of_quarter(self.trough, frequency),
             _months_between(self.peak, self.trough) // frequency.months,
             frequency,
         )
@@ -36,7 +41,7 @@ class Episode:
 
     def reference_point(self, frequency: Frequency) -> date:
         """The last month of the peak quarter, or the peak quarter itself."""
-        return _last_period(self.peak, frequency)
+        return end_of_quarter(self.peak, frequency)
 
 
 EPISODES = (
@@ -84,11 +89,6 @@ def year_average(series: Series, last: date) -> Decimal | None:
     if len(values) != len(periods):
         return None
     return sum(values, Decimal(0)) / len(values)
-
-
-def _last_period(quarter: date, frequency: Frequency) -> date:
-    """The last month of the quarter, or the quarter itself."""
-    return shift_months(quarter, 3 - frequency.months)
 
 
 def _year_until(last: date, frequency: Frequency) -> tuple[date, ...]:
