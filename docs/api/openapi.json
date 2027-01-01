@@ -360,7 +360,7 @@
           "front page"
         ],
         "summary": "Qué destaca la portada",
-        "description": "Qué indicador abre, cuáles se salen de lo normal y cuáles se han actualizado, con sus textos. Los datos se piden a `/indicators/{id}`. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
+        "description": "Qué indicador abre, cuáles se salen de lo normal y cuáles se han actualizado, con sus textos, y seis preguntas sobre el último año con su respuesta. Los datos se piden a `/indicators/{id}`. No admite parámetros. Cualquier método distinto de GET responde 405: «Operación no permitida.»",
         "operationId": "read_front_page_front_page_get",
         "responses": {
           "200": {
@@ -678,6 +678,14 @@
             "type": "array",
             "maxItems": 5,
             "title": "Latest Updates"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Questions"
           }
         },
         "additionalProperties": false,
@@ -685,7 +693,8 @@
         "required": [
           "lead",
           "unusual",
-          "latest_updates"
+          "latest_updates",
+          "questions"
         ],
         "title": "FrontPageResponse",
         "description": "Body of GET /front-page."
@@ -2458,6 +2467,55 @@
         "title": "QuarterlyRecord",
         "description": "The quarter of a record; the most recent one if several look the same."
       },
+      "Question": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "gdp",
+              "industrial-production",
+              "capital-goods-production",
+              "household-consumption",
+              "unemployment-rate",
+              "construction-employment-expectations",
+              "consumer-confidence",
+              "capacity-utilisation",
+              "household-debt",
+              "household-financing-growth",
+              "household-saving-rate",
+              "doubtful-loans-ratio",
+              "home-sales",
+              "ten-year-bond-yield",
+              "inflation",
+              "unemployment-rate-men",
+              "unemployment-rate-women",
+              "unemployment-rate-under-25"
+            ],
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "year_before": {
+            "$ref": "#/components/schemas/YearBefore"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "answer",
+          "year_before"
+        ],
+        "title": "Question",
+        "description": "A question about the last year, with its answer (4.7)."
+      },
       "SituationCounts": {
         "properties": {
           "good": {
@@ -2669,6 +2727,42 @@
         ],
         "title": "UnusualIndicator",
         "description": "An indicator out of the ordinary (4.2)."
+      },
+      "YearBefore": {
+        "properties": {
+          "period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-Q[1-4]$"
+              }
+            ],
+            "title": "Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "YearBefore",
+        "description": "The same period one year before; null means \"no data\"."
       }
     }
   }

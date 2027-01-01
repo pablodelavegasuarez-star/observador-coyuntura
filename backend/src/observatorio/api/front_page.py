@@ -1,7 +1,8 @@
 """GET /front-page: read the 15 indicators, apply the rule, write the texts.
 
 Contract: docs/api/contrato-indicadores.md. The rule is in
-analytics/front_page.py and the sentences in phrases.py; here they only meet.
+analytics/front_page.py, that of the questions in analytics/questions.py and
+the sentences in phrases.py; here they only meet.
 """
 
 import logging
@@ -26,17 +27,20 @@ from observatorio.analytics.front_page import (
     choose_front_page,
 )
 from observatorio.analytics.percentiles import percentile
+from observatorio.analytics.questions import is_growing, is_higher
 from observatorio.analytics.series import (
     HISTORY_START,
     Frequency,
     Observation,
     Series,
+    shift_months,
 )
 from observatorio.api.answers import (
     NotLoadedError,
     changes_up_to_latest,
     checked_history,
     day_in_madrid,
+    rounded_number,
 )
 from observatorio.api.definitions import DEFINITIONS, Definition
 from observatorio.api.errors import (
@@ -53,9 +57,18 @@ from observatorio.api.front_page_models import (
     FrontPageResponse,
     LatestUpdate,
     Lead,
+    Question,
     UnusualIndicator,
+    YearBefore,
 )
-from observatorio.api.phrases import HEADLINES, headline, rarity_phrase
+from observatorio.api.periods import period_text
+from observatorio.api.phrases import (
+    ANSWERS,
+    HEADLINES,
+    QUESTIONS,
+    headline,
+    rarity_phrase,
+)
 from observatorio.storage.queries import CapturedSeries, read_captured_series
 
 # The breakdowns of the unemployment rate do not take part (4.1).
@@ -72,10 +85,14 @@ class _Facts:
     """What the front page needs to know about one indicator, not rounded."""
 
     definition: Definition
-    latest: Observation
+    history: Series
     captured_on: date
     # Only the changes that the indicator has.
     changes: Mapping[ChangeKind, Series]
+
+    @property
+    def latest(self) -> Observation:
+        return self.history.observations[-1]
 
     @property
     def candidate(self) -> Candidate:
@@ -113,6 +130,27 @@ class _Facts:
         is_monthly = self.definition.frequency is Frequency.MONTHLY
         return "monthly_change" if is_monthly else "quarterly_change"
 
+    @property
+    def question(self) -> Question:
+        """The yearly change decides that of gdp; the level, the others."""
+        d = self.definition
+        if d.id == "gdp":
+            measure, decimals = self.changes[ChangeKind.YEARLY], d.change_decimals
+            answer = is_growing(measure.observations[-1].value, decimals)
+        else:
+            measure, decimals = self.history, d.level_decimals
+            answer = is_higher(measure, d.calculation_unit, d.change_decimals)
+        year_before = shift_months(self.latest.period, -12)
+        return Question(
+            id=d.id,
+            question=QUESTIONS[d.id],
+            answer=ANSWERS[answer],
+            year_before=YearBefore(
+                period=period_text(year_before, d.frequency),
+                value=rounded_number(measure.value_at(year_before), decimals),
+            ),
+        )
+
 
 # With a final slash it answers the same, but OpenAPI only shows one address.
 @router.get(f"{FRONT_PAGE_PATH}/", include_in_schema=False)
@@ -120,7 +158,8 @@ class _Facts:
     FRONT_PAGE_PATH,
     summary="Qué destaca la portada",
     description="Qué indicador abre, cuáles se salen de lo normal y cuáles se "
-    "han actualizado, con sus textos. Los datos se piden a `/indicators/{id}`. "
+    "han actualizado, con sus textos, y seis preguntas sobre el último año con "
+    "su respuesta. Los datos se piden a `/indicators/{id}`. "
     "No admite parámetros. Cualquier método distinto de GET responde 405: "
     f"«{NOT_ALLOWED}»",
     response_description="Los indicadores de cada apartado, en orden",
@@ -176,7 +215,7 @@ def _facts(definition: Definition, captured: Captured) -> _Facts:
     )
     return _Facts(
         definition,
-        history.observations[-1],
+        history,
         day_in_madrid(captured_at),
         {
             kind: changes_up_to_latest(definition, origin, calculate, history, stored)
@@ -215,5 +254,8 @@ def _answer(facts: Mapping[str, _Facts]) -> FrontPageResponse:
                 first_captured_on=facts[indicator].captured_on,
             )
             for indicator in page.latest_updates
+        ],
+        questions=[
+            facts[indicator].question for indicator in QUESTIONS if indicator in facts
         ],
     )

@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 14.0 (dónde se juzga, en §1, y pestañas nuevas, en §3)
+- **Versión:** 15.0 (preguntas de la portada, en §4.7, y asterisco de las medias, en P3)
 - **Fecha:** 2027-01-01 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -94,7 +94,7 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 De arriba abajo:
 
 1. **Cabecera** (salmón con degradado suave): el indicador que abre.
-2. **Cuatro cifras fijas:** crecimiento anual del PIB, tasa de paro, inflación y deuda de los hogares.
+2. **Cuatro cifras fijas:** crecimiento anual del PIB, tasa de paro, inflación y deuda de los hogares. Las sustituirán las seis preguntas (4.7) cuando se construya su pantalla.
 3. **Lo que se sale de lo normal:** tres indicadores.
 4. **Últimas actualizaciones:** los datos más recientes, sin el que abre la portada. 2026-12-30. **Decide: Pablo.**
 5. **Los 15 indicadores, por bloques:** un botón por bloque y, debajo, las tarjetas del elegido (4.5). 2026-12-30. **Decide: Pablo.**
@@ -270,6 +270,36 @@ Los 15 a la vez, para quien los quiera ver juntos. Se mantiene sencilla: reutili
 - **Cuerpo:** los seis bloques, en el orden del cuadro, cada uno con su título y sus tarjetas (4.5). En ordenador, cuatro tarjetas por fila.
 - **Al final,** el mismo contexto que la portada.
 
+### 4.7 Preguntas de la portada
+
+Seis preguntas sobre el último año, cada una con una respuesta corta. 2027-01-01. **Decide: Pablo.**
+
+**Pendiente de construir.** La API ya las envía (`questions`, en `GET /front-page`), pero la pantalla no las muestra. Cuando se construya, sustituirán a las cuatro cifras fijas, y en ese mismo PR el límite de alto de la portada en móvil pasará de 3.600 a 3.900 px. Hasta entonces sigue valiendo lo que dice el principio de este apartado.
+
+| Pregunta | Indicador | Qué mira |
+|---|---|---|
+| ¿Crece la economía? | PIB | La variación anual publicada |
+| ¿Hay más paro? | Tasa de paro | El nivel |
+| ¿Hay más inflación? | Inflación | El nivel, que ya es la subida de los precios en un año |
+| ¿Se venden más casas? | Compraventa de viviendas | El nivel: un mes con el mismo mes del año anterior, no medias |
+| ¿Pesa más la deuda de las familias? | Deuda de los hogares | El nivel, en % del PIB |
+| ¿Están más animadas las familias? | Confianza del consumidor | El nivel |
+
+**La del PIB** se responde con la variación anual, redondeada como se ve: más de 0, «Sí»; menos de 0, «No»; 0,0, «No, sigue igual». Si falta, «Sin dato».
+
+**Las demás** comparan el último periodo con el mismo de un año antes. Se aplica la primera regla que se cumpla:
+
+1. Falta alguno de los dos datos: «Sin dato». Si el último periodo está vacío, no se retrocede al anterior.
+2. La variación, redondeada como se muestra, es 0: «Igual». Manda lo que se ve, aunque la posición cambie.
+3. La posición cambia 5 puntos o menos: «Casi igual». La posición es el porcentaje de los demás periodos desde 2000 estrictamente menores (R11), con los valores exactos.
+4. Sube: «Sí». Baja: «No».
+
+- **No juzgan:** dicen si algo sube o baja, no si es bueno o malo.
+- **La deuda:** se pregunta si pesa más, no si las familias deben más. Baja en % del PIB mientras la financiación a los hogares crece: en euros deben más.
+- **La inflación:** se pregunta si hay más inflación, no si suben más los precios, para que valga también con inflación negativa. De −1,1 % a −0,1 % hay más inflación, aunque los precios bajen.
+- **Un indicador que no se puede calcular** se queda sin pregunta, y las demás salen igual.
+- **Datos de 2000:** un año antes no hay posición, porque la historia empieza ese año (R5). Sería «Sin dato». Hoy no ocurre.
+
 ## 5. Ficha de un indicador
 
 La misma para los 15, en tres partes y cuatro fondos: la segunda tiene dos, el de la página y el de los bloques. Primero se lee el dato y después el gráfico. 2026-12-30. **Decide: Pablo.**
@@ -366,7 +396,8 @@ Nada pendiente para la portada ni para la ficha. La comparación con otro moment
 - Fecha de primera captura del último periodo, en las últimas actualizaciones.
 - Qué indicador abre la portada, cuáles se salen de lo normal (con la variación que lo decide) y las últimas actualizaciones.
 - Los textos: titular y frase de rareza (P12).
-- Solo dice qué indicadores salen y con qué textos. Sus datos se piden a `GET /indicators/{id}`. 2026-12-28. **Decide: Pablo.**
+- Las seis preguntas del último año, con su respuesta y el dato de un año antes (4.7). 2027-01-01. **Decide: Pablo.**
+- Solo dice qué indicadores salen y con qué textos. Sus demás datos se piden a `GET /indicators/{id}`. 2026-12-28. **Decide: Pablo.**
 
 ## 7. Efecto conocido al empezar
 
@@ -432,6 +463,7 @@ Colores: 2026-12-30. **Decide: Pablo.**
 
 ## 9. Pendiente
 
+- **Preguntas de la portada (4.7):** construir la pantalla, en lugar de las cuatro cifras fijas, y subir el límite de alto en móvil a 3.900 px en ese mismo PR. 2027-01-01. **Decide: Pablo.**
 - Diseño de Dónde estamos, Radiografía, Cara a cara y Metodología. Los datos de las dos primeras ya están en `GET /situation`.
 - Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.

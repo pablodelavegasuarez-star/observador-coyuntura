@@ -35,10 +35,12 @@ export interface ApiSchemas {
   QuarterlyMomentsResponse: QuarterlyMomentsResponse;
   QuarterlyObservation: QuarterlyObservation;
   QuarterlyRecord: QuarterlyRecord;
+  Question: Question;
   SituationCounts: SituationCounts;
   SituationResponse: SituationResponse;
   TodaySituation: TodaySituation;
   UnusualIndicator: UnusualIndicator;
+  YearBefore: YearBefore;
 }
 /**
  * Change of the last period, published by the source or calculated (R8).
@@ -146,6 +148,17 @@ export interface FrontPageResponse {
     | [LatestUpdate, LatestUpdate, LatestUpdate]
     | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate]
     | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate];
+  /**
+   * @maxItems 6
+   */
+  questions:
+    | []
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question];
 }
 /**
  * The indicator that opens the front page (4.1).
@@ -224,6 +237,40 @@ export interface LatestUpdate {
     | "unemployment-rate-under-25";
   headline: string;
   first_captured_on: string;
+}
+/**
+ * A question about the last year, with its answer (4.7).
+ */
+export interface Question {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  question: string;
+  answer: string;
+  year_before: YearBefore;
+}
+/**
+ * The same period one year before; null means "no data".
+ */
+export interface YearBefore {
+  period: string;
+  value: number | null;
 }
 /**
  * One grade of the position, for the legend.

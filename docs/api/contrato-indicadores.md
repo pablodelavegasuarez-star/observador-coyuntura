@@ -1,7 +1,7 @@
 # Contrato de la API · Indicadores
 
 - **Estado:** aceptado y construido. Sustituye al contrato de la tasa de paro (2026-12-23), que se retiró con el pull request de los endpoints. La pantalla publicada, que solo muestra el paro, sigue funcionando sin cambios.
-- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`, y el 2027-01-01 con `GET /situation`.
+- **Fecha:** 2026-12-28. Ampliado el 2026-12-30 con `GET /indicators/{id}/moments` y el campo `comparison_basis`, y el 2027-01-01 con `GET /situation` y las preguntas de `GET /front-page`.
 - **Decide:** Pablo
 - **Reglas de origen:** [especificación del cuadro](../datos/especificacion-cuadro.md), R1 a R12, §3 a §9 y §13.
 - **Código:** [modelos](../../backend/src/observatorio/api/indicator_models.py), [definiciones de los 18](../../backend/src/observatorio/api/definitions.py) y [endpoints](../../backend/src/observatorio/api/indicators.py).
@@ -14,7 +14,7 @@
 | `GET /indicators` | La lista de los 18 indicadores. No necesita la base de datos | Ninguno |
 | `GET /indicators/{id}` | Un indicador, con su historia | `from` y `to`, opcionales |
 | `GET /indicators/{id}/moments` | El indicador hoy, frente a cualquier otro momento | Ninguno |
-| `GET /front-page` | Qué indicadores destaca la portada, con sus textos | Ninguno |
+| `GET /front-page` | Qué indicadores destaca la portada y las seis preguntas del último año, con sus textos | Ninguno |
 | `GET /situation` | Qué indicadores están bien o mal, y cuáles van a mejor o a peor | Ninguno |
 
 Sin usuario. Solo se admite GET; cualquier otro método da 405 (ver «Errores»). Si todo va bien, responden 200 con el JSON que se describe aquí.
@@ -271,7 +271,7 @@ Como en la ficha, hay una forma mensual y otra trimestral, que se distinguen por
 
 ## Respuesta de `GET /front-page`
 
-Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4](../diseno/especificacion-pantallas.md#41-qué-indicador-abre) de la especificación de las pantallas. No lleva sus datos: se piden a `GET /indicators/{id}`. Solo participan los 15 indicadores del cuadro, no los desgloses del paro. 2026-12-28. **Decide: Pablo.**
+Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4](../diseno/especificacion-pantallas.md#41-qué-indicador-abre) de la especificación de las pantallas. Lleva también las seis preguntas del último año, con su respuesta ([4.7](../diseno/especificacion-pantallas.md#47-preguntas-de-la-portada)). No lleva los datos de los indicadores, que se piden a `GET /indicators/{id}`, salvo el de un año antes de cada pregunta. Solo participan los 15 indicadores del cuadro, no los desgloses del paro. 2026-12-28. **Decide: Pablo.**
 
 | Campo de la portada | Tipo | ¿Null? | Regla |
 |---|---|---|---|
@@ -287,10 +287,16 @@ Dice **qué indicadores salen y con qué textos**, según las reglas [4.1 a 4.4]
 | `latest_updates[].id` | texto | No | |
 | `latest_updates[].headline` | texto | No | Titular (4.4) |
 | `latest_updates[].first_captured_on` | día | No | Día, en hora de Madrid, en que guardamos por primera vez el último periodo del nivel |
+| `questions` | lista de objetos | No | Las preguntas, siempre en el orden de 4.7: como mucho seis |
+| `questions[].id` | texto | No | |
+| `questions[].question` | texto | No | La pregunta |
+| `questions[].answer` | texto | No | La respuesta: «Sí», «No», «No, sigue igual», «Igual», «Casi igual» o «Sin dato» |
+| `questions[].year_before` | objeto | No | El mismo periodo de un año antes: `period`, en el formato de la serie, y `value`, que es null si falta |
 
 - **`change`** es el nombre del campo de `GET /indicators/{id}` donde está esa variación: `"monthly_change"`, `"quarterly_change"` o `"yearly_change"`.
 - **Los textos se muestran tal cual.** El asterisco de las variaciones calculadas no va en ellos: lo dice `calculated`.
-- **Un indicador que no se puede calcular se omite** (serie sin cargar, o base cero o negativa) y se anota en el registro del servidor. Los demás salen igual. 2026-12-28. **Decide: Pablo.**
+- **`year_before.value`** es lo que mira la pregunta: el nivel, con `level_decimals`; en `gdp`, la variación anual publicada de ese periodo, con `change_decimals`. En `gdp`, que sea null no impide responder. 2027-01-01. **Decide: Pablo.**
+- **Un indicador que no se puede calcular se omite** (serie sin cargar, o base cero o negativa), también su pregunta, y se anota en el registro del servidor. Los demás salen igual. 2026-12-28. **Decide: Pablo.**
 - **Una sola lectura:** toda la respuesta sale de la misma foto de la base (*snapshot*). Las peticiones posteriores a `GET /indicators/{id}` son otras lecturas: si una ingesta termina entre medias, pueden traer un dato más nuevo que el titular. Se corrige al recargar.
 
 ## Respuesta de `GET /situation`
@@ -432,7 +438,8 @@ Datos **ficticios**: los valores, las banderas y las fechas de actualización y 
 | [`moments-quarterly.fictitious.json`](examples/moments-quarterly.fictitious.json) | Momentos del PIB, con los datos del ejemplo trimestral |
 | [`moments-averages.fictitious.json`](examples/moments-averages.fictitious.json) | Momentos de la compraventa de viviendas: medias de 12 meses, desde 2007-12 |
 | [`indicator-list.fictitious.json`](examples/indicator-list.fictitious.json) | La lista de los 18. No lleva ningún dato: todo su contenido es el real |
-| [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones |
+| [`front-page.fictitious.json`](examples/front-page.fictitious.json) | La portada: el que abre, dos que se salen de lo normal y tres actualizaciones. Solo hay tres indicadores, así que lleva dos preguntas |
+| [`front-page-questions.fictitious.json`](examples/front-page-questions.fictitious.json) | La portada con las seis preguntas |
 | [`situation.fictitious.json`](examples/situation.fictitious.json) | La situación de los once, con los 107 trimestres. Los titulares de las crisis son los reales y fijos, así que no describen estos datos inventados |
 | [`unemployment-rate.fictitious.json`](examples/unemployment-rate.fictitious.json) | La tasa de paro solo con los campos que lee la pantalla actual, con tres banderas |
 | [`unemployment-rate-no-data.fictitious.json`](examples/unemployment-rate-no-data.fictitious.json) | Lo mismo, sin dato en 2014-05 y en el último mes, y sin fecha de actualización |
