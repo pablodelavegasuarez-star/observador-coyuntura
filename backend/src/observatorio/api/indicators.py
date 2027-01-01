@@ -33,6 +33,8 @@ from observatorio.api.indicator_models import (
     IndicatorResponse,
     IndicatorSummary,
 )
+from observatorio.api.main_series import build_main_series_answer
+from observatorio.api.main_series_models import MainSeriesResponse
 from observatorio.api.moments import build_moments_answer
 from observatorio.api.moments_models import MomentsResponse
 from observatorio.api.periods import parse_period
@@ -102,7 +104,7 @@ IndicatorPathId = Annotated[
 ]
 
 
-# It goes before the indicator, whose ":path" would also take "gdp/moments".
+# These two go before the indicator, whose ":path" would also take "gdp/moments".
 @router.get(
     "/{id:path}/moments",
     summary="Un indicador hoy, frente a cualquier otro momento",
@@ -128,6 +130,34 @@ def read_moments(
         raise HTTPException(422, UNKNOWN_PARAMETER)
     return _answer(
         definition, engine, lambda stored: build_moments_answer(definition, stored)
+    )
+
+
+@router.get(
+    "/{id:path}/main-series",
+    summary="La serie de la cifra principal de un indicador",
+    description="La variación anual, la media de 12 meses o el nivel, según el "
+    "indicador, en todos los periodos desde 2000. No admite parámetros. "
+    f"Cualquier método distinto de GET responde 405: «{NOT_ALLOWED}»",
+    response_description="La serie: una forma si es mensual y otra si es "
+    "trimestral, según `frequency`",
+    responses={
+        404: error_in_openapi("El indicador no existe", NOT_FOUND),
+        422: error_in_openapi("Lleva algún parámetro", UNKNOWN_PARAMETER),
+        503: error_in_openapi("No hay datos disponibles", UNAVAILABLE),
+    },
+)
+def read_main_series(
+    request: Request,
+    indicator_id: IndicatorPathId,
+    engine: Annotated[Engine | None, Depends(get_engine)],
+) -> MainSeriesResponse:
+    """The main figure in every period; the checks are those of the moments."""
+    definition = _find(request, indicator_id)
+    if request.query_params:
+        raise HTTPException(422, UNKNOWN_PARAMETER)
+    return _answer(
+        definition, engine, lambda stored: build_main_series_answer(definition, stored)
     )
 
 

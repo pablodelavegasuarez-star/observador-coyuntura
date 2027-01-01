@@ -20,9 +20,11 @@ export interface ApiSchemas {
   MonthlyCurrent: MonthlyCurrent;
   MonthlyEpisode: MonthlyEpisode;
   MonthlyIndicatorResponse: MonthlyIndicatorResponse;
+  MonthlyMainSeriesResponse: MonthlyMainSeriesResponse;
   MonthlyMoment: MonthlyMoment;
   MonthlyMomentsResponse: MonthlyMomentsResponse;
   MonthlyObservation: MonthlyObservation;
+  MonthlyPoint: MonthlyPoint;
   MonthlyRecord: MonthlyRecord;
   NotJudgedIndicator: NotJudgedIndicator;
   QuarterPosition: QuarterPosition;
@@ -31,14 +33,18 @@ export interface ApiSchemas {
   QuarterlyCurrent: QuarterlyCurrent;
   QuarterlyEpisode: QuarterlyEpisode;
   QuarterlyIndicatorResponse: QuarterlyIndicatorResponse;
+  QuarterlyMainSeriesResponse: QuarterlyMainSeriesResponse;
   QuarterlyMoment: QuarterlyMoment;
   QuarterlyMomentsResponse: QuarterlyMomentsResponse;
   QuarterlyObservation: QuarterlyObservation;
+  QuarterlyPoint: QuarterlyPoint;
   QuarterlyRecord: QuarterlyRecord;
+  Question: Question;
   SituationCounts: SituationCounts;
   SituationResponse: SituationResponse;
   TodaySituation: TodaySituation;
   UnusualIndicator: UnusualIndicator;
+  YearBefore: YearBefore;
 }
 /**
  * Change of the last period, published by the source or calculated (R8).
@@ -146,6 +152,17 @@ export interface FrontPageResponse {
     | [LatestUpdate, LatestUpdate, LatestUpdate]
     | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate]
     | [LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate, LatestUpdate];
+  /**
+   * @maxItems 6
+   */
+  questions:
+    | []
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question];
 }
 /**
  * The indicator that opens the front page (4.1).
@@ -224,6 +241,40 @@ export interface LatestUpdate {
     | "unemployment-rate-under-25";
   headline: string;
   first_captured_on: string;
+}
+/**
+ * A question about the last year, with its answer (4.7).
+ */
+export interface Question {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  question: string;
+  answer: string;
+  year_before: YearBefore;
+}
+/**
+ * The same period one year before; null means "no data".
+ */
+export interface YearBefore {
+  period: string;
+  value: number | null;
 }
 /**
  * One grade of the position, for the legend.
@@ -391,6 +442,48 @@ export interface MonthlyObservation {
   period: string;
   value: number | null;
   flag: string | null;
+}
+/**
+ * The main figure of a monthly indicator.
+ */
+export interface MonthlyMainSeriesResponse {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  name: string;
+  measure: "level" | "yearly_change" | "average";
+  measure_text: string;
+  unit: string;
+  decimals: number;
+  calculated: boolean;
+  source_name: "Eurostat" | "INE" | "Banco de España";
+  frequency: "M";
+  latest: MonthlyObservation;
+  series: MonthlyPoint[];
+  episodes: MonthlyEpisode[];
+}
+/**
+ * One month of the series; value null means "no data".
+ */
+export interface MonthlyPoint {
+  period: string;
+  value: number | null;
 }
 /**
  * One earlier month; the difference goes from then to now.
@@ -579,6 +672,48 @@ export interface QuarterlyObservation {
   period: string;
   value: number | null;
   flag: string | null;
+}
+/**
+ * The main figure of a quarterly indicator.
+ */
+export interface QuarterlyMainSeriesResponse {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  name: string;
+  measure: "level" | "yearly_change" | "average";
+  measure_text: string;
+  unit: string;
+  decimals: number;
+  calculated: boolean;
+  source_name: "Eurostat" | "INE" | "Banco de España";
+  frequency: "Q";
+  latest: QuarterlyObservation;
+  series: QuarterlyPoint[];
+  episodes: QuarterlyEpisode[];
+}
+/**
+ * One quarter of the series; value null means "no data".
+ */
+export interface QuarterlyPoint {
+  period: string;
+  value: number | null;
 }
 /**
  * One earlier quarter; the difference goes from then to now.
