@@ -1,0 +1,1932 @@
+{
+  "indicators": [
+    { "id": "gdp", "name": "PIB", "frequency": "Q", "measure": "yearly_change", "unit": "%", "decimals": 1, "calculated": false, "better": "higher", "target": null },
+    { "id": "industrial-production", "name": "Producción industrial", "frequency": "M", "measure": "yearly_change", "unit": "%", "decimals": 1, "calculated": true, "better": "higher", "target": null },
+    { "id": "capital-goods-production", "name": "Bienes de equipo", "frequency": "M", "measure": "yearly_change", "unit": "%", "decimals": 1, "calculated": true, "better": "higher", "target": null },
+    { "id": "household-consumption", "name": "Consumo de los hogares", "frequency": "Q", "measure": "yearly_change", "unit": "%", "decimals": 1, "calculated": false, "better": "higher", "target": null },
+    { "id": "unemployment-rate", "name": "Tasa de paro", "frequency": "M", "measure": "level", "unit": "% de la población activa", "decimals": 1, "calculated": false, "better": "lower", "target": null },
+    { "id": "construction-employment-expectations", "name": "Empleo previsto en la construcción", "frequency": "M", "measure": "level", "unit": "Saldo de respuestas", "decimals": 1, "calculated": false, "better": "higher", "target": null },
+    { "id": "consumer-confidence", "name": "Confianza del consumidor", "frequency": "M", "measure": "level", "unit": "Saldo de respuestas", "decimals": 1, "calculated": false, "better": "higher", "target": null },
+    { "id": "capacity-utilisation", "name": "Uso de la capacidad productiva", "frequency": "Q", "measure": "level", "unit": "% de la capacidad", "decimals": 1, "calculated": false, "better": "higher", "target": null },
+    { "id": "doubtful-loans-ratio", "name": "Créditos dudosos", "frequency": "M", "measure": "level", "unit": "%", "decimals": 1, "calculated": false, "better": "lower", "target": null },
+    { "id": "ten-year-bond-yield", "name": "Bono a 10 años", "frequency": "M", "measure": "level", "unit": "%", "decimals": 2, "calculated": false, "better": "lower", "target": null },
+    { "id": "inflation", "name": "Inflación", "frequency": "M", "measure": "level", "unit": "% (tasa interanual)", "decimals": 1, "calculated": false, "better": "closer_to_target", "target": 2.0 }
+  ],
+  "not_judged": [
+    { "id": "household-debt", "name": "Deuda de los hogares" },
+    { "id": "household-financing-growth", "name": "Financiación a los hogares" },
+    { "id": "household-saving-rate", "name": "Tasa de ahorro" },
+    { "id": "home-sales", "name": "Compraventa de viviendas" }
+  ],
+  "grades": [
+    { "grade": 1, "text": "Muy mal" },
+    { "grade": 2, "text": "Mal" },
+    { "grade": 3, "text": "Algo mal" },
+    { "grade": 4, "text": "Algo bien" },
+    { "grade": 5, "text": "Bien" },
+    { "grade": 6, "text": "Muy bien" }
+  ],
+  "episodes": [
+    { "label": "2008", "first_quarter": "2008-Q3", "last_quarter": "2009-Q4" },
+    { "label": "2012", "first_quarter": "2011-Q1", "last_quarter": "2013-Q2" },
+    { "label": "2020", "first_quarter": "2020-Q1", "last_quarter": "2020-Q2" }
+  ],
+  "today": {
+    "headline": "Menos de la mitad está bien, y son más los que empeoran",
+    "summary": "4 de los 11 indicadores están en la mitad buena de su historia. En el último año, 6 han ido a peor, 5 a mejor y ninguno sigue casi igual.",
+    "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+    "indicators": [
+      { "id": "gdp", "period": "2026-Q4", "value": 2.2, "position": 7.5, "position_year_before": 28.0, "position_change": -20.6, "is_good": false, "trend": "worse", "grade": 1, "grade_text": "Muy mal" },
+      { "id": "industrial-production", "period": "2026-11", "value": 81.6, "position": 89.4, "position_year_before": 44.7, "position_change": 44.7, "is_good": true, "trend": "better", "grade": 5, "grade_text": "Bien" },
+      { "id": "capital-goods-production", "period": "2026-11", "value": 34.6, "position": 64.0, "position_year_before": 92.9, "position_change": -28.9, "is_good": true, "trend": "worse", "grade": 4, "grade_text": "Algo bien" },
+      { "id": "household-consumption", "period": "2026-Q4", "value": 11.2, "position": 99.1, "position_year_before": 70.1, "position_change": 29.0, "is_good": true, "trend": "better", "grade": 6, "grade_text": "Muy bien" },
+      { "id": "unemployment-rate", "period": "2026-11", "value": 7.5, "position": 42.9, "position_year_before": 9.0, "position_change": 33.9, "is_good": false, "trend": "better", "grade": 3, "grade_text": "Algo mal" },
+      { "id": "construction-employment-expectations", "period": "2026-11", "value": 4.1, "position": 25.2, "position_year_before": 55.3, "position_change": -30.1, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+      { "id": "consumer-confidence", "period": "2026-11", "value": 2.3, "position": 10.9, "position_year_before": 23.6, "position_change": -12.7, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+      { "id": "capacity-utilisation", "period": "2026-Q4", "value": 5.6, "position": 49.5, "position_year_before": 15.9, "position_change": 33.6, "is_good": false, "trend": "better", "grade": 3, "grade_text": "Algo mal" },
+      { "id": "doubtful-loans-ratio", "period": "2026-11", "value": 2.9, "position": 85.4, "position_year_before": 55.6, "position_change": 29.8, "is_good": true, "trend": "better", "grade": 5, "grade_text": "Bien" },
+      { "id": "ten-year-bond-yield", "period": "2026-11", "value": 6.94, "position": 38.5, "position_year_before": 60.2, "position_change": -21.7, "is_good": false, "trend": "worse", "grade": 3, "grade_text": "Algo mal" },
+      { "id": "inflation", "period": "2026-11", "value": 10.3, "position": 6.2, "position_year_before": 28.6, "position_change": -22.4, "is_good": false, "trend": "worse", "grade": 1, "grade_text": "Muy mal" }
+    ]
+  },
+  "before_crises": [
+    {
+      "label": "2008",
+      "headline": "Antes de la crisis de 2008, casi todo iba ya a peor",
+      "summary": "Justo antes de la crisis de 2008, 5 de los 11 indicadores estaban en la mitad buena de su historia. En un año, 5 habían ido a peor, 5 a mejor y 1 seguía casi igual.",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "period": "2008-Q2", "value": 8.1, "position": 71.0, "position_year_before": 90.7, "position_change": -19.6, "is_good": true, "trend": "worse", "grade": 5, "grade_text": "Bien" },
+        { "id": "industrial-production", "period": "2008-06", "value": -27.4, "position": 32.6, "position_year_before": 28.6, "position_change": 4.0, "is_good": false, "trend": "same", "grade": 3, "grade_text": "Algo mal" },
+        { "id": "capital-goods-production", "period": "2008-06", "value": -18.6, "position": 39.1, "position_year_before": 8.4, "position_change": 30.7, "is_good": false, "trend": "better", "grade": 3, "grade_text": "Algo mal" },
+        { "id": "household-consumption", "period": "2008-Q2", "value": 5.1, "position": 34.6, "position_year_before": 6.5, "position_change": 28.0, "is_good": false, "trend": "better", "grade": 3, "grade_text": "Algo mal" },
+        { "id": "unemployment-rate", "period": "2008-06", "value": 9.3, "position": 21.4, "position_year_before": 55.6, "position_change": -34.2, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+        { "id": "construction-employment-expectations", "period": "2008-06", "value": 10.3, "position": 91.9, "position_year_before": 85.1, "position_change": 6.8, "is_good": true, "trend": "better", "grade": 6, "grade_text": "Muy bien" },
+        { "id": "consumer-confidence", "period": "2008-06", "value": 6.9, "position": 60.2, "position_year_before": 77.6, "position_change": -17.4, "is_good": true, "trend": "worse", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "capacity-utilisation", "period": "2008-Q2", "value": 3.5, "position": 25.2, "position_year_before": 46.7, "position_change": -21.5, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+        { "id": "doubtful-loans-ratio", "period": "2008-06", "value": 9.1, "position": 19.3, "position_year_before": 2.2, "position_change": 17.1, "is_good": false, "trend": "better", "grade": 2, "grade_text": "Mal" },
+        { "id": "ten-year-bond-yield", "period": "2008-06", "value": 2.3, "position": 89.8, "position_year_before": 69.3, "position_change": 20.5, "is_good": true, "trend": "better", "grade": 5, "grade_text": "Bien" },
+        { "id": "inflation", "period": "2008-06", "value": 4.9, "position": 65.5, "position_year_before": 97.2, "position_change": -31.7, "is_good": true, "trend": "worse", "grade": 4, "grade_text": "Algo bien" }
+      ]
+    },
+    {
+      "label": "2012",
+      "headline": "Antes de la crisis de 2012, la economía seguía tocada",
+      "summary": "Justo antes de la crisis de 2012, 6 de los 11 indicadores estaban en la mitad buena de su historia. En un año, 6 habían ido a peor, 5 a mejor y ninguno seguía casi igual.",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "period": "2010-Q4", "value": 2.5, "position": 11.2, "position_year_before": 31.8, "position_change": -20.6, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+        { "id": "industrial-production", "period": "2010-12", "value": 94.4, "position": 91.9, "position_year_before": 21.7, "position_change": 70.2, "is_good": true, "trend": "better", "grade": 6, "grade_text": "Muy bien" },
+        { "id": "capital-goods-production", "period": "2010-12", "value": 36.7, "position": 65.8, "position_year_before": 79.8, "position_change": -14.0, "is_good": true, "trend": "worse", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "household-consumption", "period": "2010-Q4", "value": 11.5, "position": 100.0, "position_year_before": 73.8, "position_change": 26.2, "is_good": true, "trend": "better", "grade": 6, "grade_text": "Muy bien" },
+        { "id": "unemployment-rate", "period": "2010-12", "value": 6.8, "position": 50.0, "position_year_before": 18.6, "position_change": 31.4, "is_good": true, "trend": "better", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "construction-employment-expectations", "period": "2010-12", "value": 3.4, "position": 18.3, "position_year_before": 47.2, "position_change": -28.9, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+        { "id": "consumer-confidence", "period": "2010-12", "value": 2.0, "position": 6.5, "position_year_before": 15.2, "position_change": -8.7, "is_good": false, "trend": "worse", "grade": 1, "grade_text": "Muy mal" },
+        { "id": "capacity-utilisation", "period": "2010-Q4", "value": 5.9, "position": 52.3, "position_year_before": 18.7, "position_change": 33.6, "is_good": true, "trend": "better", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "doubtful-loans-ratio", "period": "2010-12", "value": 2.2, "position": 92.9, "position_year_before": 64.0, "position_change": 28.9, "is_good": true, "trend": "better", "grade": 6, "grade_text": "Muy bien" },
+        { "id": "ten-year-bond-yield", "period": "2010-12", "value": 6.6, "position": 41.6, "position_year_before": 64.3, "position_change": -22.7, "is_good": false, "trend": "worse", "grade": 3, "grade_text": "Algo mal" },
+        { "id": "inflation", "period": "2010-12", "value": 10.0, "position": 10.6, "position_year_before": 32.6, "position_change": -22.0, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" }
+      ]
+    },
+    {
+      "label": "2020",
+      "headline": "Antes de la crisis de 2020, no había una señal clara",
+      "summary": "Justo antes de la crisis de 2020, 6 de los 11 indicadores estaban en la mitad buena de su historia. En un año, 4 habían ido a peor, 5 a mejor y 2 seguían casi igual.",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "period": "2019-Q4", "value": 3.6, "position": 23.4, "position_year_before": 2.8, "position_change": 20.6, "is_good": false, "trend": "better", "grade": 2, "grade_text": "Mal" },
+        { "id": "industrial-production", "period": "2019-12", "value": 70.6, "position": 87.0, "position_year_before": 91.0, "position_change": -4.0, "is_good": true, "trend": "same", "grade": 5, "grade_text": "Bien" },
+        { "id": "capital-goods-production", "period": "2019-12", "value": 39.4, "position": 67.7, "position_year_before": 64.9, "position_change": 2.8, "is_good": true, "trend": "same", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "household-consumption", "period": "2019-Q4", "value": 9.0, "position": 78.5, "position_year_before": 95.3, "position_change": -16.8, "is_good": true, "trend": "worse", "grade": 5, "grade_text": "Bien" },
+        { "id": "unemployment-rate", "period": "2019-12", "value": 5.1, "position": 66.1, "position_year_before": 49.4, "position_change": 16.8, "is_good": true, "trend": "better", "grade": 4, "grade_text": "Algo bien" },
+        { "id": "construction-employment-expectations", "period": "2019-12", "value": 1.7, "position": 2.8, "position_year_before": 18.9, "position_change": -16.1, "is_good": false, "trend": "worse", "grade": 1, "grade_text": "Muy mal" },
+        { "id": "consumer-confidence", "period": "2019-12", "value": 5.1, "position": 41.6, "position_year_before": 7.8, "position_change": 33.9, "is_good": false, "trend": "better", "grade": 3, "grade_text": "Algo mal" },
+        { "id": "capacity-utilisation", "period": "2019-Q4", "value": 8.2, "position": 73.8, "position_year_before": 44.9, "position_change": 29.0, "is_good": true, "trend": "better", "grade": 5, "grade_text": "Bien" },
+        { "id": "doubtful-loans-ratio", "period": "2019-12", "value": 2.9, "position": 85.7, "position_year_before": 91.9, "position_change": -6.2, "is_good": true, "trend": "worse", "grade": 5, "grade_text": "Bien" },
+        { "id": "ten-year-bond-yield", "period": "2019-12", "value": 9.72, "position": 12.1, "position_year_before": 41.0, "position_change": -28.9, "is_good": false, "trend": "worse", "grade": 2, "grade_text": "Mal" },
+        { "id": "inflation", "period": "2019-12", "value": 9.5, "position": 15.5, "position_year_before": 9.6, "position_change": 5.9, "is_good": false, "trend": "better", "grade": 2, "grade_text": "Mal" }
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "period": "2000-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 0, "worse": 0, "same": 0, "with_trend": 0 },
+      "indicators": [
+        { "id": "gdp", "position": 76.6, "grade": 5 },
+        { "id": "industrial-production", "position": 37.6, "grade": 3 },
+        { "id": "capital-goods-production", "position": 7.8, "grade": 1 },
+        { "id": "household-consumption", "position": 27.1, "grade": 2 },
+        { "id": "unemployment-rate", "position": 28.9, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 97.5, "grade": 6 },
+        { "id": "consumer-confidence", "position": 66.8, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 32.7, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 12.7, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 82.3, "grade": 5 },
+        { "id": "inflation", "position": 72.0, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2000-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 0, "worse": 0, "same": 0, "with_trend": 0 },
+      "indicators": [
+        { "id": "gdp", "position": 65.4, "grade": 4 },
+        { "id": "industrial-production", "position": 31.4, "grade": 3 },
+        { "id": "capital-goods-production", "position": 38.5, "grade": 3 },
+        { "id": "household-consumption", "position": 29.9, "grade": 2 },
+        { "id": "unemployment-rate", "position": 22.4, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 91.3, "grade": 6 },
+        { "id": "consumer-confidence", "position": 59.6, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 19.6, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 19.6, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 90.7, "grade": 6 },
+        { "id": "inflation", "position": 66.5, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2000-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 0, "worse": 0, "same": 0, "with_trend": 0 },
+      "indicators": [
+        { "id": "gdp", "position": 67.3, "grade": 4 },
+        { "id": "industrial-production", "position": 27.3, "grade": 2 },
+        { "id": "capital-goods-production", "position": 59.0, "grade": 4 },
+        { "id": "household-consumption", "position": 44.9, "grade": 3 },
+        { "id": "unemployment-rate", "position": 16.1, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 83.9, "grade": 5 },
+        { "id": "consumer-confidence", "position": 51.9, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 21.5, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 27.3, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 94.1, "grade": 6 },
+        { "id": "inflation", "position": 60.6, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2000-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 0, "worse": 0, "same": 0, "with_trend": 0 },
+      "indicators": [
+        { "id": "gdp", "position": 57.0, "grade": 4 },
+        { "id": "industrial-production", "position": 20.8, "grade": 2 },
+        { "id": "capital-goods-production", "position": 95.3, "grade": 6 },
+        { "id": "household-consumption", "position": 47.7, "grade": 3 },
+        { "id": "unemployment-rate", "position": 10.2, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 76.1, "grade": 5 },
+        { "id": "consumer-confidence", "position": 44.1, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 9.3, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 35.4, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 88.2, "grade": 5 },
+        { "id": "inflation", "position": 55.6, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2001-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 47.7, "grade": 3 },
+        { "id": "industrial-production", "position": 7.1, "grade": 1 },
+        { "id": "capital-goods-production", "position": 93.5, "grade": 6 },
+        { "id": "household-consumption", "position": 51.4, "grade": 4 },
+        { "id": "unemployment-rate", "position": 4.3, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 68.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 36.6, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 0.0, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 42.9, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 82.0, "grade": 5 },
+        { "id": "inflation", "position": 50.3, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2001-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 8, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 48.6, "grade": 3 },
+        { "id": "industrial-production", "position": 2.5, "grade": 1 },
+        { "id": "capital-goods-production", "position": 88.5, "grade": 5 },
+        { "id": "household-consumption", "position": 63.6, "grade": 4 },
+        { "id": "unemployment-rate", "position": 2.8, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 60.9, "grade": 4 },
+        { "id": "consumer-confidence", "position": 29.5, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 7.5, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 50.0, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 76.1, "grade": 5 },
+        { "id": "inflation", "position": 44.4, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2001-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 37.4, "grade": 3 },
+        { "id": "industrial-production", "position": 2.2, "grade": 1 },
+        { "id": "capital-goods-production", "position": 85.1, "grade": 5 },
+        { "id": "household-consumption", "position": 66.4, "grade": 4 },
+        { "id": "unemployment-rate", "position": 11.2, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 53.4, "grade": 4 },
+        { "id": "consumer-confidence", "position": 21.7, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 11.2, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 57.8, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 70.8, "grade": 5 },
+        { "id": "inflation", "position": 38.8, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2001-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 26.2, "grade": 2 },
+        { "id": "industrial-production", "position": 20.2, "grade": 2 },
+        { "id": "capital-goods-production", "position": 80.7, "grade": 5 },
+        { "id": "household-consumption", "position": 69.2, "grade": 4 },
+        { "id": "unemployment-rate", "position": 19.9, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 46.0, "grade": 3 },
+        { "id": "consumer-confidence", "position": 14.0, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 14.0, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 65.2, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 65.2, "grade": 4 },
+        { "id": "inflation", "position": 33.9, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2002-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 27.1, "grade": 2 },
+        { "id": "industrial-production", "position": 53.1, "grade": 4 },
+        { "id": "capital-goods-production", "position": 77.0, "grade": 5 },
+        { "id": "household-consumption", "position": 82.2, "grade": 5 },
+        { "id": "unemployment-rate", "position": 28.0, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 38.8, "grade": 3 },
+        { "id": "consumer-confidence", "position": 6.2, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 28.0, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 72.7, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 59.3, "grade": 4 },
+        { "id": "inflation", "position": 28.3, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2002-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 16.8, "grade": 2 },
+        { "id": "industrial-production", "position": 85.7, "grade": 5 },
+        { "id": "capital-goods-production", "position": 73.0, "grade": 5 },
+        { "id": "household-consumption", "position": 86.0, "grade": 5 },
+        { "id": "unemployment-rate", "position": 36.6, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 30.7, "grade": 3 },
+        { "id": "consumer-confidence", "position": 0.3, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 31.8, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 80.1, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 54.3, "grade": 4 },
+        { "id": "inflation", "position": 22.0, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2002-Q3",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 17.8, "grade": 2 },
+        { "id": "industrial-production", "position": 96.6, "grade": 6 },
+        { "id": "capital-goods-production", "position": 69.6, "grade": 4 },
+        { "id": "household-consumption", "position": 96.3, "grade": 6 },
+        { "id": "unemployment-rate", "position": 44.7, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 23.9, "grade": 2 },
+        { "id": "consumer-confidence", "position": 0.9, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 45.8, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 87.3, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 48.4, "grade": 3 },
+        { "id": "inflation", "position": 16.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2002-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 4.7, "grade": 1 },
+        { "id": "industrial-production", "position": 97.2, "grade": 6 },
+        { "id": "capital-goods-production", "position": 78.3, "grade": 5 },
+        { "id": "household-consumption", "position": 98.1, "grade": 6 },
+        { "id": "unemployment-rate", "position": 41.0, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 27.0, "grade": 2 },
+        { "id": "consumer-confidence", "position": 17.4, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 48.6, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 84.2, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 33.2, "grade": 3 },
+        { "id": "inflation", "position": 1.6, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2003-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 0.0, "grade": 1 },
+        { "id": "industrial-production", "position": 95.7, "grade": 6 },
+        { "id": "capital-goods-production", "position": 76.1, "grade": 5 },
+        { "id": "household-consumption", "position": 90.7, "grade": 6 },
+        { "id": "unemployment-rate", "position": 48.4, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 19.9, "grade": 2 },
+        { "id": "consumer-confidence", "position": 22.0, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 51.4, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 91.0, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 28.0, "grade": 2 },
+        { "id": "inflation", "position": 0.3, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2003-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 9.3, "grade": 1 },
+        { "id": "industrial-production", "position": 92.5, "grade": 6 },
+        { "id": "capital-goods-production", "position": 73.6, "grade": 5 },
+        { "id": "household-consumption", "position": 91.6, "grade": 6 },
+        { "id": "unemployment-rate", "position": 55.0, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 13.4, "grade": 2 },
+        { "id": "consumer-confidence", "position": 28.0, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 62.6, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 97.2, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 23.3, "grade": 2 },
+        { "id": "inflation", "position": 3.7, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2003-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 12.1, "grade": 2 },
+        { "id": "industrial-production", "position": 90.1, "grade": 6 },
+        { "id": "capital-goods-production", "position": 70.8, "grade": 5 },
+        { "id": "household-consumption", "position": 80.4, "grade": 5 },
+        { "id": "unemployment-rate", "position": 61.5, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 6.8, "grade": 1 },
+        { "id": "consumer-confidence", "position": 33.9, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 64.5, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 92.5, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 18.6, "grade": 2 },
+        { "id": "inflation", "position": 10.2, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2003-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 15.0, "grade": 2 },
+        { "id": "industrial-production", "position": 73.6, "grade": 5 },
+        { "id": "capital-goods-production", "position": 54.3, "grade": 4 },
+        { "id": "household-consumption", "position": 70.1, "grade": 5 },
+        { "id": "unemployment-rate", "position": 67.4, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 1.6, "grade": 1 },
+        { "id": "consumer-confidence", "position": 38.8, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 67.3, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 88.2, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 14.0, "grade": 2 },
+        { "id": "inflation", "position": 17.1, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2004-Q1",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 29.9, "grade": 2 },
+        { "id": "industrial-production", "position": 70.8, "grade": 5 },
+        { "id": "capital-goods-production", "position": 53.7, "grade": 4 },
+        { "id": "household-consumption", "position": 72.0, "grade": 5 },
+        { "id": "unemployment-rate", "position": 73.9, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 5.3, "grade": 1 },
+        { "id": "consumer-confidence", "position": 44.4, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 79.4, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 82.9, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 9.3, "grade": 1 },
+        { "id": "inflation", "position": 24.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2004-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 31.8, "grade": 3 },
+        { "id": "industrial-production", "position": 68.6, "grade": 4 },
+        { "id": "capital-goods-production", "position": 50.0, "grade": 4 },
+        { "id": "household-consumption", "position": 59.8, "grade": 4 },
+        { "id": "unemployment-rate", "position": 80.7, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 10.2, "grade": 2 },
+        { "id": "consumer-confidence", "position": 50.0, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 81.3, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 77.0, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 4.7, "grade": 1 },
+        { "id": "inflation", "position": 32.6, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2004-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 33.6, "grade": 3 },
+        { "id": "industrial-production", "position": 67.1, "grade": 4 },
+        { "id": "capital-goods-production", "position": 45.7, "grade": 3 },
+        { "id": "household-consumption", "position": 49.5, "grade": 3 },
+        { "id": "unemployment-rate", "position": 87.3, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 14.6, "grade": 2 },
+        { "id": "consumer-confidence", "position": 55.6, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 83.2, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 71.4, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 3.4, "grade": 1 },
+        { "id": "inflation", "position": 40.1, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2004-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 46.7, "grade": 3 },
+        { "id": "industrial-production", "position": 65.2, "grade": 4 },
+        { "id": "capital-goods-production", "position": 41.9, "grade": 3 },
+        { "id": "household-consumption", "position": 50.5, "grade": 4 },
+        { "id": "unemployment-rate", "position": 93.2, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 19.3, "grade": 2 },
+        { "id": "consumer-confidence", "position": 60.9, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 94.4, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 66.5, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 9.9, "grade": 1 },
+        { "id": "inflation", "position": 47.2, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2005-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 51.4, "grade": 4 },
+        { "id": "industrial-production", "position": 63.4, "grade": 4 },
+        { "id": "capital-goods-production", "position": 32.6, "grade": 3 },
+        { "id": "household-consumption", "position": 38.3, "grade": 3 },
+        { "id": "unemployment-rate", "position": 98.4, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 24.5, "grade": 2 },
+        { "id": "consumer-confidence", "position": 66.5, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 97.2, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 60.6, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 16.1, "grade": 2 },
+        { "id": "inflation", "position": 54.7, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2005-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 62.6, "grade": 4 },
+        { "id": "industrial-production", "position": 60.9, "grade": 4 },
+        { "id": "capital-goods-production", "position": 29.2, "grade": 2 },
+        { "id": "household-consumption", "position": 39.3, "grade": 3 },
+        { "id": "unemployment-rate", "position": 100.0, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 29.8, "grade": 2 },
+        { "id": "consumer-confidence", "position": 71.7, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 100.0, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 54.7, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 22.4, "grade": 2 },
+        { "id": "inflation", "position": 62.1, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2005-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 3, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 63.6, "grade": 4 },
+        { "id": "industrial-production", "position": 66.1, "grade": 4 },
+        { "id": "capital-goods-production", "position": 39.8, "grade": 3 },
+        { "id": "household-consumption", "position": 27.1, "grade": 2 },
+        { "id": "unemployment-rate", "position": 88.5, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 46.3, "grade": 3 },
+        { "id": "consumer-confidence", "position": 86.0, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 91.6, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 38.2, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 19.6, "grade": 2 },
+        { "id": "inflation", "position": 58.7, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2005-Q4",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 65.4, "grade": 4 },
+        { "id": "industrial-production", "position": 56.8, "grade": 4 },
+        { "id": "capital-goods-production", "position": 37.6, "grade": 3 },
+        { "id": "household-consumption", "position": 19.6, "grade": 2 },
+        { "id": "unemployment-rate", "position": 83.5, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 51.9, "grade": 4 },
+        { "id": "consumer-confidence", "position": 89.8, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 82.2, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 33.2, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 26.4, "grade": 2 },
+        { "id": "inflation", "position": 66.5, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2006-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 81.3, "grade": 5 },
+        { "id": "industrial-production", "position": 54.0, "grade": 4 },
+        { "id": "capital-goods-production", "position": 35.7, "grade": 3 },
+        { "id": "household-consumption", "position": 20.6, "grade": 2 },
+        { "id": "unemployment-rate", "position": 78.9, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 57.8, "grade": 4 },
+        { "id": "consumer-confidence", "position": 95.3, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 84.1, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 27.3, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 32.6, "grade": 3 },
+        { "id": "inflation", "position": 74.5, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2006-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 84.1, "grade": 5 },
+        { "id": "industrial-production", "position": 49.7, "grade": 3 },
+        { "id": "capital-goods-production", "position": 34.8, "grade": 3 },
+        { "id": "household-consumption", "position": 11.2, "grade": 2 },
+        { "id": "unemployment-rate", "position": 74.5, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 63.0, "grade": 4 },
+        { "id": "consumer-confidence", "position": 98.8, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 74.8, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 21.7, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 39.8, "grade": 3 },
+        { "id": "inflation", "position": 82.0, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2006-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 86.9, "grade": 5 },
+        { "id": "industrial-production", "position": 38.5, "grade": 3 },
+        { "id": "capital-goods-production", "position": 18.3, "grade": 2 },
+        { "id": "household-consumption", "position": 1.9, "grade": 1 },
+        { "id": "unemployment-rate", "position": 69.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 68.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 97.2, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 65.4, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 16.8, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 47.2, "grade": 3 },
+        { "id": "inflation", "position": 88.2, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2006-Q4",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 97.2, "grade": 6 },
+        { "id": "industrial-production", "position": 35.4, "grade": 3 },
+        { "id": "capital-goods-production", "position": 15.2, "grade": 2 },
+        { "id": "household-consumption", "position": 3.7, "grade": 1 },
+        { "id": "unemployment-rate", "position": 64.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 73.9, "grade": 5 },
+        { "id": "consumer-confidence", "position": 90.7, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 66.4, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 11.5, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 54.7, "grade": 4 },
+        { "id": "inflation", "position": 98.8, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2007-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 99.1, "grade": 6 },
+        { "id": "industrial-production", "position": 31.1, "grade": 3 },
+        { "id": "capital-goods-production", "position": 11.8, "grade": 2 },
+        { "id": "household-consumption", "position": 4.7, "grade": 1 },
+        { "id": "unemployment-rate", "position": 60.2, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 79.8, "grade": 5 },
+        { "id": "consumer-confidence", "position": 84.2, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 56.1, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 6.2, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 61.8, "grade": 4 },
+        { "id": "inflation", "position": 89.8, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2007-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 90.7, "grade": 6 },
+        { "id": "industrial-production", "position": 28.6, "grade": 2 },
+        { "id": "capital-goods-production", "position": 8.4, "grade": 1 },
+        { "id": "household-consumption", "position": 6.5, "grade": 1 },
+        { "id": "unemployment-rate", "position": 55.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 85.1, "grade": 5 },
+        { "id": "consumer-confidence", "position": 77.6, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 46.7, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 2.2, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 69.3, "grade": 4 },
+        { "id": "inflation", "position": 97.2, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2007-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 91.6, "grade": 6 },
+        { "id": "industrial-production", "position": 25.8, "grade": 2 },
+        { "id": "capital-goods-production", "position": 5.0, "grade": 1 },
+        { "id": "household-consumption", "position": 18.7, "grade": 2 },
+        { "id": "unemployment-rate", "position": 50.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 90.4, "grade": 6 },
+        { "id": "consumer-confidence", "position": 71.4, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 47.7, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 8.1, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 77.0, "grade": 5 },
+        { "id": "inflation", "position": 94.1, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2007-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 82.2, "grade": 5 },
+        { "id": "industrial-production", "position": 21.4, "grade": 2 },
+        { "id": "capital-goods-production", "position": 1.9, "grade": 1 },
+        { "id": "household-consumption", "position": 21.5, "grade": 2 },
+        { "id": "unemployment-rate", "position": 46.0, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 96.0, "grade": 6 },
+        { "id": "consumer-confidence", "position": 64.6, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 38.3, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 14.9, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 85.1, "grade": 5 },
+        { "id": "inflation", "position": 87.0, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2008-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 83.2, "grade": 5 },
+        { "id": "industrial-production", "position": 18.0, "grade": 2 },
+        { "id": "capital-goods-production", "position": 0.0, "grade": 1 },
+        { "id": "household-consumption", "position": 32.7, "grade": 3 },
+        { "id": "unemployment-rate", "position": 40.4, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 89.1, "grade": 5 },
+        { "id": "consumer-confidence", "position": 57.5, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 39.3, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 22.0, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 93.2, "grade": 6 },
+        { "id": "inflation", "position": 82.3, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2008-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 71.0, "grade": 5 },
+        { "id": "industrial-production", "position": 32.6, "grade": 3 },
+        { "id": "capital-goods-production", "position": 39.1, "grade": 3 },
+        { "id": "household-consumption", "position": 34.6, "grade": 3 },
+        { "id": "unemployment-rate", "position": 21.4, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 91.9, "grade": 6 },
+        { "id": "consumer-confidence", "position": 60.2, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 25.2, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 19.3, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 89.8, "grade": 5 },
+        { "id": "inflation", "position": 65.5, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2008-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 59.8, "grade": 4 },
+        { "id": "industrial-production", "position": 27.6, "grade": 2 },
+        { "id": "capital-goods-production", "position": 58.4, "grade": 4 },
+        { "id": "household-consumption", "position": 37.4, "grade": 3 },
+        { "id": "unemployment-rate", "position": 14.9, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 84.5, "grade": 5 },
+        { "id": "consumer-confidence", "position": 52.8, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 13.1, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 26.4, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 92.9, "grade": 6 },
+        { "id": "inflation", "position": 59.6, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2008-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 60.7, "grade": 4 },
+        { "id": "industrial-production", "position": 22.4, "grade": 2 },
+        { "id": "capital-goods-production", "position": 93.8, "grade": 6 },
+        { "id": "household-consumption", "position": 53.3, "grade": 4 },
+        { "id": "unemployment-rate", "position": 8.7, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 77.0, "grade": 5 },
+        { "id": "consumer-confidence", "position": 45.0, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 15.0, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 34.5, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 87.0, "grade": 5 },
+        { "id": "inflation", "position": 54.3, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2009-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 52.3, "grade": 4 },
+        { "id": "industrial-production", "position": 15.8, "grade": 2 },
+        { "id": "capital-goods-production", "position": 100.0, "grade": 6 },
+        { "id": "household-consumption", "position": 55.1, "grade": 4 },
+        { "id": "unemployment-rate", "position": 3.4, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 69.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 37.6, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 2.8, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 41.9, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 80.7, "grade": 5 },
+        { "id": "inflation", "position": 49.4, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2009-Q2",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 3, "worse": 8, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 41.1, "grade": 3 },
+        { "id": "industrial-production", "position": 3.1, "grade": 1 },
+        { "id": "capital-goods-production", "position": 87.9, "grade": 5 },
+        { "id": "household-consumption", "position": 56.1, "grade": 4 },
+        { "id": "unemployment-rate", "position": 1.6, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 62.1, "grade": 4 },
+        { "id": "consumer-confidence", "position": 30.4, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 1.9, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 49.1, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 75.2, "grade": 5 },
+        { "id": "inflation", "position": 43.5, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2009-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 42.1, "grade": 3 },
+        { "id": "industrial-production", "position": 2.8, "grade": 1 },
+        { "id": "capital-goods-production", "position": 83.5, "grade": 5 },
+        { "id": "household-consumption", "position": 72.0, "grade": 5 },
+        { "id": "unemployment-rate", "position": 9.6, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 54.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 23.0, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 16.8, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 56.5, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 69.9, "grade": 4 },
+        { "id": "inflation", "position": 37.6, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2009-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 31.8, "grade": 3 },
+        { "id": "industrial-production", "position": 21.7, "grade": 2 },
+        { "id": "capital-goods-production", "position": 79.8, "grade": 5 },
+        { "id": "household-consumption", "position": 73.8, "grade": 5 },
+        { "id": "unemployment-rate", "position": 18.6, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 47.2, "grade": 3 },
+        { "id": "consumer-confidence", "position": 15.2, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 18.7, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 64.0, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 64.3, "grade": 4 },
+        { "id": "inflation", "position": 32.6, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2010-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 20.6, "grade": 2 },
+        { "id": "industrial-production", "position": 52.8, "grade": 4 },
+        { "id": "capital-goods-production", "position": 75.8, "grade": 5 },
+        { "id": "household-consumption", "position": 75.7, "grade": 5 },
+        { "id": "unemployment-rate", "position": 27.0, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 40.1, "grade": 3 },
+        { "id": "consumer-confidence", "position": 7.1, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 20.6, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 71.4, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 58.4, "grade": 4 },
+        { "id": "inflation", "position": 27.3, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2010-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 21.5, "grade": 2 },
+        { "id": "industrial-production", "position": 85.4, "grade": 5 },
+        { "id": "capital-goods-production", "position": 72.4, "grade": 5 },
+        { "id": "household-consumption", "position": 89.7, "grade": 5 },
+        { "id": "unemployment-rate", "position": 35.1, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 32.3, "grade": 3 },
+        { "id": "consumer-confidence", "position": 0.6, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 37.4, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 78.9, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 53.1, "grade": 4 },
+        { "id": "inflation", "position": 21.4, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2010-Q3",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 10.3, "grade": 2 },
+        { "id": "industrial-production", "position": 96.3, "grade": 6 },
+        { "id": "capital-goods-production", "position": 69.3, "grade": 4 },
+        { "id": "household-consumption", "position": 92.5, "grade": 6 },
+        { "id": "unemployment-rate", "position": 43.5, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 24.5, "grade": 2 },
+        { "id": "consumer-confidence", "position": 1.6, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 40.2, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 86.3, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 47.8, "grade": 3 },
+        { "id": "inflation", "position": 15.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2010-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 11.2, "grade": 2 },
+        { "id": "industrial-production", "position": 91.9, "grade": 6 },
+        { "id": "capital-goods-production", "position": 65.8, "grade": 4 },
+        { "id": "household-consumption", "position": 100.0, "grade": 6 },
+        { "id": "unemployment-rate", "position": 50.0, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 18.3, "grade": 2 },
+        { "id": "consumer-confidence", "position": 6.5, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 52.3, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 92.9, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 41.6, "grade": 3 },
+        { "id": "inflation", "position": 10.6, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2011-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 0.9, "grade": 1 },
+        { "id": "industrial-production", "position": 94.4, "grade": 6 },
+        { "id": "capital-goods-production", "position": 74.8, "grade": 5 },
+        { "id": "household-consumption", "position": 93.5, "grade": 6 },
+        { "id": "unemployment-rate", "position": 47.5, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 20.5, "grade": 2 },
+        { "id": "consumer-confidence", "position": 23.6, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 55.1, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 90.7, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 27.0, "grade": 2 },
+        { "id": "inflation", "position": 0.0, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2011-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 1.9, "grade": 1 },
+        { "id": "industrial-production", "position": 92.2, "grade": 6 },
+        { "id": "capital-goods-production", "position": 73.3, "grade": 5 },
+        { "id": "household-consumption", "position": 84.1, "grade": 5 },
+        { "id": "unemployment-rate", "position": 54.3, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 14.0, "grade": 2 },
+        { "id": "consumer-confidence", "position": 28.9, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 57.0, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 96.6, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 22.0, "grade": 2 },
+        { "id": "inflation", "position": 2.8, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2011-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 15.9, "grade": 2 },
+        { "id": "industrial-production", "position": 89.8, "grade": 5 },
+        { "id": "capital-goods-production", "position": 70.2, "grade": 5 },
+        { "id": "household-consumption", "position": 85.0, "grade": 5 },
+        { "id": "unemployment-rate", "position": 60.9, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 7.8, "grade": 1 },
+        { "id": "consumer-confidence", "position": 35.1, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 68.2, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 91.6, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 17.7, "grade": 2 },
+        { "id": "inflation", "position": 9.3, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2011-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 19.6, "grade": 2 },
+        { "id": "industrial-production", "position": 87.9, "grade": 5 },
+        { "id": "capital-goods-production", "position": 68.9, "grade": 4 },
+        { "id": "household-consumption", "position": 74.8, "grade": 5 },
+        { "id": "unemployment-rate", "position": 67.1, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 2.2, "grade": 1 },
+        { "id": "consumer-confidence", "position": 40.4, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 70.1, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 87.0, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 13.0, "grade": 2 },
+        { "id": "inflation", "position": 16.5, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2012-Q1",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 22.4, "grade": 2 },
+        { "id": "industrial-production", "position": 70.2, "grade": 5 },
+        { "id": "capital-goods-production", "position": 53.4, "grade": 4 },
+        { "id": "household-consumption", "position": 61.7, "grade": 4 },
+        { "id": "unemployment-rate", "position": 73.0, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 6.2, "grade": 1 },
+        { "id": "consumer-confidence", "position": 45.3, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 72.9, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 82.0, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 8.4, "grade": 1 },
+        { "id": "inflation", "position": 23.6, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2012-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 35.5, "grade": 3 },
+        { "id": "industrial-production", "position": 68.0, "grade": 4 },
+        { "id": "capital-goods-production", "position": 49.7, "grade": 3 },
+        { "id": "household-consumption", "position": 63.6, "grade": 4 },
+        { "id": "unemployment-rate", "position": 79.5, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 11.2, "grade": 2 },
+        { "id": "consumer-confidence", "position": 51.2, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 85.0, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 76.1, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 3.7, "grade": 1 },
+        { "id": "inflation", "position": 31.1, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2012-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 37.4, "grade": 3 },
+        { "id": "industrial-production", "position": 66.5, "grade": 4 },
+        { "id": "capital-goods-production", "position": 46.0, "grade": 3 },
+        { "id": "household-consumption", "position": 54.2, "grade": 4 },
+        { "id": "unemployment-rate", "position": 86.3, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 15.8, "grade": 2 },
+        { "id": "consumer-confidence", "position": 56.8, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 86.9, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 70.2, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 2.2, "grade": 1 },
+        { "id": "inflation", "position": 38.8, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2012-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 40.2, "grade": 3 },
+        { "id": "industrial-production", "position": 64.6, "grade": 4 },
+        { "id": "capital-goods-production", "position": 42.2, "grade": 3 },
+        { "id": "household-consumption", "position": 42.1, "grade": 3 },
+        { "id": "unemployment-rate", "position": 92.2, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 20.2, "grade": 2 },
+        { "id": "consumer-confidence", "position": 61.8, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 87.9, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 65.2, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 8.7, "grade": 1 },
+        { "id": "inflation", "position": 46.3, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2013-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 53.3, "grade": 4 },
+        { "id": "industrial-production", "position": 62.7, "grade": 4 },
+        { "id": "capital-goods-production", "position": 33.5, "grade": 3 },
+        { "id": "household-consumption", "position": 43.0, "grade": 3 },
+        { "id": "unemployment-rate", "position": 97.8, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 25.5, "grade": 2 },
+        { "id": "consumer-confidence", "position": 67.1, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 99.1, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 59.9, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 15.2, "grade": 2 },
+        { "id": "inflation", "position": 53.4, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2013-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 56.1, "grade": 4 },
+        { "id": "industrial-production", "position": 60.6, "grade": 4 },
+        { "id": "capital-goods-production", "position": 29.8, "grade": 2 },
+        { "id": "household-consumption", "position": 30.8, "grade": 3 },
+        { "id": "unemployment-rate", "position": 99.7, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 30.7, "grade": 3 },
+        { "id": "consumer-confidence", "position": 72.7, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 95.3, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 53.7, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 21.4, "grade": 2 },
+        { "id": "inflation", "position": 60.9, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2013-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 69.2, "grade": 4 },
+        { "id": "industrial-production", "position": 57.5, "grade": 4 },
+        { "id": "capital-goods-production", "position": 26.7, "grade": 2 },
+        { "id": "household-consumption", "position": 32.7, "grade": 3 },
+        { "id": "unemployment-rate", "position": 96.9, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 36.3, "grade": 3 },
+        { "id": "consumer-confidence", "position": 77.0, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 96.3, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 48.4, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 28.3, "grade": 2 },
+        { "id": "inflation", "position": 68.6, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2013-Q4",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 71.0, "grade": 5 },
+        { "id": "industrial-production", "position": 56.5, "grade": 4 },
+        { "id": "capital-goods-production", "position": 37.9, "grade": 3 },
+        { "id": "household-consumption", "position": 22.4, "grade": 2 },
+        { "id": "unemployment-rate", "position": 82.6, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 52.8, "grade": 4 },
+        { "id": "consumer-confidence", "position": 91.0, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 86.0, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 31.7, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 25.8, "grade": 2 },
+        { "id": "inflation", "position": 65.5, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2014-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 72.9, "grade": 5 },
+        { "id": "industrial-production", "position": 53.7, "grade": 4 },
+        { "id": "capital-goods-production", "position": 36.0, "grade": 3 },
+        { "id": "household-consumption", "position": 14.0, "grade": 2 },
+        { "id": "unemployment-rate", "position": 77.6, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 59.0, "grade": 4 },
+        { "id": "consumer-confidence", "position": 96.0, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 76.6, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 26.4, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 32.3, "grade": 3 },
+        { "id": "inflation", "position": 73.6, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2014-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 87.9, "grade": 5 },
+        { "id": "industrial-production", "position": 50.0, "grade": 4 },
+        { "id": "capital-goods-production", "position": 35.1, "grade": 3 },
+        { "id": "household-consumption", "position": 15.0, "grade": 2 },
+        { "id": "unemployment-rate", "position": 73.3, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 64.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 99.4, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 77.6, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 20.5, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 38.8, "grade": 3 },
+        { "id": "inflation", "position": 81.1, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2014-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 89.7, "grade": 5 },
+        { "id": "industrial-production", "position": 46.6, "grade": 3 },
+        { "id": "capital-goods-production", "position": 31.4, "grade": 3 },
+        { "id": "household-consumption", "position": 5.6, "grade": 1 },
+        { "id": "unemployment-rate", "position": 68.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 69.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 97.5, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 69.2, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 15.5, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 46.3, "grade": 3 },
+        { "id": "inflation", "position": 87.6, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2014-Q4",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 92.5, "grade": 6 },
+        { "id": "industrial-production", "position": 36.0, "grade": 3 },
+        { "id": "capital-goods-production", "position": 15.8, "grade": 2 },
+        { "id": "household-consumption", "position": 0.0, "grade": 1 },
+        { "id": "unemployment-rate", "position": 63.7, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 75.2, "grade": 5 },
+        { "id": "consumer-confidence", "position": 91.6, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 58.9, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 10.6, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 53.7, "grade": 4 },
+        { "id": "inflation", "position": 96.9, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2015-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 100.0, "grade": 6 },
+        { "id": "industrial-production", "position": 31.7, "grade": 3 },
+        { "id": "capital-goods-production", "position": 12.4, "grade": 2 },
+        { "id": "household-consumption", "position": 7.5, "grade": 1 },
+        { "id": "unemployment-rate", "position": 59.0, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 81.1, "grade": 5 },
+        { "id": "consumer-confidence", "position": 85.4, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 59.8, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 5.3, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 60.9, "grade": 4 },
+        { "id": "inflation", "position": 91.3, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2015-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 94.4, "grade": 6 },
+        { "id": "industrial-production", "position": 28.9, "grade": 2 },
+        { "id": "capital-goods-production", "position": 8.7, "grade": 1 },
+        { "id": "household-consumption", "position": 10.3, "grade": 2 },
+        { "id": "unemployment-rate", "position": 54.7, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 86.3, "grade": 5 },
+        { "id": "consumer-confidence", "position": 78.9, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 50.5, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 1.6, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 68.0, "grade": 4 },
+        { "id": "inflation", "position": 99.4, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2015-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 85.0, "grade": 5 },
+        { "id": "industrial-production", "position": 26.1, "grade": 2 },
+        { "id": "capital-goods-production", "position": 5.3, "grade": 1 },
+        { "id": "household-consumption", "position": 12.1, "grade": 2 },
+        { "id": "unemployment-rate", "position": 49.7, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 91.6, "grade": 6 },
+        { "id": "consumer-confidence", "position": 72.4, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 41.1, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 7.1, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 75.5, "grade": 5 },
+        { "id": "inflation", "position": 92.5, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2015-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 86.0, "grade": 5 },
+        { "id": "industrial-production", "position": 22.7, "grade": 2 },
+        { "id": "capital-goods-production", "position": 2.5, "grade": 1 },
+        { "id": "household-consumption", "position": 23.4, "grade": 2 },
+        { "id": "unemployment-rate", "position": 45.0, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 96.6, "grade": 6 },
+        { "id": "consumer-confidence", "position": 65.8, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 42.1, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 13.7, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 83.9, "grade": 5 },
+        { "id": "inflation", "position": 86.0, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2016-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 73.8, "grade": 5 },
+        { "id": "industrial-production", "position": 18.6, "grade": 2 },
+        { "id": "capital-goods-production", "position": 0.3, "grade": 1 },
+        { "id": "household-consumption", "position": 24.3, "grade": 2 },
+        { "id": "unemployment-rate", "position": 39.4, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 90.1, "grade": 6 },
+        { "id": "consumer-confidence", "position": 58.7, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 29.0, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 20.8, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 91.9, "grade": 6 },
+        { "id": "inflation", "position": 81.4, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2016-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 74.8, "grade": 5 },
+        { "id": "industrial-production", "position": 14.6, "grade": 2 },
+        { "id": "capital-goods-production", "position": 7.1, "grade": 1 },
+        { "id": "household-consumption", "position": 39.3, "grade": 3 },
+        { "id": "unemployment-rate", "position": 32.6, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 82.6, "grade": 5 },
+        { "id": "consumer-confidence", "position": 50.9, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 29.9, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 28.6, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 98.4, "grade": 6 },
+        { "id": "inflation", "position": 75.5, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2016-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 63.6, "grade": 4 },
+        { "id": "industrial-production", "position": 28.3, "grade": 2 },
+        { "id": "capital-goods-production", "position": 56.5, "grade": 4 },
+        { "id": "household-consumption", "position": 41.1, "grade": 3 },
+        { "id": "unemployment-rate", "position": 13.7, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 85.7, "grade": 5 },
+        { "id": "consumer-confidence", "position": 53.7, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 17.8, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 25.5, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 91.6, "grade": 6 },
+        { "id": "inflation", "position": 58.7, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2016-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 54.2, "grade": 4 },
+        { "id": "industrial-production", "position": 23.3, "grade": 2 },
+        { "id": "capital-goods-production", "position": 92.2, "grade": 6 },
+        { "id": "household-consumption", "position": 43.9, "grade": 3 },
+        { "id": "unemployment-rate", "position": 7.5, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 78.0, "grade": 5 },
+        { "id": "consumer-confidence", "position": 46.0, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 4.7, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 33.2, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 85.7, "grade": 5 },
+        { "id": "inflation", "position": 53.1, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2017-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 55.1, "grade": 4 },
+        { "id": "industrial-production", "position": 16.8, "grade": 2 },
+        { "id": "capital-goods-production", "position": 99.7, "grade": 6 },
+        { "id": "household-consumption", "position": 58.9, "grade": 4 },
+        { "id": "unemployment-rate", "position": 1.9, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 70.5, "grade": 5 },
+        { "id": "consumer-confidence", "position": 38.5, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 5.6, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 41.0, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 79.5, "grade": 5 },
+        { "id": "inflation", "position": 47.8, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2017-Q2",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 44.9, "grade": 3 },
+        { "id": "industrial-production", "position": 10.9, "grade": 2 },
+        { "id": "capital-goods-production", "position": 98.8, "grade": 6 },
+        { "id": "household-consumption", "position": 60.7, "grade": 4 },
+        { "id": "unemployment-rate", "position": 0.9, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 63.0, "grade": 4 },
+        { "id": "consumer-confidence", "position": 31.4, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 3.7, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 48.1, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 73.6, "grade": 5 },
+        { "id": "inflation", "position": 42.2, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2017-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 8, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 34.6, "grade": 3 },
+        { "id": "industrial-production", "position": 4.0, "grade": 1 },
+        { "id": "capital-goods-production", "position": 82.9, "grade": 5 },
+        { "id": "household-consumption", "position": 61.7, "grade": 4 },
+        { "id": "unemployment-rate", "position": 8.1, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 55.6, "grade": 4 },
+        { "id": "consumer-confidence", "position": 24.2, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 6.5, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 55.3, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 68.3, "grade": 4 },
+        { "id": "inflation", "position": 36.3, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2017-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 35.5, "grade": 3 },
+        { "id": "industrial-production", "position": 23.6, "grade": 2 },
+        { "id": "capital-goods-production", "position": 79.2, "grade": 5 },
+        { "id": "household-consumption", "position": 76.6, "grade": 5 },
+        { "id": "unemployment-rate", "position": 17.1, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 48.1, "grade": 3 },
+        { "id": "consumer-confidence", "position": 16.8, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 24.3, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 62.7, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 63.0, "grade": 4 },
+        { "id": "inflation", "position": 31.1, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2018-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 24.3, "grade": 2 },
+        { "id": "industrial-production", "position": 52.5, "grade": 4 },
+        { "id": "capital-goods-production", "position": 74.2, "grade": 5 },
+        { "id": "household-consumption", "position": 79.4, "grade": 5 },
+        { "id": "unemployment-rate", "position": 26.1, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 41.0, "grade": 3 },
+        { "id": "consumer-confidence", "position": 8.4, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 26.2, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 70.2, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 57.5, "grade": 4 },
+        { "id": "inflation", "position": 26.1, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2018-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 13.1, "grade": 2 },
+        { "id": "industrial-production", "position": 83.9, "grade": 5 },
+        { "id": "capital-goods-production", "position": 71.4, "grade": 5 },
+        { "id": "household-consumption", "position": 81.3, "grade": 5 },
+        { "id": "unemployment-rate", "position": 34.2, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 33.5, "grade": 3 },
+        { "id": "consumer-confidence", "position": 1.2, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 27.1, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 78.0, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 51.6, "grade": 4 },
+        { "id": "inflation", "position": 20.2, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2018-Q3",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 14.0, "grade": 2 },
+        { "id": "industrial-production", "position": 95.3, "grade": 6 },
+        { "id": "capital-goods-production", "position": 68.3, "grade": 4 },
+        { "id": "household-consumption", "position": 94.4, "grade": 6 },
+        { "id": "unemployment-rate", "position": 42.5, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 25.5, "grade": 2 },
+        { "id": "consumer-confidence", "position": 2.5, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 43.0, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 85.1, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 46.6, "grade": 3 },
+        { "id": "inflation", "position": 14.6, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2018-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 2.8, "grade": 1 },
+        { "id": "industrial-production", "position": 91.0, "grade": 6 },
+        { "id": "capital-goods-production", "position": 64.9, "grade": 4 },
+        { "id": "household-consumption", "position": 95.3, "grade": 6 },
+        { "id": "unemployment-rate", "position": 49.4, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 18.9, "grade": 2 },
+        { "id": "consumer-confidence", "position": 7.8, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 44.9, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 91.9, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 41.0, "grade": 3 },
+        { "id": "inflation", "position": 9.6, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2019-Q1",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 3.7, "grade": 1 },
+        { "id": "industrial-production", "position": 88.5, "grade": 5 },
+        { "id": "capital-goods-production", "position": 63.4, "grade": 4 },
+        { "id": "household-consumption", "position": 96.3, "grade": 6 },
+        { "id": "unemployment-rate", "position": 55.9, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 12.4, "grade": 2 },
+        { "id": "consumer-confidence", "position": 13.4, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 57.9, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 97.8, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 35.4, "grade": 3 },
+        { "id": "inflation", "position": 4.3, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2019-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 4.7, "grade": 1 },
+        { "id": "industrial-production", "position": 91.6, "grade": 6 },
+        { "id": "capital-goods-production", "position": 72.7, "grade": 5 },
+        { "id": "household-consumption", "position": 87.9, "grade": 5 },
+        { "id": "unemployment-rate", "position": 53.1, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 15.2, "grade": 2 },
+        { "id": "consumer-confidence", "position": 29.8, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 60.7, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 96.0, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 21.1, "grade": 2 },
+        { "id": "inflation", "position": 1.6, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2019-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 8.4, "grade": 1 },
+        { "id": "industrial-production", "position": 89.1, "grade": 5 },
+        { "id": "capital-goods-production", "position": 69.9, "grade": 4 },
+        { "id": "household-consumption", "position": 77.6, "grade": 5 },
+        { "id": "unemployment-rate", "position": 59.6, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 8.7, "grade": 1 },
+        { "id": "consumer-confidence", "position": 35.7, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 61.7, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 91.0, "grade": 6 },
+        { "id": "ten-year-bond-yield", "position": 16.8, "grade": 2 },
+        { "id": "inflation", "position": 8.4, "grade": 1 }
+      ]
+    },
+    {
+      "period": "2019-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 23.4, "grade": 2 },
+        { "id": "industrial-production", "position": 87.0, "grade": 5 },
+        { "id": "capital-goods-production", "position": 67.7, "grade": 4 },
+        { "id": "household-consumption", "position": 78.5, "grade": 5 },
+        { "id": "unemployment-rate", "position": 66.1, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 2.8, "grade": 1 },
+        { "id": "consumer-confidence", "position": 41.6, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 73.8, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 85.7, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 12.1, "grade": 2 },
+        { "id": "inflation", "position": 15.5, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2020-Q1",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 25.2, "grade": 2 },
+        { "id": "industrial-production", "position": 84.8, "grade": 5 },
+        { "id": "capital-goods-production", "position": 66.1, "grade": 4 },
+        { "id": "household-consumption", "position": 67.3, "grade": 4 },
+        { "id": "unemployment-rate", "position": 72.0, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 6.8, "grade": 1 },
+        { "id": "consumer-confidence", "position": 46.6, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 75.7, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 80.7, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 7.1, "grade": 1 },
+        { "id": "inflation", "position": 22.7, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2020-Q2",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 28.0, "grade": 2 },
+        { "id": "industrial-production", "position": 67.7, "grade": 4 },
+        { "id": "capital-goods-production", "position": 49.4, "grade": 3 },
+        { "id": "household-consumption", "position": 56.1, "grade": 4 },
+        { "id": "unemployment-rate", "position": 78.3, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 12.1, "grade": 2 },
+        { "id": "consumer-confidence", "position": 52.5, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 78.5, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 74.8, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 2.5, "grade": 1 },
+        { "id": "inflation", "position": 29.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2020-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 42.1, "grade": 3 },
+        { "id": "industrial-production", "position": 65.8, "grade": 4 },
+        { "id": "capital-goods-production", "position": 46.3, "grade": 3 },
+        { "id": "household-consumption", "position": 57.9, "grade": 4 },
+        { "id": "unemployment-rate", "position": 85.1, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 17.1, "grade": 2 },
+        { "id": "consumer-confidence", "position": 58.1, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 90.7, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 68.9, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 1.6, "grade": 1 },
+        { "id": "inflation", "position": 37.6, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2020-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 43.9, "grade": 3 },
+        { "id": "industrial-production", "position": 64.0, "grade": 4 },
+        { "id": "capital-goods-production", "position": 42.5, "grade": 3 },
+        { "id": "household-consumption", "position": 46.7, "grade": 3 },
+        { "id": "unemployment-rate", "position": 91.9, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 21.4, "grade": 2 },
+        { "id": "consumer-confidence", "position": 63.0, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 92.5, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 64.0, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 8.1, "grade": 1 },
+        { "id": "inflation", "position": 45.7, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2021-Q1",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 45.8, "grade": 3 },
+        { "id": "industrial-production", "position": 62.1, "grade": 4 },
+        { "id": "capital-goods-production", "position": 33.9, "grade": 3 },
+        { "id": "household-consumption", "position": 35.5, "grade": 3 },
+        { "id": "unemployment-rate", "position": 97.5, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 26.4, "grade": 2 },
+        { "id": "consumer-confidence", "position": 68.3, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 93.5, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 58.7, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 14.3, "grade": 2 },
+        { "id": "inflation", "position": 52.8, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2021-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 7, "worse": 4, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 58.9, "grade": 4 },
+        { "id": "industrial-production", "position": 59.9, "grade": 4 },
+        { "id": "capital-goods-production", "position": 30.1, "grade": 3 },
+        { "id": "household-consumption", "position": 36.4, "grade": 3 },
+        { "id": "unemployment-rate", "position": 99.1, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 32.3, "grade": 3 },
+        { "id": "consumer-confidence", "position": 73.6, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 98.1, "grade": 6 },
+        { "id": "doubtful-loans-ratio", "position": 52.8, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 20.8, "grade": 2 },
+        { "id": "inflation", "position": 59.9, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2021-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 4, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 61.7, "grade": 4 },
+        { "id": "industrial-production", "position": 57.1, "grade": 4 },
+        { "id": "capital-goods-production", "position": 27.3, "grade": 2 },
+        { "id": "household-consumption", "position": 24.3, "grade": 2 },
+        { "id": "unemployment-rate", "position": 96.3, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 37.6, "grade": 3 },
+        { "id": "consumer-confidence", "position": 78.3, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 88.8, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 47.2, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 27.3, "grade": 2 },
+        { "id": "inflation", "position": 67.7, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2021-Q4",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 5, "worse": 4, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 74.8, "grade": 5 },
+        { "id": "industrial-production", "position": 54.3, "grade": 4 },
+        { "id": "capital-goods-production", "position": 24.2, "grade": 2 },
+        { "id": "household-consumption", "position": 26.2, "grade": 2 },
+        { "id": "unemployment-rate", "position": 91.0, "grade": 6 },
+        { "id": "construction-employment-expectations", "position": 43.2, "grade": 3 },
+        { "id": "consumer-confidence", "position": 82.6, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 89.7, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 42.2, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 33.9, "grade": 3 },
+        { "id": "inflation", "position": 75.5, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2022-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 76.6, "grade": 5 },
+        { "id": "industrial-production", "position": 53.4, "grade": 4 },
+        { "id": "capital-goods-production", "position": 36.6, "grade": 3 },
+        { "id": "household-consumption", "position": 16.8, "grade": 2 },
+        { "id": "unemployment-rate", "position": 77.0, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 59.6, "grade": 4 },
+        { "id": "consumer-confidence", "position": 96.6, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 80.4, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 25.5, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 31.4, "grade": 3 },
+        { "id": "inflation", "position": 72.0, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2022-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 80.4, "grade": 5 },
+        { "id": "industrial-production", "position": 50.3, "grade": 4 },
+        { "id": "capital-goods-production", "position": 35.4, "grade": 3 },
+        { "id": "household-consumption", "position": 8.4, "grade": 1 },
+        { "id": "unemployment-rate", "position": 72.4, "grade": 5 },
+        { "id": "construction-employment-expectations", "position": 65.5, "grade": 4 },
+        { "id": "consumer-confidence", "position": 99.7, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 71.0, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 19.6, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 37.6, "grade": 3 },
+        { "id": "inflation", "position": 79.8, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2022-Q3",
+      "counts": { "good": 6, "bad": 5, "with_position": 11, "better": 6, "worse": 5, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 93.5, "grade": 6 },
+        { "id": "industrial-production", "position": 46.9, "grade": 3 },
+        { "id": "capital-goods-production", "position": 32.9, "grade": 3 },
+        { "id": "household-consumption", "position": 9.3, "grade": 1 },
+        { "id": "unemployment-rate", "position": 67.7, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 70.5, "grade": 5 },
+        { "id": "consumer-confidence", "position": 98.1, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 72.0, "grade": 5 },
+        { "id": "doubtful-loans-ratio", "position": 14.3, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 44.7, "grade": 3 },
+        { "id": "inflation", "position": 86.6, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2022-Q4",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 5, "worse": 5, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 95.3, "grade": 6 },
+        { "id": "industrial-production", "position": 45.7, "grade": 3 },
+        { "id": "capital-goods-production", "position": 27.6, "grade": 2 },
+        { "id": "household-consumption", "position": 0.9, "grade": 1 },
+        { "id": "unemployment-rate", "position": 62.7, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 76.1, "grade": 5 },
+        { "id": "consumer-confidence", "position": 92.5, "grade": 6 },
+        { "id": "capacity-utilisation", "position": 63.6, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 9.6, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 52.5, "grade": 4 },
+        { "id": "inflation", "position": 95.3, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2023-Q1",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 96.3, "grade": 6 },
+        { "id": "industrial-production", "position": 32.9, "grade": 3 },
+        { "id": "capital-goods-production", "position": 13.4, "grade": 2 },
+        { "id": "household-consumption", "position": 1.9, "grade": 1 },
+        { "id": "unemployment-rate", "position": 57.8, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 82.0, "grade": 5 },
+        { "id": "consumer-confidence", "position": 86.6, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 53.3, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 4.3, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 59.9, "grade": 4 },
+        { "id": "inflation", "position": 92.9, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2023-Q2",
+      "counts": { "good": 7, "bad": 4, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 97.2, "grade": 6 },
+        { "id": "industrial-production", "position": 29.8, "grade": 2 },
+        { "id": "capital-goods-production", "position": 9.6, "grade": 1 },
+        { "id": "household-consumption", "position": 13.1, "grade": 2 },
+        { "id": "unemployment-rate", "position": 53.4, "grade": 4 },
+        { "id": "construction-employment-expectations", "position": 87.6, "grade": 5 },
+        { "id": "consumer-confidence", "position": 80.1, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 54.2, "grade": 4 },
+        { "id": "doubtful-loans-ratio", "position": 0.9, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 66.8, "grade": 4 },
+        { "id": "inflation", "position": 98.8, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2023-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 88.8, "grade": 5 },
+        { "id": "industrial-production", "position": 26.4, "grade": 2 },
+        { "id": "capital-goods-production", "position": 5.9, "grade": 1 },
+        { "id": "household-consumption", "position": 15.9, "grade": 2 },
+        { "id": "unemployment-rate", "position": 48.8, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 92.9, "grade": 6 },
+        { "id": "consumer-confidence", "position": 73.0, "grade": 5 },
+        { "id": "capacity-utilisation", "position": 43.9, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 6.2, "grade": 1 },
+        { "id": "ten-year-bond-yield", "position": 74.5, "grade": 5 },
+        { "id": "inflation", "position": 91.0, "grade": 6 }
+      ]
+    },
+    {
+      "period": "2023-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 78.5, "grade": 5 },
+        { "id": "industrial-production", "position": 23.0, "grade": 2 },
+        { "id": "capital-goods-production", "position": 2.8, "grade": 1 },
+        { "id": "household-consumption", "position": 17.8, "grade": 2 },
+        { "id": "unemployment-rate", "position": 43.8, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 97.2, "grade": 6 },
+        { "id": "consumer-confidence", "position": 66.1, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 34.6, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 13.4, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 82.9, "grade": 5 },
+        { "id": "inflation", "position": 84.8, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2024-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 79.4, "grade": 5 },
+        { "id": "industrial-production", "position": 18.9, "grade": 2 },
+        { "id": "capital-goods-production", "position": 0.6, "grade": 1 },
+        { "id": "household-consumption", "position": 29.0, "grade": 2 },
+        { "id": "unemployment-rate", "position": 38.2, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 90.4, "grade": 6 },
+        { "id": "consumer-confidence", "position": 59.3, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 35.5, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 20.2, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 91.3, "grade": 6 },
+        { "id": "inflation", "position": 80.1, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2024-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 68.2, "grade": 4 },
+        { "id": "industrial-production", "position": 14.9, "grade": 2 },
+        { "id": "capital-goods-production", "position": 8.1, "grade": 1 },
+        { "id": "household-consumption", "position": 30.8, "grade": 3 },
+        { "id": "unemployment-rate", "position": 31.7, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 83.2, "grade": 5 },
+        { "id": "consumer-confidence", "position": 51.6, "grade": 4 },
+        { "id": "capacity-utilisation", "position": 22.4, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 28.0, "grade": 2 },
+        { "id": "ten-year-bond-yield", "position": 98.1, "grade": 6 },
+        { "id": "inflation", "position": 74.8, "grade": 5 }
+      ]
+    },
+    {
+      "period": "2024-Q3",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 4, "worse": 7, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 69.2, "grade": 4 },
+        { "id": "industrial-production", "position": 11.2, "grade": 2 },
+        { "id": "capital-goods-production", "position": 42.9, "grade": 3 },
+        { "id": "household-consumption", "position": 45.8, "grade": 3 },
+        { "id": "unemployment-rate", "position": 25.2, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 75.5, "grade": 5 },
+        { "id": "consumer-confidence", "position": 43.8, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 23.4, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 35.7, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 99.4, "grade": 6 },
+        { "id": "inflation", "position": 68.6, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2024-Q4",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 6, "same": 2, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 57.9, "grade": 4 },
+        { "id": "industrial-production", "position": 24.2, "grade": 2 },
+        { "id": "capital-goods-production", "position": 91.3, "grade": 6 },
+        { "id": "household-consumption", "position": 48.6, "grade": 3 },
+        { "id": "unemployment-rate", "position": 6.5, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 79.2, "grade": 5 },
+        { "id": "consumer-confidence", "position": 47.5, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 10.3, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 31.7, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 84.8, "grade": 5 },
+        { "id": "inflation", "position": 52.5, "grade": 4 }
+      ]
+    },
+    {
+      "period": "2025-Q1",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 49.5, "grade": 3 },
+        { "id": "industrial-production", "position": 17.7, "grade": 2 },
+        { "id": "capital-goods-production", "position": 99.4, "grade": 6 },
+        { "id": "household-consumption", "position": 52.3, "grade": 4 },
+        { "id": "unemployment-rate", "position": 1.2, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 71.7, "grade": 5 },
+        { "id": "consumer-confidence", "position": 40.1, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 0.9, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 39.4, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 78.9, "grade": 5 },
+        { "id": "inflation", "position": 46.9, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2025-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 50.5, "grade": 4 },
+        { "id": "industrial-production", "position": 11.5, "grade": 2 },
+        { "id": "capital-goods-production", "position": 98.1, "grade": 6 },
+        { "id": "household-consumption", "position": 65.4, "grade": 4 },
+        { "id": "unemployment-rate", "position": 0.6, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 64.3, "grade": 4 },
+        { "id": "consumer-confidence", "position": 32.6, "grade": 3 },
+        { "id": "capacity-utilisation", "position": 8.4, "grade": 1 },
+        { "id": "doubtful-loans-ratio", "position": 46.9, "grade": 3 },
+        { "id": "ten-year-bond-yield", "position": 72.7, "grade": 5 },
+        { "id": "inflation", "position": 41.3, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2025-Q3",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 3, "worse": 7, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 39.3, "grade": 3 },
+        { "id": "industrial-production", "position": 13.7, "grade": 2 },
+        { "id": "capital-goods-production", "position": 96.9, "grade": 6 },
+        { "id": "household-consumption", "position": 67.3, "grade": 4 },
+        { "id": "unemployment-rate", "position": 7.1, "grade": 1 },
+        { "id": "construction-employment-expectations", "position": 56.8, "grade": 4 },
+        { "id": "consumer-confidence", "position": 25.2, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 12.1, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 54.3, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 67.1, "grade": 4 },
+        { "id": "inflation", "position": 35.4, "grade": 3 }
+      ]
+    },
+    {
+      "period": "2025-Q4",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 4, "worse": 6, "same": 1, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 28.0, "grade": 2 },
+        { "id": "industrial-production", "position": 24.5, "grade": 2 },
+        { "id": "capital-goods-production", "position": 77.6, "grade": 5 },
+        { "id": "household-consumption", "position": 70.1, "grade": 5 },
+        { "id": "unemployment-rate", "position": 15.5, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 49.1, "grade": 3 },
+        { "id": "consumer-confidence", "position": 18.0, "grade": 2 },
+        { "id": "capacity-utilisation", "position": 15.9, "grade": 2 },
+        { "id": "doubtful-loans-ratio", "position": 61.5, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 62.1, "grade": 4 },
+        { "id": "inflation", "position": 29.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2026-Q1",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 29.9, "grade": 2 },
+        { "id": "industrial-production", "position": 52.2, "grade": 4 },
+        { "id": "capital-goods-production", "position": 73.9, "grade": 5 },
+        { "id": "household-consumption", "position": 83.2, "grade": 5 },
+        { "id": "unemployment-rate", "position": 24.5, "grade": 2 },
+        { "id": "construction-employment-expectations", "position": 41.9, "grade": 3 },
+        { "id": "consumer-confidence", "position": 9.6, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 30.8, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 68.9, "grade": 4 },
+        { "id": "ten-year-bond-yield", "position": 56.5, "grade": 4 },
+        { "id": "inflation", "position": 24.8, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2026-Q2",
+      "counts": { "good": 5, "bad": 6, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 18.7, "grade": 2 },
+        { "id": "industrial-production", "position": 82.6, "grade": 5 },
+        { "id": "capital-goods-production", "position": 70.5, "grade": 5 },
+        { "id": "household-consumption", "position": 86.9, "grade": 5 },
+        { "id": "unemployment-rate", "position": 33.5, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 34.5, "grade": 3 },
+        { "id": "consumer-confidence", "position": 1.9, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 33.6, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 77.0, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 50.6, "grade": 4 },
+        { "id": "inflation", "position": 19.3, "grade": 2 }
+      ]
+    },
+    {
+      "period": "2026-Q3",
+      "counts": { "good": 4, "bad": 7, "with_position": 11, "better": 5, "worse": 6, "same": 0, "with_trend": 11 },
+      "indicators": [
+        { "id": "gdp", "position": 6.5, "grade": 1 },
+        { "id": "industrial-production", "position": 93.8, "grade": 6 },
+        { "id": "capital-goods-production", "position": 67.1, "grade": 4 },
+        { "id": "household-consumption", "position": 88.8, "grade": 5 },
+        { "id": "unemployment-rate", "position": 41.6, "grade": 3 },
+        { "id": "construction-employment-expectations", "position": 26.4, "grade": 2 },
+        { "id": "consumer-confidence", "position": 3.4, "grade": 1 },
+        { "id": "capacity-utilisation", "position": 36.4, "grade": 3 },
+        { "id": "doubtful-loans-ratio", "position": 84.8, "grade": 5 },
+        { "id": "ten-year-bond-yield", "position": 45.3, "grade": 3 },
+        { "id": "inflation", "position": 13.4, "grade": 2 }
+      ]
+    }
+  ]
+}

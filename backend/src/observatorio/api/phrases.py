@@ -1,9 +1,11 @@
-"""The sentences of the front page, in Spanish and ready to show (P12).
+"""The sentences that the API writes, in Spanish and ready to show (P12).
 
-The only place for them: headlines (4.4) and rarity phrases (4.3) of
-docs/diseno/especificacion-pantallas.md; the tests compare them. They are fixed
-sentences with gaps: {X} is the change without its sign, {N} the level and {P}
-the period. Which indicator is shown is decided by analytics/front_page.py.
+The only place for them. Those of the front page are the headlines (4.4) and
+rarity phrases (4.3) of docs/diseno/especificacion-pantallas.md; the tests
+compare them. They are fixed sentences with gaps: {X} is the change without its
+sign, {N} the level and {P} the period. Which indicator is shown is decided by
+analytics/front_page.py. Those of GET /situation, at the end, are in section 13
+of docs/datos/especificacion-cuadro.md.
 """
 
 from collections.abc import Mapping
@@ -15,6 +17,7 @@ from typing import Final
 from observatorio.analytics.front_page import ChangeKind
 from observatorio.analytics.rounding import round_half_away
 from observatorio.analytics.series import Frequency
+from observatorio.analytics.situation import Counts
 from observatorio.api.definitions import Definition
 from observatorio.api.indicator_models import IndicatorId
 
@@ -232,3 +235,114 @@ def _period(period: date, frequency: Frequency) -> str:
     if frequency is Frequency.MONTHLY:
         return f"{_MONTHS[period.month - 1]} de {period.year}"
     return f"{_QUARTERS[(period.month - 1) // 3]} trimestre de {period.year}"
+
+
+# --- GET /situation ---
+
+# Of the grades 1 to 6, in order.
+GRADE_TEXTS: Final = ("Muy mal", "Mal", "Algo mal", "Algo bien", "Bien", "Muy bien")
+
+# Fixed: they do not change if the source revises the data.
+CRISIS_HEADLINES: Final[Mapping[str, str]] = {
+    "2008": "Antes de la crisis de 2008, casi todo iba ya a peor",
+    "2012": "Antes de la crisis de 2012, la economía seguía tocada",
+    "2020": "Antes de la crisis de 2020, no había una señal clara",
+}
+
+
+def situation_headline(counts: Counts) -> str | None:
+    """How many are good and where they go; None if either is not known."""
+    if not counts.with_position or not counts.with_trend:
+        return None
+    level = _sign(counts.good - counts.bad)
+    direction = _sign(counts.better - counts.worse)
+    first = {1: "Más de la mitad", 0: "La mitad", -1: "Menos de la mitad"}[level]
+    second = {
+        1: "son más los que mejoran",
+        0: "mejoran tantos como empeoran",
+        -1: "son más los que empeoran",
+    }[direction]
+    link = "pero" if level * direction < 0 else "y"
+    return f"{first} está bien, {link} {second}"
+
+
+@dataclass(frozen=True)
+class _Tense:
+    """The verbs of a summary: each one for one indicator and for several."""
+
+    are: tuple[str, str]
+    have_gone: tuple[str, str]
+    stay: tuple[str, str]
+    in_a_year: str
+
+
+_NOW: Final = _Tense(
+    are=("está", "están"),
+    have_gone=("ha ido", "han ido"),
+    stay=("sigue", "siguen"),
+    in_a_year="En el último año",
+)
+_THEN: Final = _Tense(
+    are=("estaba", "estaban"),
+    have_gone=("había ido", "habían ido"),
+    stay=("seguía", "seguían"),
+    in_a_year="En un año",
+)
+
+
+def situation_summary(counts: Counts, crisis: str | None = None) -> str | None:
+    """The counts in words, now or just before that crisis; None without data."""
+    if not counts.with_position:
+        return None
+    tense = _NOW if crisis is None else _THEN
+    sentence = _how_many_are_good(counts, tense)
+    if crisis is None:
+        sentence = sentence[0].upper() + sentence[1:]
+    else:
+        sentence = f"Justo antes de la crisis de {crisis}, {sentence}"
+    if not counts.with_trend:
+        return sentence
+    return f"{sentence} {tense.in_a_year}, {_where_they_go(counts, tense)}"
+
+
+def _how_many_are_good(counts: Counts, tense: _Tense) -> str:
+    place = "en la mitad buena de su historia."
+    if counts.with_position == 1:
+        verb = tense.are[0] if counts.good else f"no {tense.are[0]}"
+        return f"el único indicador con dato {verb} {place}"
+    return (
+        f"{_number(counts.good)} de los {counts.with_position} indicadores "
+        f"{_verb(counts.good, tense.are)} {place}"
+    )
+
+
+def _where_they_go(counts: Counts, tense: _Tense) -> str:
+    if counts.with_trend == 1:
+        what = f"{tense.stay[0]} casi igual"
+        if not counts.same:
+            what = f"{tense.have_gone[0]} a {'mejor' if counts.better else 'peor'}"
+        return f"el único que se puede comparar {what}."
+    # Said only if it is not the total of the first sentence.
+    total = (
+        ""
+        if counts.with_trend == counts.with_position
+        else f"de los {counts.with_trend} que se pueden comparar, "
+    )
+    return (
+        f"{total}{_number(counts.worse)} {_verb(counts.worse, tense.have_gone)} "
+        f"a peor, {_number(counts.better)} a mejor y {_number(counts.same)} "
+        f"{_verb(counts.same, tense.stay)} casi igual."
+    )
+
+
+def _number(amount: int) -> str:
+    return str(amount) if amount else "ninguno"
+
+
+def _verb(amount: int, forms: tuple[str, str]) -> str:
+    """ "ninguno" goes with the singular."""
+    return forms[amount > 1]
+
+
+def _sign(amount: int) -> int:
+    return (amount > 0) - (amount < 0)

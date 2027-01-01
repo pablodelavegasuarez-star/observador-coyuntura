@@ -4,12 +4,16 @@
 export interface ApiSchemas {
   Change: Change;
   ComparisonResult: ComparisonResult;
+  CrisisSituation: CrisisSituation;
   ErrorResponse: ErrorResponse;
   FrontPageResponse: FrontPageResponse;
+  GradeText: GradeText;
   HealthResponse: HealthResponse;
   IndicatorListResponse: IndicatorListResponse;
+  IndicatorSituation: IndicatorSituation;
   IndicatorSource: IndicatorSource;
   IndicatorSummary: IndicatorSummary;
+  JudgedIndicator: JudgedIndicator;
   LatestUpdate: LatestUpdate;
   Lead: Lead;
   MonthlyCrisisComparison: MonthlyCrisisComparison;
@@ -20,6 +24,9 @@ export interface ApiSchemas {
   MonthlyMomentsResponse: MonthlyMomentsResponse;
   MonthlyObservation: MonthlyObservation;
   MonthlyRecord: MonthlyRecord;
+  NotJudgedIndicator: NotJudgedIndicator;
+  QuarterPosition: QuarterPosition;
+  QuarterSituation: QuarterSituation;
   QuarterlyCrisisComparison: QuarterlyCrisisComparison;
   QuarterlyCurrent: QuarterlyCurrent;
   QuarterlyEpisode: QuarterlyEpisode;
@@ -28,6 +35,9 @@ export interface ApiSchemas {
   QuarterlyMomentsResponse: QuarterlyMomentsResponse;
   QuarterlyObservation: QuarterlyObservation;
   QuarterlyRecord: QuarterlyRecord;
+  SituationCounts: SituationCounts;
+  SituationResponse: SituationResponse;
+  TodaySituation: TodaySituation;
   UnusualIndicator: UnusualIndicator;
 }
 /**
@@ -51,6 +61,61 @@ export interface ComparisonResult {
   current: number | null;
   difference: number | null;
   unit: "%" | "p. p." | "puntos";
+}
+/**
+ * Just before one crisis: the reference point of its episode.
+ */
+export interface CrisisSituation {
+  label: string;
+  headline: string;
+  summary: string | null;
+  counts: SituationCounts;
+  indicators: IndicatorSituation[];
+}
+/**
+ * How many indicators are in each state, with their two totals.
+ */
+export interface SituationCounts {
+  good: number;
+  bad: number;
+  with_position: number;
+  better: number;
+  worse: number;
+  same: number;
+  with_trend: number;
+}
+/**
+ * One indicator at one moment; null means "no data".
+ */
+export interface IndicatorSituation {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  period: string;
+  value: number | null;
+  position: number | null;
+  position_year_before: number | null;
+  position_change: number | null;
+  is_good: boolean | null;
+  trend: ("better" | "worse" | "same") | null;
+  grade: number | null;
+  grade_text: string | null;
 }
 /**
  * Body of every error, without internal details.
@@ -161,6 +226,13 @@ export interface LatestUpdate {
   first_captured_on: string;
 }
 /**
+ * One grade of the position, for the legend.
+ */
+export interface GradeText {
+  grade: number;
+  text: string;
+}
+/**
  * Body returned by the health check endpoint.
  */
 export interface HealthResponse {
@@ -209,6 +281,38 @@ export interface IndicatorSource {
   url: string;
   updated_on: string | null;
   fetched_on: string;
+}
+/**
+ * What is measured of an indicator and which way is better.
+ */
+export interface JudgedIndicator {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  name: string;
+  frequency: "M" | "Q";
+  measure: "level" | "yearly_change";
+  unit: string;
+  decimals: number;
+  calculated: boolean;
+  better: "higher" | "lower" | "closer_to_target";
+  target: number | null;
 }
 /**
  * Comparisons of a monthly series with the time before one crisis.
@@ -340,6 +444,65 @@ export interface MonthlyRecord {
   is_current: boolean;
 }
 /**
+ * A main indicator without a known good or bad direction.
+ */
+export interface NotJudgedIndicator {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  name: string;
+}
+/**
+ * One indicator in one quarter: its last month, if it is monthly.
+ */
+export interface QuarterPosition {
+  id:
+    | "gdp"
+    | "industrial-production"
+    | "capital-goods-production"
+    | "household-consumption"
+    | "unemployment-rate"
+    | "construction-employment-expectations"
+    | "consumer-confidence"
+    | "capacity-utilisation"
+    | "household-debt"
+    | "household-financing-growth"
+    | "household-saving-rate"
+    | "doubtful-loans-ratio"
+    | "home-sales"
+    | "ten-year-bond-yield"
+    | "inflation"
+    | "unemployment-rate-men"
+    | "unemployment-rate-women"
+    | "unemployment-rate-under-25";
+  position: number | null;
+  grade: number | null;
+}
+/**
+ * One quarter of the history.
+ */
+export interface QuarterSituation {
+  period: string;
+  counts: SituationCounts;
+  indicators: QuarterPosition[];
+}
+/**
  * Comparisons of a quarterly series with the time before one crisis.
  */
 export interface QuarterlyCrisisComparison {
@@ -467,4 +630,29 @@ export interface QuarterlyMomentsResponse {
 export interface QuarterlyRecord {
   period: string;
   is_current: boolean;
+}
+/**
+ * Body of GET /situation.
+ */
+export interface SituationResponse {
+  indicators: JudgedIndicator[];
+  not_judged: NotJudgedIndicator[];
+  /**
+   * @minItems 6
+   * @maxItems 6
+   */
+  grades: [GradeText, GradeText, GradeText, GradeText, GradeText, GradeText];
+  episodes: QuarterlyEpisode[];
+  today: TodaySituation;
+  before_crises: CrisisSituation[];
+  quarters: QuarterSituation[];
+}
+/**
+ * The last period of each indicator.
+ */
+export interface TodaySituation {
+  headline: string | null;
+  summary: string | null;
+  counts: SituationCounts;
+  indicators: IndicatorSituation[];
 }

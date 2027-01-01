@@ -16,6 +16,7 @@ from observatorio.api.indicator_models import ErrorResponse
 
 INDICATORS_PATH: Final = "/indicators"
 FRONT_PAGE_PATH: Final = "/front-page"
+SITUATION_PATH: Final = "/situation"
 NOT_ALLOWED: Final = "Operación no permitida."
 NOT_FOUND: Final = "Indicador no encontrado."
 UNKNOWN_PARAMETER: Final = "Parámetro desconocido."
@@ -60,7 +61,7 @@ async def contract_errors(request: Request, error: Exception) -> Response:
     details: dict[int, str] = {}
     if path == INDICATORS_PATH or path.startswith(f"{INDICATORS_PATH}/"):
         details = {404: NOT_FOUND, 405: NOT_ALLOWED}
-    elif path in (FRONT_PAGE_PATH, f"{FRONT_PAGE_PATH}/"):
+    elif path.removesuffix("/") in (FRONT_PAGE_PATH, SITUATION_PATH):
         details = {405: NOT_ALLOWED}
     detail = details.get(error.status_code)
     if detail is not None:

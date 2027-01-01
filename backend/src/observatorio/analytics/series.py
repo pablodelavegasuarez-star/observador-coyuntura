@@ -75,6 +75,11 @@ def shift_months(period: date, months: int) -> date:
     return date(total // 12, total % 12 + 1, 1)
 
 
+def end_of_quarter(quarter: date, frequency: Frequency) -> date:
+    """The last month of the quarter, or the quarter itself."""
+    return shift_months(quarter, 3 - frequency.months)
+
+
 def every_period_since_2000(series: Series) -> Series:
     """The series from 2000 (rule R5) to its last period, without gaps.
 

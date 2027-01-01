@@ -24,7 +24,7 @@ La API está desplegada en Render, en el plan gratuito (ver [ADR-001](docs/adr/A
 
 - Estado del servicio: <https://observatorio-pensiones-api.onrender.com/health>
 - Documentación interactiva: <https://observatorio-pensiones-api.onrender.com/docs>
-- Indicadores: `GET /indicators` (la lista de los 18) y `GET /indicators/{id}`; qué destaca la portada: `GET /front-page`. Según el [contrato](docs/api/contrato-indicadores.md)
+- Indicadores: `GET /indicators` (la lista de los 18) y `GET /indicators/{id}`; qué destaca la portada: `GET /front-page`; qué indicadores están bien o mal y cuáles van a mejor o a peor: `GET /situation`. Según el [contrato](docs/api/contrato-indicadores.md)
 
 La URL conserva el nombre anterior del proyecto (ver [ADR-005](docs/adr/ADR-005-cambio-de-producto.md)).
 
