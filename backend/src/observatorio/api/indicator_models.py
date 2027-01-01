@@ -53,6 +53,9 @@ Adjustment = Literal[
 ]
 ChangeUnitText = Literal["%", "p. p.", "puntos"]
 ComparisonBasisText = Literal["point", "average"]
+# What the main figure of an indicator measures.
+MainMeasureName = Literal["level", "yearly_change", "average"]
+SourceName = Literal["Eurostat", "INE", "Banco de España"]
 
 # "2026-10": a full date could change month with the browser's time zone.
 Month = Annotated[str, Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
@@ -167,7 +170,7 @@ class QuarterlyEpisode(ContractModel):
 class IndicatorSource(ContractModel):
     """Source of the level; the dates are calendar days in Madrid."""
 
-    name: Literal["Eurostat", "INE", "Banco de España"]
+    name: SourceName
     series_code: str
     url: Annotated[str, Field(pattern=r"^https://")]
     # Null if the source does not publish it (Banco de España, V4).

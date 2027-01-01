@@ -1,0 +1,107 @@
+{
+  "lead": {
+    "id": "gdp",
+    "headline": "El PIB crece un 1,8 % en el tercer trimestre de 2026",
+    "change": "quarterly_change"
+  },
+  "unusual": [
+    {
+      "id": "household-debt",
+      "change": "yearly_change",
+      "phrase": "Ninguna bajada mayor desde 2001"
+    },
+    {
+      "id": "home-sales",
+      "change": "yearly_change",
+      "phrase": "Ninguna bajada mayor desde 2008"
+    },
+    {
+      "id": "inflation",
+      "change": "monthly_change",
+      "phrase": "Subió más que en el 99,6 % de los meses desde 2007"
+    }
+  ],
+  "latest_updates": [
+    {
+      "id": "gdp",
+      "headline": "El PIB crece un 1,8 % en el tercer trimestre de 2026",
+      "first_captured_on": "2026-12-23"
+    },
+    {
+      "id": "inflation",
+      "headline": "La inflación sube al 3,4 % en octubre de 2026",
+      "first_captured_on": "2026-12-23"
+    },
+    {
+      "id": "unemployment-rate",
+      "headline": "El paro se mantiene en el 20,4 % en octubre de 2026",
+      "first_captured_on": "2026-12-23"
+    },
+    {
+      "id": "household-debt",
+      "headline": "La deuda de los hogares baja en un año, hasta el 50,1 % del PIB",
+      "first_captured_on": "2026-12-23"
+    },
+    {
+      "id": "home-sales",
+      "headline": "Las ventas de viviendas caen un 7,3 % en un año",
+      "first_captured_on": "2026-12-23"
+    }
+  ],
+  "questions": [
+    {
+      "id": "gdp",
+      "question": "¿Crece la economía?",
+      "answer": "Sí",
+      "year_before": {
+        "period": "2025-Q3",
+        "value": 2.1
+      }
+    },
+    {
+      "id": "unemployment-rate",
+      "question": "¿Hay más paro?",
+      "answer": "Casi igual",
+      "year_before": {
+        "period": "2025-10",
+        "value": 20.3
+      }
+    },
+    {
+      "id": "inflation",
+      "question": "¿Hay más inflación?",
+      "answer": "Sí",
+      "year_before": {
+        "period": "2025-10",
+        "value": 2.2
+      }
+    },
+    {
+      "id": "home-sales",
+      "question": "¿Se venden más casas?",
+      "answer": "No",
+      "year_before": {
+        "period": "2025-10",
+        "value": 55000.0
+      }
+    },
+    {
+      "id": "household-debt",
+      "question": "¿Pesa más la deuda de las familias?",
+      "answer": "No",
+      "year_before": {
+        "period": "2025-Q3",
+        "value": 52.9
+      }
+    },
+    {
+      "id": "consumer-confidence",
+      "question": "¿Están más animadas las familias?",
+      "answer": "Igual",
+      "year_before": {
+        "period": "2025-10",
+        "value": 9.9
+      }
+    }
+  ]
+}

@@ -32,5 +32,25 @@
       "headline": "El interés del bono a 10 años sube en un año, hasta el 3,24 %",
       "first_captured_on": "2026-12-23"
     }
+  ],
+  "questions": [
+    {
+      "id": "inflation",
+      "question": "¿Hay más inflación?",
+      "answer": "No",
+      "year_before": {
+        "period": "2025-11",
+        "value": 3.1
+      }
+    },
+    {
+      "id": "home-sales",
+      "question": "¿Se venden más casas?",
+      "answer": "No",
+      "year_before": {
+        "period": "2025-10",
+        "value": 51000.0
+      }
+    }
   ]
 }

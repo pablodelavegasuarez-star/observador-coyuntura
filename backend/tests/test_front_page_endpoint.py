@@ -2,7 +2,9 @@
 
 Contract: docs/api/contrato-indicadores.md. All the data is made up. "Case n"
 is the row n of the 15 cases validated by Pablo on 2026-12-28; those that only
-need the rule are in test_analytics_front_page.py.
+need the rule are in test_analytics_front_page.py. The cases of the questions
+are those validated on 2027-01-01, and their rule is tested in
+test_analytics_questions.py.
 """
 
 from collections.abc import Iterator
@@ -12,15 +14,17 @@ from typing import Any
 
 import pytest
 from conftest import local_test_database_url
-from contract_helpers import load
+from contract_helpers import API_DOCS, DOCS, load, table
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event
 from stored_helpers import Values, history, ingest
 
+from observatorio.analytics.series import Frequency
 from observatorio.api import front_page
 from observatorio.api.definitions import DEFINITIONS, Definition
 from observatorio.api.front_page_models import FrontPageResponse
 from observatorio.api.main import create_app
+from observatorio.api.phrases import ANSWERS, QUESTIONS
 from observatorio.storage import database
 from observatorio.storage.database import DATABASE_URL_VARIABLE
 
@@ -270,7 +274,28 @@ def test_no_indicator_has_data_in_its_last_period(
     for indicator in ("inflation", "home-sales"):
         publish(clean_engine, indicator, LOADED, 30, last=None)
 
-    assert ask(client) == {"lead": None, "unusual": [], "latest_updates": []}
+    body = ask(client)
+    assert [q.pop("year_before")["period"] for q in body["questions"]] == [
+        "2024-06",
+        "2024-06",
+    ]
+    assert body == {
+        "lead": None,
+        "unusual": [],
+        "latest_updates": [],
+        "questions": [
+            {
+                "id": "inflation",
+                "question": "¿Hay más inflación?",
+                "answer": "Sin dato",
+            },
+            {
+                "id": "home-sales",
+                "question": "¿Se venden más casas?",
+                "answer": "Sin dato",
+            },
+        ],
+    }
 
 
 def test_cases_14_and_15_only_two_with_a_percentile(
@@ -383,6 +408,200 @@ def test_example_of_the_contract(client: TestClient, clean_engine: Engine) -> No
 
     FrontPageResponse.model_validate_json(client.get(URL).text)
     assert ask(client) == document
+
+
+# --- The questions (4.7) ---
+
+
+def questions(client: TestClient) -> dict[str, dict[str, Any]]:
+    return {q["id"]: q for q in ask(client)["questions"]}
+
+
+def test_questions_and_answers_are_those_of_the_specification() -> None:
+    screens = (DOCS / "diseno" / "especificacion-pantallas.md").read_text(
+        encoding="utf-8"
+    )
+    names = {d.texts.name: d.id for d in MAIN}
+
+    assert [[names[row[1]], row[0]] for row in table(screens, "Pregunta")] == [
+        [indicator, question] for indicator, question in QUESTIONS.items()
+    ]
+    section = screens.partition("### 4.7 ")[2].partition("\n## ")[0]
+    for answer in ANSWERS.values():
+        assert f"«{answer}»" in section
+
+
+@pytest.mark.parametrize("missing", [None, *QUESTIONS])
+def test_questions_case_9_the_others_are_asked_in_order(
+    client: TestClient,
+    clean_engine: Engine,
+    caplog: pytest.LogCaptureFixture,
+    missing: str | None,
+) -> None:
+    for indicator in reversed(list(QUESTIONS)):
+        if indicator != missing:
+            publish(clean_engine, indicator, LOADED, 30)
+
+    asked = [q["id"] for q in ask(client)["questions"]]
+
+    assert asked == [i for i in QUESTIONS if i != missing]
+    assert (f"Front page without {missing}: series" in caplog.text) is (
+        missing is not None
+    )
+
+
+@pytest.mark.parametrize(
+    ("published", "answer"),
+    [
+        pytest.param("0.04", "No, sigue igual", id="case 1"),
+        pytest.param("0.1", "Sí", id="case 2, up"),
+        pytest.param("-0.1", "No", id="case 2, down"),
+        pytest.param(None, "Sin dato", id="no data"),
+    ],
+)
+def test_gdp_looks_at_the_published_change(
+    client: TestClient, clean_engine: Engine, published: str | None, answer: str
+) -> None:
+    """The levels go up and down by more: they are not used."""
+    gdp = BY_ID["gdp"]
+    publish(clean_engine, "gdp", LOADED, 30)
+    assert gdp.yearly_change is not None
+    changes = history(gdp, 30)
+    periods = list(changes)
+    changes |= {periods[-5]: "2.44", periods[-1]: published}
+    code = gdp.series_codes[2]
+    ingest(clean_engine, gdp, changes, LOADED, code)
+
+    assert questions(client)["gdp"] == {
+        "id": "gdp",
+        "question": "¿Crece la economía?",
+        "answer": answer,
+        "year_before": {"period": periods[-5], "value": 2.4},
+    }
+
+
+def test_gdp_needs_no_figure_of_the_year_before(
+    client: TestClient, clean_engine: Engine
+) -> None:
+    gdp = BY_ID["gdp"]
+    publish(clean_engine, "gdp", LOADED, 30)
+    changes = history(gdp, 30)
+    periods = list(changes)
+    changes[periods[-5]] = None
+    ingest(clean_engine, gdp, changes, LOADED, gdp.series_codes[2])
+
+    found = questions(client)["gdp"]
+
+    assert found["answer"] == "Sí"
+    assert found["year_before"] == {"period": periods[-5], "value": None}
+
+
+@pytest.mark.parametrize(
+    ("indicator", "before", "now", "answer"),
+    [
+        pytest.param("consumer-confidence", "-1.1", "-1.1", "Igual", id="case 3"),
+        pytest.param("unemployment-rate", "104", "104.04", "Igual", id="case 6"),
+        pytest.param("household-debt", None, "100", "Sin dato", id="case 7"),
+        pytest.param("household-debt", "100", None, "Sin dato", id="case 8"),
+        pytest.param("household-debt", "110", "100", "No", id="down"),
+        pytest.param("inflation", "-1.1", "-0.1", "Sí", id="negative inflation"),
+    ],
+)
+def test_the_level_against_a_year_before(
+    client: TestClient,
+    clean_engine: Engine,
+    indicator: str,
+    before: str | None,
+    now: str | None,
+    answer: str,
+) -> None:
+    definition = BY_ID[indicator]
+    values = history(definition, 30)
+    periods = list(values)
+    year = 12 // definition.frequency.months
+    values |= {periods[-1 - year]: before, periods[-1]: now}
+    if indicator == "inflation":
+        # Between both, so that the position moves.
+        values |= dict.fromkeys(periods[:5], "-0.5")
+    ingest(clean_engine, definition, values, LOADED)
+
+    found = questions(client)[indicator]
+
+    assert found["answer"] == answer
+    assert found["year_before"] == {
+        "period": periods[-1 - year],
+        "value": None if before is None else float(before),
+    }
+
+
+def test_case_10_home_sales_compares_months_and_not_averages(
+    client: TestClient, clean_engine: Engine
+) -> None:
+    sales = BY_ID["home-sales"]
+    # The last year sold much more, except for its last month.
+    values: Values = {
+        period: "100" if i < 24 else "900"
+        for i, period in enumerate(history(sales, 36))
+    }
+    periods = list(values)
+    values |= {periods[-13]: "500", periods[-1]: "50"}
+    ingest(clean_engine, sales, values, LOADED)
+
+    assert questions(client)["home-sales"] == {
+        "id": "home-sales",
+        "question": "¿Se venden más casas?",
+        "answer": "No",
+        "year_before": {"period": periods[-13], "value": 500},
+    }
+
+
+def test_every_field_of_the_questions_is_in_the_contract() -> None:
+    contract = (API_DOCS / "contrato-indicadores.md").read_text(encoding="utf-8")
+    section = contract.partition("## Respuesta de `GET /front-page`")[2]
+    section = section.partition("\n## ")[0]
+    for field in ("id", "question", "answer", "year_before"):
+        assert f"| `questions[].{field}`" in section, field
+
+
+def test_questions_example_of_the_contract(
+    client: TestClient, clean_engine: Engine
+) -> None:
+    store_questions_example(clean_engine)
+
+    document = load("front-page-questions.fictitious.json")
+
+    assert [q["id"] for q in document["questions"]] == list(QUESTIONS)
+    assert {q["answer"] for q in document["questions"]} == (
+        set(ANSWERS.values()) - {"No, sigue igual", "Sin dato"}
+    )
+    assert ask(client) == document
+
+
+def store_questions_example(engine: Engine) -> None:
+    """Every indicator with a question, a year before and now."""
+    for indicator, scale, before, now in (
+        ("gdp", "0.02", "2.1", "1.8"),
+        ("unemployment-rate", "0.2", "20.3", "20.4"),
+        ("inflation", "0.03", "2.2", "3.4"),
+        ("home-sales", "500", "55000", "51000"),
+        ("household-debt", "0.5", "52.9", "50.1"),
+        ("consumer-confidence", "0.1", "9.9", "9.9"),
+    ):
+        definition = BY_ID[indicator]
+        monthly = definition.frequency is Frequency.MONTHLY
+        start, count = ("2007-01", 238) if monthly else ("2000-Q1", 107)
+        for code in definition.series_codes:
+            values: Values = {
+                period: str(Decimal(value or 0) * Decimal(scale))
+                for period, value in history(definition, count, start).items()
+            }
+            if indicator == "gdp" and code == definition.series_code:
+                values = history(definition, count, start)
+            else:
+                periods = list(values)
+                year = 12 // definition.frequency.months
+                values |= {periods[-1 - year]: before, periods[-1]: now}
+            ingest(engine, definition, values, LOADED, code)
 
 
 # --- Requests ---
