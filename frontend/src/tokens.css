@@ -9,6 +9,12 @@
   --color-today: #c2390e;
   /* End of today in the bar of a distance. */
   --color-today-soft: #f0a27f;
+  /* Bad, or worse, in "Dónde estamos"; good is the blue. Their two backgrounds,
+     and the strip of the middle of its map over them. */
+  --color-bad: #8a5a0a;
+  --color-good-soft: #eff0f2;
+  --color-bad-soft: #faeedb;
+  --color-map-middle: rgba(255, 255, 255, 0.55);
   --color-page: #fff8f2;
   /* The circles of the charts and the text of the blue buttons. */
   --color-white: #ffffff;
@@ -115,6 +121,9 @@
   --height-text-line: 1.5rem;
   /* The choice of another moment and its row, with the longest texts. */
   --height-moment: 23rem;
+  /* "Dónde estamos": the buttons with the list or the map, and the chart. */
+  --height-situation: 65.1875rem;
+  --height-counts: 17rem;
   --height-control: 2.75rem;
   /* Cara a cara: each chart, and each line under its figure. */
   --height-face-chart: 15rem;
@@ -150,6 +159,7 @@
     --height-card-unit: 0rem;
     --height-card-measures: 3.125rem;
     --height-moment: 19.5rem;
+    --height-situation: 63.125rem;
   }
 }
 
@@ -181,6 +191,7 @@
     --height-fixed: 17.5rem;
     --height-card-measures: 1.875rem;
     --height-moment: 12.0625rem;
+    --height-situation: 55.0625rem;
   }
 }
 

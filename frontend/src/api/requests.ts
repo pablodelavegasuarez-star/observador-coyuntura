@@ -5,10 +5,12 @@ import {
   type FrontPage,
   type Indicator,
   type IndicatorId,
+  type Situation,
 } from "./indicator";
 import { loadAnswer } from "./loadAnswer";
 import { isMainSeries, type MainSeries } from "./mainSeries";
 import { isMoments, type Moments } from "./moments";
+import { isSituation } from "./situation";
 
 export function loadIndicator(
   id: IndicatorId,
@@ -66,6 +68,17 @@ export function loadFrontPage(
     import.meta.env.VITE_API_BASE_URL,
     "/front-page",
     isFrontPage,
+    cancelled,
+  );
+}
+
+export function loadSituation(
+  cancelled: AbortSignal,
+): Promise<Situation | null> {
+  return loadAnswer(
+    import.meta.env.VITE_API_BASE_URL,
+    "/situation",
+    isSituation,
     cancelled,
   );
 }

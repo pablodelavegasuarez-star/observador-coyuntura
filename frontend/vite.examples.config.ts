@@ -14,6 +14,7 @@ import {
   monthlySeries,
   noDataExample,
   noDataMoments,
+  situationExample,
   noDataSeries,
 } from "./src/test/examples";
 
@@ -65,6 +66,7 @@ function exampleApi(
       }
       answer("/indicators", listExample);
       answer("/front-page", frontPageExample);
+      answer("/situation", situationExample);
     },
     transformIndexHtml: () => [
       {

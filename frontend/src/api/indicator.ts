@@ -13,6 +13,7 @@ import type {
   MonthlyIndicatorResponse,
   MonthlyObservation,
   QuarterlyIndicatorResponse,
+  SituationResponse,
 } from "./schema";
 
 /** The generator cannot write "readonly"; this adds it at every level. */
@@ -23,6 +24,7 @@ export type Frequency = IndicatorSummary["frequency"];
 export type Indicator =
   Immutable<MonthlyIndicatorResponse> | Immutable<QuarterlyIndicatorResponse>;
 export type FrontPage = Immutable<FrontPageResponse>;
+export type Situation = Immutable<SituationResponse>;
 export type IndicatorList = Immutable<IndicatorListResponse>;
 /** A month or a quarter: both have the same fields. */
 export type Observation = Immutable<MonthlyObservation>;

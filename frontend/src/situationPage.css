@@ -1,0 +1,451 @@
+/* "Dónde estamos". Everything hangs from .situation or is only used in it. The
+   values are in tokens.css. Blue and ochre are only good and bad, or better and
+   worse, in this page (rule P7). */
+.situation p {
+  margin: 0;
+}
+
+.situation ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.situation .good {
+  --tone: var(--color-accent);
+}
+
+.situation .bad {
+  --tone: var(--color-bad);
+}
+
+/* An unseen text as long as the longest one keeps the place of the others. */
+.as-long-as {
+  display: grid;
+}
+
+.as-long-as > *,
+.as-long-as::after {
+  grid-area: 1 / 1;
+}
+
+.as-long-as::after {
+  visibility: hidden;
+  content: var(--longest);
+}
+
+.situation h1,
+.as-long-as:first-child::after {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--size-name);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.situation .page-header .content {
+  padding-bottom: var(--space-xl);
+}
+
+.situation-summary {
+  max-width: var(--width-text);
+  margin-top: var(--space-m);
+}
+
+/* The buttons, and the map or the list. */
+.situation-moment {
+  box-sizing: border-box;
+  min-height: var(--height-situation);
+}
+
+.moment-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-s);
+}
+
+.moment-buttons button {
+  min-height: var(--height-control);
+  padding: var(--space-xs) var(--space-s);
+  color: var(--color-accent);
+  background: var(--color-page);
+  line-height: 1.25;
+}
+
+.moment-buttons button:hover {
+  text-decoration: underline;
+}
+
+.moment-buttons [aria-pressed="true"] {
+  color: var(--color-white);
+  background: var(--color-accent);
+}
+
+.map {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-s) var(--space-m);
+  margin-top: var(--space-l);
+}
+
+.map-heights,
+.map-changes,
+.map-corner {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+}
+
+.map-heights {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+}
+
+.map-changes {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.map-changes > :last-child {
+  text-align: right;
+}
+
+/* The line of the middle is the position 50. */
+.map-box {
+  position: relative;
+  height: var(--map-height);
+  background: linear-gradient(
+    var(--color-good-soft) 50%,
+    var(--color-bad-soft) 50%
+  );
+}
+
+.map-box::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: var(--width-line) solid var(--color-text-secondary);
+  content: "";
+}
+
+.map-same {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-map-middle);
+}
+
+.map-corner {
+  position: absolute;
+}
+
+.at-top {
+  top: var(--space-s);
+}
+
+.at-bottom {
+  bottom: var(--space-s);
+}
+
+.at-left {
+  left: var(--space-s);
+}
+
+.at-right {
+  right: var(--space-s);
+}
+
+.map-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-lines line {
+  stroke: var(--tone);
+  stroke-width: var(--width-line);
+}
+
+.map-dot {
+  position: absolute;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--tone);
+  transform: translate(-50%, -50%);
+}
+
+.map-box li {
+  position: absolute;
+  z-index: 2;
+  font-size: var(--size-small);
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+/* They can already be measured, but not seen. */
+.map-box .is-waiting {
+  opacity: 0;
+}
+
+.situation .name a {
+  color: var(--tone);
+  text-decoration: none;
+}
+
+.situation .name a:hover,
+.situation .name a:focus-visible {
+  text-decoration: underline;
+}
+
+.map-box a:focus-visible {
+  outline-color: var(--tone);
+  background: var(--color-page);
+}
+
+.situation .missing-names {
+  margin-top: var(--space-m);
+}
+
+/* The same as the map, in three groups. */
+.situation-list {
+  margin-top: var(--space-l);
+}
+
+.situation .list-ends {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  font-size: var(--size-small);
+}
+
+.situation-list h3 {
+  margin: var(--space-m) 0 0;
+}
+
+.situation-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-m);
+  align-items: center;
+  box-sizing: border-box;
+  height: 3.625rem;
+  padding-bottom: 0.375rem;
+  border-top: var(--width-line) solid var(--color-line);
+}
+
+.list-state {
+  color: var(--tone);
+}
+
+.position-bar {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  height: 1rem;
+  /* Half a dot, so that it does not stick out. */
+  padding: 0 0.5rem;
+  border: var(--width-line) solid var(--color-line);
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-bad-soft) 50%,
+    var(--color-good-soft) 50%
+  );
+}
+
+.position-bar > div {
+  position: relative;
+  height: 100%;
+}
+
+.position-line,
+.position-dot {
+  position: absolute;
+  top: 50%;
+  background: var(--tone);
+  transform: translateY(-50%);
+}
+
+.position-line {
+  height: 3px;
+}
+
+.position-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* The counts since 2001. */
+.counts-chart {
+  height: var(--height-counts);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  height: 100%;
+  /* Names of the crises above and years below. */
+  padding: 2.5rem 0 1.75rem 1.5rem;
+}
+
+.counts-plot {
+  position: relative;
+}
+
+.counts-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.counts-plot path {
+  fill: none;
+  stroke: var(--tone);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.counts-level,
+.counts-year {
+  position: absolute;
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+  line-height: 1.5;
+}
+
+.counts-level {
+  right: 0;
+  left: 0;
+  border-bottom: var(--width-line) solid var(--color-line);
+  /* The number, outside at its left. */
+  height: 0;
+  line-height: 0;
+  text-indent: -1.5rem;
+}
+
+.counts-year {
+  top: calc(100% + 0.25rem);
+  transform: translateX(-50%);
+}
+
+.counts-crisis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-crisis);
+}
+
+/* Two heights, so that neighbouring names do not collide on a phone. */
+.counts-crisis > span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  font-size: var(--size-small);
+  line-height: 1.25rem;
+  transform: translateX(-50%);
+}
+
+.counts-crisis:nth-of-type(even) > span {
+  bottom: calc(100% + 1.125rem);
+}
+
+.counts-dot {
+  position: absolute;
+  left: 100%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--tone);
+  transform: translate(-50%, 50%);
+}
+
+/* Each text at the height of its line. If they are too near, each one moves
+   away the same, until a line of text fits. */
+.counts-ends {
+  display: grid;
+  position: relative;
+  padding-left: 0.875rem;
+  font-size: var(--size-small);
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.counts-ends > .good,
+.counts-ends > .bad {
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: end;
+  color: var(--tone);
+}
+
+.counts-ends > .is-above {
+  bottom: calc(
+    100% * var(--at) - 0.625rem + max(0px, 0.625rem - 100% * var(--half))
+  );
+}
+
+.counts-ends > .is-below {
+  bottom: calc(
+    100% * var(--at) - 0.625rem - max(0px, 0.625rem - 100% * var(--half))
+  );
+}
+
+.counts-text,
+.situation-guide p {
+  max-width: var(--width-text);
+}
+
+.situation .counts-text {
+  margin-top: var(--space-m);
+}
+
+.situation .situation-guide p {
+  margin-bottom: var(--space-s);
+}
+
+.situation-periods {
+  display: grid;
+  gap: 0 var(--space-columns);
+  margin: 0;
+  font-size: var(--size-small);
+}
+
+.situation-periods div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-xs) 0;
+  border-top: var(--width-line) solid var(--color-line-on-context);
+}
+
+.situation-periods dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (min-width: 40rem) {
+  .moment-buttons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .moment-buttons button {
+    padding: 0 var(--space-m);
+  }
+
+  .situation-periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

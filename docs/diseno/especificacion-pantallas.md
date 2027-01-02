@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 17.0 (Cara a cara, en §11)
+- **Versión:** 17.0 (pestañas «Dónde estamos», en §10, y «Cara a cara», en §11)
 - **Fecha:** 2027-01-02 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -24,12 +24,12 @@
 | P4 | `(p)` = dato provisional según la fuente. Va junto a la cifra afectada del último periodo, nunca en cada punto del gráfico: la bandera del nivel, junto al nivel y a las variaciones que calculamos con él; la de una variación publicada, junto a esa variación. Nota al pie: «(p) Dato provisional: la fuente puede revisarlo». Se aplica a la bandera `p` de Eurostat y a `Provisional` del INE. No se usa el asterisco, porque ya significa otra cosa |
 | P5 | Las demás banderas no llevan marca en las tarjetas. En la ficha, «Cómo leer este dato» explica solo la bandera del último dato, con el significado de la tabla del contrato. Las demás siguen en los avisos y la tabla. 2026-12-28. **Decide: Pablo.** |
 | P6 | Las marcas `*` y `(p)` se leen con lector de pantalla, no solo se ven |
-| P7 | Naranja oscuro: solo para el dato de hoy. Las franjas sobre los gráficos: solo para las crisis; su salmón es más intenso que el de los fondos. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1) |
+| P7 | Naranja oscuro: solo para el dato de hoy. Las franjas sobre los gráficos: solo para las crisis; su salmón es más intenso que el de los fondos. No hay rojo ni verde de alarma. Sobre la cabecera, el naranja oscuro no se usa como texto (contraste de 3,1:1 en la zona más oscura): marca el punto del gráfico, y la cifra va en el color de texto principal. Dentro de la cabecera tampoco hay texto secundario sobre una franja de crisis (3,9:1). El azul `#1D3A66` y el ocre `#8A5A0A` significan «bien» y «mal», o «mejoran» y «empeoran», solo en Dónde estamos y en Radiografía. En el gráfico de recuentos de Dónde estamos, los dos puntos de «Hoy» van en azul y ocre, sin naranja. 2027-01-02. **Decide: Pablo.** |
 | P8 | Nada se mueve solo |
 | P9 | Contraste mínimo de texto 4,5:1, también en la zona más oscura del degradado. Todo se puede usar con teclado |
 | P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |
 | P11 | «Sin dato» no es cero: se escribe «sin dato» |
-| P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla |
+| P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla. Excepciones: los avisos de la ficha (§5.3) y el texto de 2007 de Dónde estamos (§10.5) |
 | P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.`, y el contrato ya no pide mostrarlo tal cual. 2026-12-28. **Decide: Pablo.** |
 | P14 | Si la historia empieza después de 2000, se indica junto al gráfico, en la tarjeta y en la ficha: «Datos desde 2007» |
 | P15 | **Signos.** Toda diferencia lleva su signo, + o − (U+2212), sea una variación o una comparación con las crisis: «+0,1 puntos», «−0,8 puntos», «+2,7 %», «−1,0 puntos* frente a justo antes de la crisis de 2008». Junto a la cifra no se escribe «más» ni «menos». Si la diferencia redondeada es 0,0, se escribe «Igual» en lugar de la cifra, con las marcas de siempre: «Igual* que hace un año», «Igual* que justo antes de la crisis de 2008». La cifra principal de una tarjeta es siempre un número: si es una variación de 0,0 %, «0,0 %», sin signo. Los titulares y las frases que manda la API (4.3 y 4.4), y la frase de la ficha que solo oye el lector de pantalla (§5.2), dicen la dirección con palabras y sin signo. Un nivel solo lleva signo si es negativo: «−1,1». No hay triángulos ni otros símbolos de dirección. 2026-12-30. **Decide: Pablo.** |
@@ -61,6 +61,8 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 - La marca (§8) va arriba, sola, en su franja. Las páginas van debajo, a la izquierda, a 15 px, sobre el degradado de la cabecera y con una línea fina debajo de lado a lado. Igual en móvil. 2026-12-30. **Decide: Pablo.**
 - La página actual va en negrita y subrayada en azul, y también se marca para el lector de pantalla (`aria-current`). En una ficha se marca «Indicadores», la sección en la que está. La ficha ya usa el ancho, los títulos y el recuadro del estilo común (§8).
 
+- **Si las pestañas no caben,** la barra se desplaza dentro de su franja, sin desbordar la página, y la pestaña actual queda a la vista. 2027-01-02. **Decide: Pablo.**
+
 ### Direcciones
 
 2026-12-28. **Decide: Pablo.**
@@ -87,6 +89,7 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 - `/cara-a-cara` enfrenta dos indicadores, que van en la dirección: `?arriba=tasa-de-paro&abajo=confianza-del-consumidor` (§11). 2027-01-02. **Decide: Pablo.**
 - `/indicadores` reúne los 15 indicadores, por bloques (§4.6). 2026-12-30. **Decide: Pablo.**
 - Los grupos del paro van en `?grupo=`: `hombres`, `mujeres` o `menores-de-25`. Total no lleva parámetro, y un grupo desconocido muestra Total.
+- `/donde-estamos` es Dónde estamos (§10). El momento va en `?momento=`: `2008`, `2012` o `2020`. Hoy no lleva parámetro, y un momento desconocido muestra Hoy. Al cambiar de momento no se pierden ni el foco ni la posición. 2027-01-02. **Decide: Pablo.**
 - Una dirección que no existe muestra «Página no encontrada», con un enlace a los indicadores.
 - Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo, o de pareja en Cara a cara, no se pierden ni el foco ni la posición.
 
@@ -420,11 +423,14 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Franja del título | `#F5B390` |
 | Fondo de «Los 15 indicadores, por bloques» en la portada y de «Compara con otro momento» en la ficha | `#FDEFE5` |
 | Fondo del contexto (notas, lectura y fuentes) | `#F4E4D8` |
+| Mal, o empeoran, en Dónde estamos | `#8A5A0A` |
+| Fondos de bien y de mal en Dónde estamos | `#EFF0F2` y `#FAEEDB` |
+| Franja «Casi igual» del mapa, sobre esos dos fondos | `rgba(255, 255, 255, .55)` |
 | Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
 | Franjas de crisis | `#F9DDCD` sobre los fondos claros; `rgba(178, 58, 22, .17)` sobre la cabecera |
 | Líneas finas | `#E6DAD3` sobre la página y los bloques; `rgba(140, 62, 32, .28)` sobre la cabecera; `#DCC6B8` sobre el contexto |
 
-Colores: 2026-12-30. **Decide: Pablo.**
+Colores: 2026-12-30. **Decide: Pablo.** Los del ocre y los fondos de Dónde estamos: 2027-01-02. **Decide: Pablo.** La franja «Casi igual»: 2027-01-02. **Propone: Claude. Decide: Pablo, al aprobar el PR.**
 
 - **Contraste.** Los textos, 4,5 como mínimo sobre cada fondo donde aparecen (P9). Las líneas de datos, los puntos y los bordes de los botones, 3. Las líneas finas y el extremo claro de la barra de distancia son decoración: no llegan a 3 y no se les pide. 2026-12-30. **Decide: Pablo.**
 - **Tres letras, cada una con su trabajo.** Para que haya saltos en la vista, dos textos con funciones distintas no comparten letra, tamaño y peso. 2026-12-30. **Decide: Pablo.**
@@ -467,11 +473,72 @@ Colores: 2026-12-30. **Decide: Pablo.**
 - **Preguntas de la portada (4.7):** construir la pantalla, en lugar de las cuatro cifras fijas, y subir el límite de alto en móvil a 3.900 px en ese mismo PR. 2027-01-01. **Decide: Pablo.**
 - **Asterisco de las medias en la ficha (P3).** En la compraventa de viviendas, las medias de las barras y la de la frase del récord de «Compara con otro momento» van hoy sin marca; solo la llevan sus diferencias. 2027-01-01. **Decide: Pablo.**
 - **Desplegables de Cara a cara con el teclado (§11),** para el repaso de accesibilidad. En Windows, recorrer un desplegable cerrado con las flechas cambia la pareja a cada paso, y al pasar por el indicador del otro lado los intercambia: cambia también ese lado sin que se haya pedido. Abriendo antes la lista no ocurre. Por ahora se queda así. 2027-01-02. **Decide: Pablo.**
-- Diseño de Dónde estamos, Radiografía y Metodología. Los datos de las dos primeras ya están en `GET /situation`.
+- Diseño de Radiografía y Metodología. Los datos de Radiografía ya están en `GET /situation`.
 - Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.
 
 **Fuera de este proyecto:** las noticias automáticas. No se reserva hueco ni pestaña.
+
+## 10. Dónde estamos
+
+De un vistazo, qué indicadores están bien o mal y cuáles van a mejor o a peor, hoy y justo antes de cada crisis. Los datos salen de `GET /situation` ([contrato](../api/contrato-indicadores.md#respuesta-de-get-situation)), con las reglas del [§13 de la especificación del cuadro](../datos/especificacion-cuadro.md#13-bien-o-mal-a-mejor-o-a-peor). La pantalla solo coloca y ordena lo que recibe (P1). Salvo donde se indique otra cosa, todo este apartado: 2027-01-02. **Decide: Pablo.**
+
+- **Bien o mal y a mejor o a peor** salen de `is_good` y `trend`, nunca de comparar los números redondeados. Una posición de 50,0 puede ser «mal», y un cambio de 5,0, «a mejor».
+- **No se muestra el valor** de ningún indicador (`value`), así que no hacen falta banderas (P4).
+
+### 10.1 Cabecera y botones
+
+- **Cabecera:** el titular (h1) y el resumen del momento, los de la API. Se reserva el sitio del más largo, para que nada se mueva al cambiar. Si no hay titular, el h1 es «Dónde estamos». La pestaña del navegador dice siempre «Dónde estamos».
+- **Botones:** «Hoy», «Justo antes de 2008», «Justo antes de 2012» y «Justo antes de 2020», con el año de la etiqueta de la API. Llevan `aria-pressed` y miden 44 px de alto como mínimo.
+
+### 10.2 Mapa, desde 896 px de ancho
+
+- **Vertical:** la posición, de 0 a 100, con una línea en 50. **Horizontal:** el cambio en un año, de −100 a 100, con el 0 en el centro. Una franja más clara, de −5 a 5, es «Casi igual».
+- **Fondo:** azul muy claro arriba y ocre muy claro abajo. En las esquinas: «Bien, pero a peor», «Bien y a mejor», «Mal y a peor» y «Mal, pero a mejor».
+- **Ejes:** «↑ Mejor que de costumbre», «↓ Peor que de costumbre», «← Ha ido a peor en un año», «Casi igual» y «Ha ido a mejor en un año →».
+- **Cada indicador:** un punto de 16 px y, al lado, su nombre completo, enlazado a su ficha. Los dos, en azul si está bien y en ocre si está mal.
+- **Dónde va cada nombre.** Ninguno pisa otro nombre, un punto, una esquina ni se sale. Se prueba primero a la derecha del punto, luego a la izquierda y después más arriba o más abajo. Se evita que la línea de 50 lo tache. Si queda lejos, o si podría parecer el nombre de otro punto, se aparta y una línea fina lo une al suyo.
+- **Los nombres esperan a su letra,** porque hay que medirlos. Si tarda más de 3 segundos, salen con la letra de reserva y un 8 % más de sitio, y ya no se mueven. 2027-01-02. **Propone: Claude. Decide: Pablo, al aprobar el PR.**
+- **Lector de pantalla:** se oculta el dibujo, no los nombres. Los nombres son la lista que se oye, en el orden de la API: «PIB: mal, a mejor». Cada indicador se oye una sola vez, y el foco del teclado se ve.
+
+### 10.3 Lista, por debajo de 896 px
+
+- **Tres grupos** con su recuento de la API: «Han ido a mejor (2)», «Casi igual que hace un año (5)» y «Han ido a peor (4)». Dentro, de mejor a peor posición. Si no hay nadie, «Ninguno».
+- **Cada fila:** el nombre, «bien» o «mal», y una barra de 0 a 100, mitad ocre claro y mitad azul claro, con un punto en la posición y una línea hasta la de hace un año.
+- **Encima:** «← Peor que de costumbre», «Mejor →» y «El punto es el momento elegido; la línea, lo que se ha movido en un año».
+
+### 10.4 Lo que falta
+
+- **Sin posición:** fuera del mapa y de la lista; debajo, «Sin dato: PIB».
+- **Con posición, pero sin tendencia:** igual, con «Sin comparación con hace un año: PIB, bien» o «mal».
+- **Falta un indicador entero en la respuesta:** salen los demás, y los textos dicen 10.
+- **Carga y fallo:** mientras carga, el sitio está reservado. Si falla, el mensaje de siempre, con «Reintentar».
+
+### 10.5 «Cuántos mejoran y cuántos empeoran»
+
+- **Dos líneas desde 2001,** con los recuentos de la API por trimestre: mejoran (azul) y empeoran (ocre). Al final, un último punto, «Hoy», con los recuentos de hoy. Los trimestres sin ninguna tendencia no se dibujan. No cambia con los botones.
+- **Franjas** de las tres crisis, que cubren sus trimestres enteros: de medio trimestre antes del punto del primero a medio después del último. **Sin leyenda:** al final de cada línea, «4 empeoran» y «2 mejoran», que no se pisan si coinciden. Con 1, «1 empeora» y «1 mejora»; con 0, «ninguno empeora» y «ninguno mejora».
+- **Sin trimestres:** «Sin dato», y el resto sigue.
+- **Debajo, siempre:** «De los 11, con la misma regla que el mapa.», con el número de la API. Donde se ve la lista, «que arriba».
+- **A continuación, entero o nada:** «A finales de 2007 no mejoraba ninguno y 10 empeoraban; la crisis empezó tres trimestres después. Antes de la de 2020 no hubo una señal clara.» Solo sale si el 2007-Q4 de la API trae 0 que mejoran y 10 que empeoran, y la respuesta tiene 11 indicadores: así no queda viejo si se revisan los datos. Es una excepción a P12. Con el ejemplo ficticio no sale.
+- **Es un dibujo:** el lector de pantalla oye los dos recuentos de hoy y el texto, no los trimestres.
+
+### 10.6 «Cómo se lee»
+
+Sobre el fondo del contexto:
+
+- «Bien o mal: comparamos cada indicador con toda su historia desde 2000. Está bien si es mejor que la mitad o más de los demás meses o trimestres. En el paro, los créditos dudosos y el bono, mejor es más bajo; en la inflación, más cerca del 2 %. Del PIB, el consumo, la producción industrial y los bienes de equipo miramos su crecimiento anual.»
+- «A mejor o a peor: cuánto ha cambiado esa posición en un año. Si cambia 5 puntos o menos sobre 100, está casi igual.»
+- «No salen cuatro: [los de `not_judged`]. No hemos encontrado estudios que aclaren, para España, cuándo son buena o mala señal.»
+- «Describe cómo está la economía; no predice.»
+- «Datos de Eurostat y del Banco de España. Las posiciones y los recuentos los calculamos nosotros.»
+- Plegado, «De qué fecha es cada dato»: el nombre y el periodo de cada indicador en el momento elegido.
+- Sin enlace a Metodología hasta que exista esa página.
+
+### 10.7 Medidas
+
+- **Alto en móvil:** menos de 3.000 px a 390 px de ancho. Medido en Chrome el 2027-01-02 con los datos reales: 2.747 px en los cuatro momentos.
+- **Sin desbordes** de 320 a 1.440 px.
 
 ## 11. Cara a cara
 

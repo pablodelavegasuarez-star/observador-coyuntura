@@ -1,9 +1,11 @@
-import type { JSX, ReactNode } from "react";
+import { useLayoutEffect, useRef, type JSX, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import {
   FACE_PATH,
   FRONT_PATH,
   INDEX_PATH,
+  SITUATION_NAME,
+  SITUATION_PATH,
   findPage,
   type Page,
 } from "../pages";
@@ -29,6 +31,7 @@ const CURRENT: Record<
   front: { path: FRONT_PATH, mark: "page" },
   index: { path: INDEX_PATH, mark: "page" },
   indicator: { path: INDEX_PATH, mark: "true" },
+  situation: { path: SITUATION_PATH, mark: "page" },
   "face-to-face": { path: FACE_PATH, mark: "page" },
   "not-found": undefined,
 };
@@ -37,6 +40,7 @@ const CURRENT: Record<
 const SECTIONS = [
   { path: FRONT_PATH, name: "Portada" },
   { path: INDEX_PATH, name: "Indicadores" },
+  { path: SITUATION_PATH, name: SITUATION_NAME },
   { path: FACE_PATH, name: "Cara a cara" },
 ] as const;
 
@@ -48,12 +52,28 @@ export default function PageLayout({
 }: Props): JSX.Element {
   const [address] = useLocation();
   const current = CURRENT[findPage(address).kind];
+  const links = useRef<HTMLElement>(null);
+
+  // Where they do not fit, they move inside their strip: the current one has to
+  // be in sight. Only the strip moves, never the page.
+  useLayoutEffect(() => {
+    const strip = links.current;
+    const mark = strip?.querySelector("[aria-current]");
+    if (strip && mark) {
+      const [outer, inner] = [strip, mark].map((item) =>
+        item.getBoundingClientRect(),
+      ) as [DOMRect, DOMRect];
+      strip.scrollLeft +=
+        inner.left + inner.width / 2 - (outer.left + outer.width / 2);
+    }
+  }, [current?.path]);
+
   return (
     <main>
       <Brand />
       <div className="page-header">
         <div className="site-bar">
-          <nav className="site-links" aria-label="Principal">
+          <nav ref={links} className="site-links" aria-label="Principal">
             {SECTIONS.map(({ path, name }) => (
               <Link
                 key={path}
