@@ -623,7 +623,7 @@ Los seis grados con su texto, de la API (`grades`), y los colores del §8. En m�
 ### 12.4 Crisis y años
 
 - **Encima de las filas,** el nombre de cada crisis y una línea que cubre sus trimestres enteros, en el color de texto secundario (P7). Por debajo de 384 px, los nombres van a dos alturas, para que no se pisen.
-- **Debajo de las filas,** los años 2000, 2005, 2010, 2015, 2020 y 2025, cada uno en su primer trimestre.
+- **Debajo de las filas,** los años 2000, 2005, 2010, 2015, 2020 y 2025, cada uno en su primer trimestre. Por debajo de 384 px, uno de cada dos.
 - **Las crisis, los años y las filas** comparten la misma escala horizontal.
 
 ### 12.5 «Cómo se lee» (fondo del contexto)
@@ -644,5 +644,5 @@ Los seis grados con su texto, de la API (`grades`), y los colores del §8. En m�
 
 ### 12.7 Medidas
 
-- **Alto en móvil:** menos de 2.200 px a 390 px de ancho, con el desplegable cerrado.
+- **Alto en móvil:** menos de 2.200 px a 390 px de ancho, con el desplegable cerrado. Medido en Chrome el 2027-01-02 con los datos reales: 1.898 px.
 - **Sin desbordes** de 320 a 1.440 px.
