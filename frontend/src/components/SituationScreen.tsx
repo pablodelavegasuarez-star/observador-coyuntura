@@ -1,8 +1,9 @@
-import type { CSSProperties, JSX } from "react";
+import type { JSX } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { Situation } from "../api/indicator";
 import { findMoment, momentsOf, type SituationMoment } from "../api/situation";
 import { useSituation } from "../api/useSituation";
+import { asLongAs } from "../format/asLongAs";
 import { keepTogether } from "../format/format";
 import { SITUATION_NAME, situationPath } from "../pages";
 import { useHasMap } from "../useIsWide";
@@ -23,10 +24,6 @@ export const LONGEST_HEADLINE =
   "Más de la mitad está bien, pero son más los que empeoran";
 export const LONGEST_SUMMARY =
   "Justo antes de la crisis de 2008, 10 de los 11 indicadores estaban en la mitad buena de su historia. En un año, de los 10 que se pueden comparar, 4 habían ido a peor, 3 a mejor y 3 seguían casi igual.";
-
-function asLongAs(text: string): CSSProperties {
-  return { "--longest": JSON.stringify(text) } as CSSProperties;
-}
 
 function MomentButtons({
   moments,
