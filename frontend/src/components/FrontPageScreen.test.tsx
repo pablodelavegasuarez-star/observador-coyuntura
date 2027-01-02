@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import App from "../App";
-import { BLOCKS, FIXED_IDS, INDICATOR_PAGES, pagePath } from "../pages";
+import { BLOCKS, INDICATOR_PAGES } from "../pages";
 import { jsonResponse, pretendApi } from "../test/api";
 import {
   exampleOf,
@@ -21,11 +21,9 @@ import { SLOW_NOTICE_MS } from "./Loading";
 
 const { answers, asked, open } = pretendApi();
 const BLOCKS_TITLE = "Los 15 indicadores, por bloques";
-/** In the four figures, in the unusual ones and in the cards of a block. */
+/** In the unusual ones and in the cards of a block. */
 const ALL_CHARTS =
-  FIXED_IDS.length +
-  frontPageExample.unusual.length +
-  (BLOCKS[0]?.pages.length ?? 0);
+  frontPageExample.unusual.length + (BLOCKS[0]?.pages.length ?? 0);
 const HEADLINE = /^La inflación baja al 2,5\s%/;
 
 function region(name: string): HTMLElement {
@@ -62,7 +60,7 @@ test("has its five parts in order, and the notes at the end", async () => {
     );
   expect(names).toEqual([
     "La inflación baja al 2,5 % en noviembre de 2026",
-    "Cuatro cifras de la economía",
+    "La economía, en seis preguntas",
     "Lo que se sale de lo normal",
     "Últimas actualizaciones",
     BLOCKS_TITLE,
@@ -104,7 +102,7 @@ test("the names and the headlines of the updates are not underlined, the other l
       ...document.querySelectorAll("li h3 a"),
       ...within(region("Últimas actualizaciones")).getAllByRole("link"),
     ];
-    expect(plain.length).toBeGreaterThan(ACTIVITY.length + FIXED_IDS.length);
+    expect(plain.length).toBeGreaterThan(ACTIVITY.length);
     for (const link of plain) {
       expect(line(link)).toMatch(/^none/);
     }
@@ -124,7 +122,7 @@ test("the names and the headlines of the updates are underlined when the keyboar
     );
     const names = [...document.querySelectorAll<HTMLElement>("li h3 a")];
     expect(updates.length).toBeGreaterThan(0);
-    expect(names.length).toBeGreaterThan(FIXED_IDS.length);
+    expect(names.length).toBeGreaterThan(ACTIVITY.length);
     for (const link of [...names, ...updates]) {
       act(() => {
         link.focus();
@@ -178,6 +176,7 @@ test("when home sales open it, the three comparisons are of averages, and it say
         change: "yearly_change",
       },
       unusual: [],
+      questions: [],
       latest_updates: [
         {
           id: "home-sales",
@@ -310,7 +309,7 @@ test("starts with the first block, and a screen reader hears which one it is", a
   expect(region(BLOCKS_TITLE).textContent).not.toContain("Lo que produce");
 });
 
-test("each button shows all the cards of its block, also the four fixed ones", async () => {
+test("each button shows all the cards of its block, also those of the questions", async () => {
   await visit();
   const address = window.location.href;
   for (const { name, pages } of BLOCKS) {
@@ -336,19 +335,6 @@ test("on coming back, it starts again with the first block", async () => {
   fireEvent.click(screen.getByRole("link", { name: "Portada" }));
   expect(blockButtons()[0]).toEqual(["Actividad", "true"]);
   expect(cardNames()).toEqual(ACTIVITY);
-});
-
-test("the four figures lead to their pages", async () => {
-  await visit();
-  expect(
-    within(region("Cuatro cifras de la economía"))
-      .getAllByRole("link")
-      .map((link) => link.getAttribute("href")),
-  ).toEqual(
-    FIXED_IDS.map((id) =>
-      pagePath(INDICATOR_PAGES.find((page) => page.id === id)!),
-    ),
-  );
 });
 
 test("on a phone, how to read the data is folded, and on a computer it is not", async () => {
@@ -391,26 +377,6 @@ test("each card has the figure and the change of the specification", async () =>
   );
 });
 
-/** Text of one of the four boxes. */
-function box(name: string): HTMLElement {
-  const boxes = within(region("Cuatro cifras de la economía"));
-  return boxes
-    .getAllByRole("listitem")
-    .find((item) => item.querySelector("h3")?.textContent === name)!;
-}
-
-test("each box has its unit as the API sends it, and the change of its card", async () => {
-  await visit();
-  // Yearly change, and then the short one, both published by the source.
-  expect(box("PIB").textContent).toBe(
-    "PIB−0,6 % (p)(dato provisional) en un año−0,9 % (p)(dato provisional) en un trimestreTercer trimestre de 2026, Eurostat",
-  );
-  // Level, and then the yearly change, calculated with a provisional level.
-  expect(box("Tasa de paro").textContent).toBe(
-    "Tasa de paro21,2 % (p)(dato provisional) de la población activa−3,6 puntos* (calculado por nosotros) (p)(dato provisional) en un añoOctubre de 2026, Eurostat",
-  );
-});
-
 // Rule P15: the sign, and no triangles or other symbols of direction.
 test.each([
   [0.1, "+0,1 puntos"],
@@ -427,14 +393,12 @@ test.each([
       });
     await visit();
     const card = cardOf("Tasa de paro", "Empleo");
-    for (const item of [box("Tasa de paro"), card]) {
-      const change = within(item).getByText(
-        new RegExp(`^${text.replace("+", "\\+")}`),
-      );
-      expect(change.tagName).toBe("STRONG");
-      expect(change.className).toBe("change-value");
-      expect(change.closest("[aria-hidden]")).toBeNull();
-    }
+    const change = within(card).getByText(
+      new RegExp(`^${text.replace("+", "\\+")}`),
+    );
+    expect(change.tagName).toBe("STRONG");
+    expect(change.className).toBe("change-value");
+    expect(change.closest("[aria-hidden]")).toBeNull();
     expect(document.querySelector("[data-shape]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/[▲▼△▽↑↓]/);
   },
@@ -461,24 +425,20 @@ function still(id: string): object {
 const IGUAL = "Igual* (calculado por nosotros) (p)(dato provisional)";
 
 // Rule P15: 0,0 is written "Igual", but not in the main figure.
-test("without a change says «Igual», in the figures, the cards and the rows", async () => {
+test("without a change says «Igual», in the cards and the rows", async () => {
   for (const { id } of INDICATOR_PAGES) {
     answers[id] = () => jsonResponse(still(id));
   }
   await visit();
-  expect(box("Tasa de paro").textContent).toContain(
-    `de la población activa${IGUAL} que hace un año`,
-  );
   expect(cardOf("Tasa de paro", "Empleo").textContent).toContain(
     `${IGUAL} que hace un año`,
   );
-  for (const gdp of [box("PIB"), cardOf("PIB", "Actividad")]) {
-    // The main figure is a number; its change, published by the source.
-    expect(gdp.textContent).toMatch(/^PIB0,0 % /);
-    expect(gdp.textContent).toContain(
-      "Igual (p)(dato provisional) que hace un trimestre",
-    );
-  }
+  // The main figure is a number; its change, published by the source.
+  const gdp = cardOf("PIB", "Actividad");
+  expect(gdp.textContent).toMatch(/^PIB0,0 % /);
+  expect(gdp.textContent).toContain(
+    "Igual (p)(dato provisional) que hace un trimestre",
+  );
   expect(cardOf("Producción industrial", "Actividad").textContent).toContain(
     "que hace un mes",
   );
@@ -522,17 +482,7 @@ test("the name of a crisis does not get separated from its year", async () => {
   ).toEqual(["crisis de 2008", "crisis de 2012", "crisis de 2020"]);
 });
 
-test("a box without a latest value says so, without a dot", async () => {
-  answers["unemployment-rate"] = () => jsonResponse(noDataExample);
-  await visit();
-  const item = box("Tasa de paro");
-  expect(item.textContent).toContain(
-    "sin dato de la población activasin dato en un año",
-  );
-  expect(item.querySelector(".today-dot")).toBeNull();
-});
-
-test("if the front page fails, the figures and the cards are still there", async () => {
+test("if the front page fails, the cards are still there", async () => {
   answers["front-page"] = () => jsonResponse({}, 503);
   await visit();
   expect(screen.getAllByRole("alert")).toHaveLength(1);
@@ -542,9 +492,6 @@ test("if the front page fails, the figures and the cards are still there", async
   // Without the unusual ones, which come in that answer.
   expect(document.querySelectorAll(".small-chart")).toHaveLength(
     ALL_CHARTS - frontPageExample.unusual.length,
-  );
-  expect(region("Cuatro cifras de la economía").textContent).toContain(
-    "21,2 %",
   );
 
   delete answers["front-page"];
@@ -566,10 +513,10 @@ test("if an indicator fails, only its pieces do, and it can be retried", async (
   expect(failed.textContent).toBe("PIBNo disponible.Reintentar: PIB");
   expect(cardNames()).toEqual(ACTIVITY);
   const buttons = screen.getAllByRole("button", { name: "Reintentar: PIB" });
-  // In the four figures and in the cards.
+  // In the questions and in the cards.
   expect(buttons).toHaveLength(2);
   expect(document.querySelectorAll(".small-chart")).toHaveLength(
-    ALL_CHARTS - 2,
+    ALL_CHARTS - 1,
   );
   delete answers.gdp;
   fireEvent.click(buttons[0]!);
@@ -611,7 +558,12 @@ function dataOf(example: typeof noDataExample): object {
 
 test("without anything to highlight, says so", async () => {
   answers["front-page"] = () =>
-    jsonResponse({ lead: null, unusual: [], latest_updates: [] });
+    jsonResponse({
+      lead: null,
+      unusual: [],
+      latest_updates: [],
+      questions: [],
+    });
   await visit();
   expect(document.body.textContent).toContain("Titular: sin dato.");
   expect(region("Últimas actualizaciones").textContent).toContain("Sin dato.");

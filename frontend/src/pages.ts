@@ -220,14 +220,6 @@ export const BLOCKS: readonly Block[] = [
   pages: INDICATOR_PAGES.filter(({ block }) => block === name),
 }));
 
-/** The four fixed figures of the front page, in their order. */
-export const FIXED_IDS = [
-  "gdp",
-  "unemployment-rate",
-  "inflation",
-  "household-debt",
-] as const satisfies readonly IndicatorId[];
-
 export const FRONT_PATH = "/";
 export const FRONT_NAME = "La economía española, hoy";
 export const INDEX_PATH = "/indicadores";

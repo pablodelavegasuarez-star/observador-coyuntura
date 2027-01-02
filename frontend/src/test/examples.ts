@@ -1,5 +1,6 @@
 // Fictitious data of the API contract, for the tests and the local examples.
 import frontPage from "../../../docs/api/examples/front-page.fictitious.json";
+import questions from "../../../docs/api/examples/front-page-questions.fictitious.json";
 import homeSales from "../../../docs/api/examples/indicator-change-not-calculated.fictitious.json";
 import list from "../../../docs/api/examples/indicator-list.fictitious.json";
 import monthly from "../../../docs/api/examples/indicator-monthly.fictitious.json";
@@ -22,7 +23,11 @@ import type { Moments } from "../api/moments";
 
 // The import types text fields as plain strings; indicator.test.ts proves that
 // the examples have these shapes.
-export const frontPageExample = frontPage as unknown as FrontPage;
+/** With the six questions: its own file only has two. */
+export const frontPageExample = {
+  ...frontPage,
+  questions: questions.questions,
+} as unknown as FrontPage;
 export const situationExample = situation as unknown as Situation;
 export const listExample = list as IndicatorList;
 export const monthlyExample = monthly as Extract<Indicator, { frequency: "M" }>;
