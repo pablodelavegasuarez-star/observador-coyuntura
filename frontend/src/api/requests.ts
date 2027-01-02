@@ -1,4 +1,4 @@
-// The three questions the site asks the API.
+// The questions the site asks the API.
 import { isFrontPage } from "./frontPage";
 import {
   isIndicator,
@@ -7,6 +7,7 @@ import {
   type IndicatorId,
 } from "./indicator";
 import { loadAnswer } from "./loadAnswer";
+import { isMainSeries, type MainSeries } from "./mainSeries";
 import { isMoments, type Moments } from "./moments";
 
 export function loadIndicator(
@@ -38,6 +39,21 @@ export function loadMoments(
   return loadAnswer(
     import.meta.env.VITE_API_BASE_URL,
     `/indicators/${id}/moments`,
+    isRequested,
+    cancelled,
+  );
+}
+
+/** The main figure of an indicator since 2000. */
+export function loadMainSeries(
+  id: IndicatorId,
+  cancelled: AbortSignal,
+): Promise<MainSeries | null> {
+  const isRequested = (data: unknown): data is MainSeries =>
+    isMainSeries(data) && data.id === id;
+  return loadAnswer(
+    import.meta.env.VITE_API_BASE_URL,
+    `/indicators/${id}/main-series`,
     isRequested,
     cancelled,
   );

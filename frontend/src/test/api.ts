@@ -5,6 +5,7 @@ import {
   exampleOf,
   frontPageExample,
   listExample,
+  mainSeriesOf,
   momentsOf,
 } from "./examples";
 
@@ -15,7 +16,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
 type Answers = Record<string, () => Response | Promise<Response>>;
 
 /** Starts at an address, and lets a test change the answer of an indicator, or
-    of its moments: "gdp/moments". */
+    of
+    its moments or its main series: "gdp/moments", "gdp/main-series". */
 export function pretendApi(): {
   readonly answers: Answers;
   /** The addresses asked, in order. */
@@ -37,9 +39,11 @@ export function pretendApi(): {
           ? frontPageExample
           : id === ""
             ? listExample
-            : id.endsWith("/moments")
-              ? momentsOf(id.replace("/moments", ""))
-              : exampleOf(id);
+            : id.endsWith("/main-series")
+              ? mainSeriesOf(id.replace("/main-series", ""))
+              : id.endsWith("/moments")
+                ? momentsOf(id.replace("/moments", ""))
+                : exampleOf(id);
       return Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),

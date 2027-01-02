@@ -104,7 +104,7 @@ Sin esa variable, la pantalla muestra «Datos no disponibles». Los comandos se 
 
 ### Ejemplos con datos ficticios
 
-Enseñan la web sin API ni base de datos. Solo tienen datos propios la tasa de paro, el PIB y las compraventas; los demás repiten los de uno de ellos, así que sus cifras y unidades no tienen sentido. Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
+Enseñan la web sin API ni base de datos. Solo tienen datos propios la tasa de paro, el PIB y las compraventas y, en «Cara a cara», también la confianza, la inflación y el bono; los demás repiten los de uno de ellos, así que sus cifras y unidades no tienen sentido. Una franja amarilla avisa de que los datos son ficticios. Tras `npm ci`, desde `frontend/`:
 
 | Ejemplo | Comando | Dirección |
 | --- | --- | --- |

@@ -43,7 +43,11 @@ export function shortChange(data: Indicator): IndicatorChange | null {
   return data.frequency === "M" ? data.monthly_change : data.quarterly_change;
 }
 
-export function crisisEpisodes(data: Indicator): readonly Episode[] {
+type WithEpisodes =
+  | Pick<Extract<Indicator, { frequency: "M" }>, "frequency" | "episodes">
+  | Pick<Extract<Indicator, { frequency: "Q" }>, "frequency" | "episodes">;
+
+export function crisisEpisodes(data: WithEpisodes): readonly Episode[] {
   return data.frequency === "M"
     ? data.episodes.map(({ label, first_month, last_month }) => ({
         label,
@@ -71,7 +75,7 @@ export function firstYear(data: Indicator): string {
   return (data.late_start ?? FIRST_PERIOD[data.frequency]).slice(0, 4);
 }
 
-const FIRST_PERIOD = { M: "2000-01", Q: "2000-Q1" } as const;
+export const FIRST_PERIOD = { M: "2000-01", Q: "2000-Q1" } as const;
 export const PERIOD = {
   M: /^\d{4}-(0[1-9]|1[0-2])$/,
   Q: /^\d{4}-Q[1-4]$/,
@@ -185,15 +189,30 @@ export function isWithoutJumps(
   });
 }
 
+/** The crises, with their limits in the frequency of the series. */
+export function hasValidEpisodes(data: Fields, frequency: Frequency): boolean {
+  const [first, last] =
+    frequency === "M"
+      ? ["first_month", "last_month"]
+      : ["first_quarter", "last_quarter"];
+  const isPeriod: Check = (period) =>
+    typeof period === "string" && PERIOD[frequency].test(period);
+  return isListOf(
+    data.episodes,
+    (item) =>
+      isObject(item) &&
+      isText(item.label) &&
+      isPeriod(item[first]) &&
+      isPeriod(item[last]) &&
+      String(item[first]) <= String(item[last]),
+  );
+}
+
 function hasValidDates(data: Fields, frequency: Frequency): boolean {
   const isPeriod: Check = (period) =>
     typeof period === "string" && PERIOD[frequency].test(period);
   const isLevel = hasDecimals(Number(data.level_decimals));
   const { late_start: lateStart, latest, series } = data;
-  const [first, last] =
-    frequency === "M"
-      ? ["first_month", "last_month"]
-      : ["first_quarter", "last_quarter"];
   if (
     !orNull(isPeriod)(lateStart) ||
     !isObservation(isPeriod, isLevel)(latest) ||
@@ -213,15 +232,7 @@ function hasValidDates(data: Fields, frequency: Frequency): boolean {
     latest.period === end.period &&
     latest.value === end.value &&
     latest.flag === end.flag &&
-    isListOf(
-      data.episodes,
-      (item) =>
-        isObject(item) &&
-        isText(item.label) &&
-        isPeriod(item[first]) &&
-        isPeriod(item[last]) &&
-        String(item[first]) <= String(item[last]),
-    ) &&
+    hasValidEpisodes(data, frequency) &&
     isListOf(
       data.comparisons,
       (item) => isObject(item) && isPeriod(item.point_reference_period),
