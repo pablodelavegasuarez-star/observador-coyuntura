@@ -5,6 +5,7 @@ import {
   exampleOf,
   frontPageExample,
   listExample,
+  mainSeriesOf,
   momentsOf,
   situationExample,
 } from "./examples";
@@ -16,7 +17,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
 type Answers = Record<string, () => Response | Promise<Response>>;
 
 /** Starts at an address, and lets a test change the answer of an indicator, or
-    of its moments: "gdp/moments". */
+    of
+    its moments or its main series: "gdp/moments", "gdp/main-series". */
 export function pretendApi(): {
   readonly answers: Answers;
   /** The addresses asked, in order. */
@@ -28,7 +30,7 @@ export function pretendApi(): {
   beforeEach(() => {
     vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
     vi.stubGlobal("scrollTo", vi.fn());
-    vi.stubGlobal("fetch", (url: string) => {
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
       const path = url.replace("http://api.test/", "");
       // "" is the list; "front-page" and "situation", those two pages.
       const id = path.replace(/^indicators\/?/, "");
@@ -40,13 +42,22 @@ export function pretendApi(): {
             ? situationExample
             : id === ""
               ? listExample
-              : id.endsWith("/moments")
-                ? momentsOf(id.replace("/moments", ""))
-                : exampleOf(id);
-      return Promise.resolve(
+              : id.endsWith("/main-series")
+                ? mainSeriesOf(id.replace("/main-series", ""))
+                : id.endsWith("/moments")
+                  ? momentsOf(id.replace("/moments", ""))
+                  : exampleOf(id);
+      const answer = Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),
       );
+      // As the real one: a cancelled request fails at once.
+      const cancelled = new Promise<never>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("Cancelled", "AbortError"));
+        });
+      });
+      return Promise.race([answer, cancelled]);
     });
   });
   afterEach(() => {

@@ -233,6 +233,8 @@ export const FRONT_NAME = "La economía española, hoy";
 export const INDEX_PATH = "/indicadores";
 /** Counted, so that a new indicator does not leave it wrong. */
 export const INDEX_NAME = `Los ${String(INDICATOR_PAGES.length)} indicadores`;
+export const FACE_PATH = "/cara-a-cara";
+export const FACE_NAME = "Elige dos indicadores y míralos juntos";
 
 export const SITUATION_PATH = "/donde-estamos";
 export const SITUATION_NAME = "Dónde estamos";
@@ -242,6 +244,7 @@ export type Page =
   | { readonly kind: "front"; readonly key: string }
   | { readonly kind: "index"; readonly key: string }
   | { readonly kind: "situation"; readonly key: string }
+  | { readonly kind: "face-to-face"; readonly key: string }
   | { readonly kind: "not-found"; readonly key: string };
 
 /** The page of an indicator; the groups of the unemployment rate have none. */
@@ -260,6 +263,9 @@ export function findPage(path: string): Page {
   }
   if (clean === SITUATION_PATH) {
     return { kind: "situation", key: "situation" };
+  }
+  if (clean === FACE_PATH) {
+    return { kind: "face-to-face", key: "face-to-face" };
   }
   const page = INDICATOR_PAGES.find(
     ({ slug }) => clean === `${INDEX_PATH}/${slug}`,

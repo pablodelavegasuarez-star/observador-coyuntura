@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { useLocation, useSearch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import FaceToFaceScreen from "./components/FaceToFaceScreen";
 import FrontPageScreen from "./components/FrontPageScreen";
 import IndexScreen from "./components/IndexScreen";
 import IndicatorScreen from "./components/IndicatorScreen";
@@ -10,6 +11,7 @@ import PageLayout from "./components/PageLayout";
 import SituationScreen from "./components/SituationScreen";
 import Unavailable from "./components/Unavailable";
 import {
+  FACE_NAME,
   FRONT_NAME,
   INDEX_NAME,
   SITUATION_NAME,
@@ -22,8 +24,8 @@ function currentAddress(): string {
 }
 
 /** On another page, move the focus to its heading, so that a screen reader
-    reads it, and go to the top. Choosing a group or a moment is the same page: the focus
-    and the position stay. */
+    reads it, and go to the top. Choosing a group, a moment or another pair is the
+    same page: the focus and the position stay. */
 function usePageArrival(pageKey: string, address: string): void {
   const previous = useRef<string | null>(null);
   const shown = useRef("");
@@ -65,6 +67,9 @@ function headingOf(page: Page): string {
   if (page.kind === "situation") {
     return SITUATION_NAME;
   }
+  if (page.kind === "face-to-face") {
+    return FACE_NAME;
+  }
   return page.kind === "front" ? FRONT_NAME : INDEX_NAME;
 }
 
@@ -93,6 +98,7 @@ export default function App(): JSX.Element {
       {page.kind === "indicator" && <IndicatorScreen page={page.page} />}
       {page.kind === "index" && <IndexScreen />}
       {page.kind === "situation" && <SituationScreen />}
+      {page.kind === "face-to-face" && <FaceToFaceScreen />}
       {page.kind === "not-found" && <NotFoundScreen />}
     </ErrorBoundary>
   );

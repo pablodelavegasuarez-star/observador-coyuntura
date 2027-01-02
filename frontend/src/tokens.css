@@ -125,6 +125,9 @@
   --height-situation: 65.1875rem;
   --height-counts: 17rem;
   --height-control: 2.75rem;
+  /* Cara a cara: each chart, and each line under its figure. */
+  --height-face-chart: 15rem;
+  --height-face-line: 1.3125rem;
   --width-line: 1px;
   --width-focus: 3px;
   --radius: 4px;
@@ -180,6 +183,7 @@
     --height-figures: 12.375rem;
     --height-change: 5.5rem;
     --height-chart: 24rem;
+    --height-face-chart: 20rem;
     --space-section: 4.5rem;
     --space-columns: 3.5rem;
     --height-lead: 38rem;

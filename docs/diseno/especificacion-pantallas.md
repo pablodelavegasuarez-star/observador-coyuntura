@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 16.0 (pestaña «Dónde estamos», en §10)
+- **Versión:** 17.0 (pestañas «Dónde estamos», en §10, y «Cara a cara», en §11)
 - **Fecha:** 2027-01-02 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -86,11 +86,12 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 | Inflación | `/indicadores/inflacion` |
 
 - `/` es la portada, y «Portada» va en la navegación. La ficha del paro sigue en `/indicadores/tasa-de-paro`. 2026-12-28. **Decide: Pablo.**
+- `/cara-a-cara` enfrenta dos indicadores, que van en la dirección: `?arriba=tasa-de-paro&abajo=confianza-del-consumidor` (§11). 2027-01-02. **Decide: Pablo.**
 - `/indicadores` reúne los 15 indicadores, por bloques (§4.6). 2026-12-30. **Decide: Pablo.**
 - Los grupos del paro van en `?grupo=`: `hombres`, `mujeres` o `menores-de-25`. Total no lleva parámetro, y un grupo desconocido muestra Total.
 - `/donde-estamos` es Dónde estamos (§10). El momento va en `?momento=`: `2008`, `2012` o `2020`. Hoy no lleva parámetro, y un momento desconocido muestra Hoy. Al cambiar de momento no se pierden ni el foco ni la posición. 2027-01-02. **Decide: Pablo.**
 - Una dirección que no existe muestra «Página no encontrada», con un enlace a los indicadores.
-- Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo no se pierden ni el foco ni la posición.
+- Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo, o de pareja en Cara a cara, no se pierden ni el foco ni la posición.
 
 ## 4. Portada
 
@@ -471,7 +472,8 @@ Colores: 2026-12-30. **Decide: Pablo.** Los del ocre y los fondos de Dónde esta
 
 - **Preguntas de la portada (4.7):** construir la pantalla, en lugar de las cuatro cifras fijas, y subir el límite de alto en móvil a 3.900 px en ese mismo PR. 2027-01-01. **Decide: Pablo.**
 - **Asterisco de las medias en la ficha (P3).** En la compraventa de viviendas, las medias de las barras y la de la frase del récord de «Compara con otro momento» van hoy sin marca; solo la llevan sus diferencias. 2027-01-01. **Decide: Pablo.**
-- Diseño de Radiografía, Cara a cara y Metodología. Los datos de Radiografía ya están en `GET /situation`.
+- **Desplegables de Cara a cara con el teclado (§11),** para el repaso de accesibilidad. En Windows, recorrer un desplegable cerrado con las flechas cambia la pareja a cada paso, y al pasar por el indicador del otro lado los intercambia: cambia también ese lado sin que se haya pedido. Abriendo antes la lista no ocurre. Por ahora se queda así. 2027-01-02. **Decide: Pablo.**
+- Diseño de Radiografía y Metodología. Los datos de Radiografía ya están en `GET /situation`.
 - Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.
 
@@ -537,3 +539,47 @@ Sobre el fondo del contexto:
 
 - **Alto en móvil:** menos de 3.000 px a 390 px de ancho. Medido en Chrome el 2027-01-02 con los datos reales: 2.747 px en los cuatro momentos.
 - **Sin desbordes** de 320 a 1.440 px.
+
+## 11. Cara a cara
+
+Elegir dos indicadores y ver su historia, uno encima del otro y con las mismas fechas. Compara sin juzgar (§1): ninguna frase de conclusión, ninguna cifra de correlación y nada que diga que algo es bueno o malo. Los datos son los de `GET /indicators/{id}/main-series` ([contrato](../api/contrato-indicadores.md#respuesta-de-get-indicatorsidmain-series)), y solo se piden las dos series elegidas. 2027-01-02. **Decide: Pablo.**
+
+### 11.1 La pareja
+
+- **En la dirección,** con los nombres de las fichas (§3): `/cara-a-cara?arriba=tasa-de-paro&abajo=confianza-del-consumidor`. Sin parámetros, esa misma pareja.
+- **Si un valor falta o no existe,** se usa el de la pareja inicial en ese lado. Si los dos quedan iguales, se muestra la pareja inicial completa.
+- **Al cambiar de pareja** no se pierden el foco ni la posición, y el botón de volver del navegador recupera la anterior.
+
+### 11.2 Cabecera (salmón)
+
+- **Título:** «Elige dos indicadores y míralos juntos».
+- **Dos desplegables** normales del navegador, «Arriba» y «Abajo», con los 15 indicadores agrupados por bloque, sin los desgloses del paro. Si se elige en uno el que ya está en el otro, se intercambian.
+- **«O prueba con una de estas»:** «Paro y confianza», «Inflación y bono», «PIB y paro» y «Bono y viviendas». La primera palabra va arriba. Un botón queda marcado solo si coincide la pareja en ese mismo orden.
+
+### 11.3 Los dos gráficos
+
+- **Encima de cada uno:** nombre, que enlaza a su ficha; último dato en grande, con el formato de cifra de las tarjetas (§4.5) y sus marcas; periodo y fuente; y, debajo, `measure_text`. En la compraventa de viviendas, el periodo dice «12 meses hasta octubre de 2026».
+- **La unidad** no se repite cuando `measure_text` ya la dice. En la compraventa no la dice, y junto a la cifra va «Número de viviendas».
+- **Cada uno con su propia escala vertical,** con el mismo criterio que la ficha: incluye el cero. Nunca las dos series en el mismo gráfico ni dos escalas juntas. Si la escala cruza el cero, su línea se distingue.
+- **El eje de fechas es el mismo en los dos:** desde enero de 2000 hasta el periodo más reciente de los dos, con el área de dibujo del mismo ancho. Cada año y cada franja quedan en la misma vertical.
+- **Series trimestrales:** el punto de un trimestre va en su último mes, como en el [§13 de la especificación del cuadro](../datos/especificacion-cuadro.md#13-bien-o-mal-a-mejor-o-a-peor). Una franja va del primer mes de su primer trimestre al último mes del último, para que coincida con la de las series mensuales.
+- **Las tres franjas de crisis** y el punto naranja del último dato, en los dos. **Excepción al §8:** el valor no se escribe junto al punto, porque ya va en grande encima.
+- **Si la historia empieza después de 2000,** «Datos desde 2007» (P14). Un hueco es un hueco: no se une la línea. Si el último dato está vacío, «Sin dato», sin punto naranja y sin retroceder.
+- **Al señalar, al tocar o con las flechas del teclado,** el valor y el periodo. Si la cifra la calculamos nosotros, lleva asterisco en todos los periodos; el último lleva también su `(p)`, si toca. La API no envía las banderas de los demás. No se marca la misma fecha en el otro gráfico: entre meses y trimestres no siempre existe.
+
+### 11.4 Carga y fallo
+
+- **Nada se mueve.** El sitio está reservado. Cada cifra sale en cuanto llega, y los dos gráficos se dibujan a la vez, cuando las dos peticiones han respondido o fallado.
+- **Al cambiar un indicador,** el gráfico que se queda conserva su eje hasta que llega el nuevo, y entonces cambian los dos una sola vez.
+- **Si falla uno,** el otro se ve, y el que falla lleva «Reintentar» (P10).
+- **Si se cambia rápido,** se ve siempre el último elegido, aunque otra respuesta llegue más tarde.
+- **Lector de pantalla:** cada gráfico dice qué muestra, su último dato y su periodo. El cambio de pareja se anuncia sin mover el foco.
+
+### 11.5 «Cómo se lee» (fondo del contexto)
+
+- «Mismas fechas, escalas distintas. Por eso van uno encima del otro y no en el mismo gráfico: con dos escalas juntas, cualquier pareja puede parecer relacionada.»
+- «Que dos indicadores se muevan a la vez no significa que uno cause el otro.»
+- «Las franjas son las crisis de 2008, 2012 y 2020, y el punto naranja, el último dato.» Los años, de la API: si fallan los dos indicadores, la frase va sin años.
+- Las notas de `*` y de `(p)`, solo si toca.
+
+**Alto en móvil:** no pasa de 1.900 px a 390 px de ancho.
