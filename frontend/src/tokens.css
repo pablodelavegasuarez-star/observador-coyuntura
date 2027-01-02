@@ -130,6 +130,8 @@
   --height-face-line: 1.3125rem;
   --width-line: 1px;
   --width-focus: 3px;
+  /* Side of the navigation with more pages out of sight. */
+  --width-fade: 2.5rem;
   --radius: 4px;
 }
 
