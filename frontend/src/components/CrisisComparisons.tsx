@@ -5,11 +5,11 @@ import {
   capitalise,
   currentLabel,
   formatCompared,
-  formatLevel,
   formatPeriod,
   formatShortPeriod,
 } from "../format/format";
 import { ComparisonRow, ComparisonSentence } from "./ComparisonRow";
+import LevelText from "./LevelText";
 import DistanceBar, { type Scale } from "./DistanceBar";
 
 const BEFORE = "justo antes de la crisis";
@@ -53,14 +53,20 @@ function ScaleNote({
   readonly data: Indicator;
   readonly scale: NonNullable<Scale>;
 }): JSX.Element {
-  const isPoint = data.comparison_basis === "point";
+  const basis = data.comparison_basis;
+  const isPoint = basis === "point";
   return (
     <>
       Las tres líneas usan la misma escala:{" "}
       {isPoint ? "del mínimo" : "de la media más baja"} desde {firstYear(data)}{" "}
-      <span className="unbroken">({formatLevel(minimum, data)})</span>{" "}
+      <span className="unbroken">
+        (<LevelText value={minimum} data={data} basis={basis} />)
+      </span>{" "}
       {isPoint ? "al máximo" : "a la más alta"}{" "}
-      <span className="unbroken">({formatLevel(maximum, data)})</span>.
+      <span className="unbroken">
+        (<LevelText value={maximum} data={data} basis={basis} />)
+      </span>
+      .
     </>
   );
 }
@@ -89,6 +95,7 @@ export default function CrisisComparisons({
             <li key={label}>
               <ComparisonSentence
                 data={data}
+                basis={measure.basis}
                 title={`Crisis de ${label}, ${formatCompared(formatPeriod(period), measure)}`}
                 currentLabel={today}
                 result={result}
@@ -105,6 +112,7 @@ export default function CrisisComparisons({
               >
                 <DistanceBar
                   data={data}
+                  basis={measure.basis}
                   scale={scale}
                   currentLabel={today}
                   current={result.current}

@@ -46,15 +46,15 @@ test("all its comparisons are of 12-month averages", async () => {
   );
   expect(text).toContain("Crisis de 2008 12 meses hasta junio de 2008");
   expect(text).toContain(
-    `Crisis de 2008, 12 meses hasta junio de 2008. Últimos 12 meses, 9057. Entonces, 11.424. 20,7 % menos${MARK} que justo antes de la crisis.`,
+    `Crisis de 2008, 12 meses hasta junio de 2008. Últimos 12 meses, 9057${MARK}. Entonces, 11.424${MARK}. 20,7 % menos${MARK} que justo antes de la crisis.`,
   );
   expect(text).toContain(`−20,7 %${MARK}frente a justo antes de la crisis`);
   expect(text).toContain(
-    "de la media más baja desde 2007 (7515) a la más alta (12.480).",
+    `de la media más baja desde 2007 (7515${MARK}) a la más alta (12.480${MARK}).`,
   );
   const labels = [...document.querySelectorAll(".distance-today-label")];
   expect(labels.map(({ textContent }) => textContent)).toEqual(
-    Array(4).fill("Últimos 12 meses 9057"),
+    Array(4).fill(`Últimos 12 meses 9057${MARK}`),
   );
   const moment = screen.getByRole("region", {
     name: "Compara con otro momento",
@@ -119,7 +119,9 @@ test("if its scale fails, the two values are written without a bar", async () =>
   await settled();
   const first = crises().querySelector(".distance")!;
   expect(first.className).toContain("without-scale");
-  expect(first.textContent).toBe("Últimos 12 meses 9057Entonces 11.424");
+  expect(first.textContent).toBe(
+    `Últimos 12 meses 9057${MARK}Entonces 11.424${MARK}`,
+  );
   expect(first.querySelector(".distance-gap, .distance-today")).toBeNull();
   expect(crises().textContent).toContain("Falta la escala de las barras");
   expect(crises().textContent).toContain(
@@ -159,6 +161,15 @@ test.each(["tasa-de-paro", "pib", "inflacion"])(
     for (const label of labels) {
       expect(label.textContent).toMatch(/^Hoy /);
     }
+    // The figures of the source have no mark: only the differences do.
+    for (const bar of document.querySelectorAll(".distance")) {
+      expect(bar.textContent).not.toContain("*");
+    }
+    expect(
+      [...document.querySelectorAll(".crisis-rows ~ .note")].map(
+        ({ textContent }) => textContent.includes("*"),
+      ),
+    ).toEqual([false]);
     expect(crises().textContent).not.toContain("medias");
     expect(crises().textContent).toContain("del mínimo desde 2000");
     expect(screen.getByText("¿Y si comparamos medias?")).toBeDefined();

@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { placeOf } from "../format/drawing";
-import { formatLevel } from "../format/format";
+import type { Indicator } from "../api/indicator";
+import LevelText from "./LevelText";
 
 /** The ends of the line. undefined: still loading. null: not available. */
 export type Scale =
@@ -11,6 +12,7 @@ export type Scale =
 interface Props {
   /** How its values are written. */
   readonly data: { readonly unit: string; readonly level_decimals: number };
+  readonly basis: Indicator["comparison_basis"];
   readonly scale: Scale;
   /** "Hoy" or, with averages, "Últimos 12 meses". */
   readonly currentLabel: string;
@@ -24,6 +26,7 @@ interface Props {
     sentence of its row. */
 export default function DistanceBar({
   data,
+  basis,
   scale,
   currentLabel,
   current,
@@ -57,7 +60,10 @@ export default function DistanceBar({
         className="distance-label distance-today-label"
         style={label(today)}
       >
-        {currentLabel} <strong>{formatLevel(current, data)}</strong>
+        {currentLabel}{" "}
+        <strong>
+          <LevelText value={current} data={data} basis={basis} />
+        </strong>
       </span>
       {today !== null && then !== null && (
         <span
@@ -78,7 +84,10 @@ export default function DistanceBar({
         />
       )}
       <span className="distance-label distance-then-label" style={label(then)}>
-        Entonces <strong>{formatLevel(reference, data)}</strong>
+        Entonces{" "}
+        <strong>
+          <LevelText value={reference} data={data} basis={basis} />
+        </strong>
       </span>
     </div>
   );
