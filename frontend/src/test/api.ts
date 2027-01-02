@@ -6,6 +6,7 @@ import {
   frontPageExample,
   listExample,
   momentsOf,
+  situationExample,
 } from "./examples";
 
 export function jsonResponse(body: unknown, status = 200): Response {
@@ -29,17 +30,19 @@ export function pretendApi(): {
     vi.stubGlobal("scrollTo", vi.fn());
     vi.stubGlobal("fetch", (url: string) => {
       const path = url.replace("http://api.test/", "");
-      // "" is the list and "front-page", the front page.
+      // "" is the list; "front-page" and "situation", those two pages.
       const id = path.replace(/^indicators\/?/, "");
       asked.push(path);
       const body =
         path === "front-page"
           ? frontPageExample
-          : id === ""
-            ? listExample
-            : id.endsWith("/moments")
-              ? momentsOf(id.replace("/moments", ""))
-              : exampleOf(id);
+          : path === "situation"
+            ? situationExample
+            : id === ""
+              ? listExample
+              : id.endsWith("/moments")
+                ? momentsOf(id.replace("/moments", ""))
+                : exampleOf(id);
       return Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),
