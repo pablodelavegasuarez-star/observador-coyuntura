@@ -1,6 +1,12 @@
 import type { JSX, ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { FRONT_PATH, INDEX_PATH, findPage, type Page } from "../pages";
+import {
+  FACE_PATH,
+  FRONT_PATH,
+  INDEX_PATH,
+  findPage,
+  type Page,
+} from "../pages";
 import Brand from "./Brand";
 
 interface Props {
@@ -23,6 +29,7 @@ const CURRENT: Record<
   front: { path: FRONT_PATH, mark: "page" },
   index: { path: INDEX_PATH, mark: "page" },
   indicator: { path: INDEX_PATH, mark: "true" },
+  "face-to-face": { path: FACE_PATH, mark: "page" },
   "not-found": undefined,
 };
 
@@ -30,6 +37,7 @@ const CURRENT: Record<
 const SECTIONS = [
   { path: FRONT_PATH, name: "Portada" },
   { path: INDEX_PATH, name: "Indicadores" },
+  { path: FACE_PATH, name: "Cara a cara" },
 ] as const;
 
 export default function PageLayout({

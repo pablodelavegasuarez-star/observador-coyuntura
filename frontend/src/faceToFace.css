@@ -1,0 +1,144 @@
+/* "Cara a cara": everything hangs from .face. The values are in tokens.css. */
+.face p {
+  margin: 0;
+}
+
+.face h1 {
+  margin-bottom: var(--space-m);
+  font-size: var(--size-name);
+  line-height: 1.1;
+}
+
+.face-choices {
+  display: grid;
+  gap: var(--space-s) var(--space-m);
+}
+
+.face-choices label {
+  font-size: var(--size-small);
+}
+
+.face-choices select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--height-control);
+  padding: 0 var(--space-xs);
+  border: var(--width-line) solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  background: var(--color-page);
+  font: inherit;
+  font-size: var(--size-body);
+}
+
+.face .face-proposed {
+  margin: var(--space-m) 0 var(--space-xs);
+  font-size: var(--size-small);
+}
+
+.face-pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-s);
+}
+
+.face-pairs button {
+  padding: 0 var(--space-xs);
+  color: var(--color-accent);
+  background: var(--color-page);
+}
+
+.face-pairs button:hover {
+  text-decoration: underline;
+}
+
+.face-pairs [aria-pressed="true"] {
+  color: var(--color-white);
+  background: var(--color-accent);
+}
+
+.face-side + .face-side {
+  margin-top: var(--space-l);
+  padding-top: var(--space-l);
+  border-top: var(--width-line) solid var(--color-line);
+}
+
+.face-side h2 {
+  margin: 0;
+  font-size: var(--size-section-minor);
+}
+
+.face-side h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.face-side h2 a:hover,
+.face-side h2 a:focus-visible {
+  text-decoration: underline;
+}
+
+/* The figure and its two lines: their place is kept while they load. */
+.face-latest {
+  min-height: calc(
+    1.1 * var(--size-fixed-figure) + 2 * var(--height-face-line)
+  );
+}
+
+.face-figure {
+  height: calc(1.1 * var(--size-fixed-figure));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.face-figure strong {
+  font-family: var(--font-title);
+  font-size: var(--size-fixed-figure);
+  font-weight: 600;
+}
+
+.face-unit,
+.face-period,
+.face-measure {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+  line-height: var(--height-face-line);
+}
+
+.face-chart {
+  height: var(--height-face-chart);
+}
+
+.face-guide h2 {
+  margin: 0;
+}
+
+.face-guide p {
+  margin-top: var(--space-s);
+}
+
+/* On the narrowest phones the longest names take two lines: all of them keep
+   their place. */
+@media (max-width: 24rem) {
+  .face-side h2 {
+    display: flex;
+    align-items: flex-end;
+    min-height: 2.4em;
+  }
+}
+
+@media (min-width: 40rem) {
+  .face-choices {
+    grid-template-columns: repeat(2, minmax(0, 24rem));
+  }
+
+  .face-pairs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .face-pairs button {
+    padding: 0 var(--space-m);
+  }
+}

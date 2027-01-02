@@ -16,14 +16,16 @@ function sections(address: string): (string | null)[][] {
 
 // https://www.w3.org/TR/wai-aria-1.2/#aria-current: only one of the set.
 test.each([
-  ["/", "page", null],
-  ["/indicadores", null, "page"],
-  ["/indicadores/pib", null, "true"],
-  ["/no-existe", null, null],
-])("marks where the reader is at %s", (address, front, index) => {
+  ["/", "page", null, null],
+  ["/indicadores", null, "page", null],
+  ["/indicadores/pib", null, "true", null],
+  ["/cara-a-cara?arriba=pib&abajo=inflacion", null, null, "page"],
+  ["/no-existe", null, null, null],
+])("marks where the reader is at %s", (address, front, index, face) => {
   expect(sections(address)).toEqual([
     ["Portada", front],
     ["Indicadores", index],
+    ["Cara a cara", face],
   ]);
 });
 
