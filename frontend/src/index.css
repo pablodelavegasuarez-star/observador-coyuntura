@@ -173,17 +173,27 @@ button {
   border-bottom: var(--width-line) solid var(--color-line-on-header);
 }
 
+/* Where the pages do not fit, they move inside their strip. */
 .site-links {
   display: flex;
   gap: var(--space-l);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .site-links a {
+  flex: none;
   padding: 0.625rem 0 0.5rem;
   border-bottom: var(--width-focus) solid transparent;
   color: var(--color-text-secondary);
   font-size: var(--size-navigation);
   text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Inside: the strip would cut it. */
+.site-links a:focus-visible {
+  outline-offset: calc(-1 * var(--width-focus));
 }
 
 .site-links a:hover {

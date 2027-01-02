@@ -11,6 +11,7 @@ import "./tokens.css";
 import "./index.css";
 import "./frontPage.css";
 import "./indicatorPage.css";
+import "./situationPage.css";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {

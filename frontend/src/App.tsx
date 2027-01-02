@@ -7,15 +7,22 @@ import IndicatorScreen from "./components/IndicatorScreen";
 import NotFoundScreen from "./components/NotFoundScreen";
 import PageHeading from "./components/PageHeading";
 import PageLayout from "./components/PageLayout";
+import SituationScreen from "./components/SituationScreen";
 import Unavailable from "./components/Unavailable";
-import { FRONT_NAME, INDEX_NAME, findPage, type Page } from "./pages";
+import {
+  FRONT_NAME,
+  INDEX_NAME,
+  SITUATION_NAME,
+  findPage,
+  type Page,
+} from "./pages";
 
 function currentAddress(): string {
   return `${window.location.pathname}${window.location.search}`;
 }
 
 /** On another page, move the focus to its heading, so that a screen reader
-    reads it, and go to the top. Choosing a group is the same page: the focus
+    reads it, and go to the top. Choosing a group or a moment is the same page: the focus
     and the position stay. */
 function usePageArrival(pageKey: string, address: string): void {
   const previous = useRef<string | null>(null);
@@ -55,6 +62,9 @@ function headingOf(page: Page): string {
   if (page.kind === "indicator") {
     return page.page.name;
   }
+  if (page.kind === "situation") {
+    return SITUATION_NAME;
+  }
   return page.kind === "front" ? FRONT_NAME : INDEX_NAME;
 }
 
@@ -82,6 +92,7 @@ export default function App(): JSX.Element {
       {page.kind === "front" && <FrontPageScreen />}
       {page.kind === "indicator" && <IndicatorScreen page={page.page} />}
       {page.kind === "index" && <IndexScreen />}
+      {page.kind === "situation" && <SituationScreen />}
       {page.kind === "not-found" && <NotFoundScreen />}
     </ErrorBoundary>
   );

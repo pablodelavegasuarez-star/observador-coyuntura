@@ -234,10 +234,14 @@ export const INDEX_PATH = "/indicadores";
 /** Counted, so that a new indicator does not leave it wrong. */
 export const INDEX_NAME = `Los ${String(INDICATOR_PAGES.length)} indicadores`;
 
+export const SITUATION_PATH = "/donde-estamos";
+export const SITUATION_NAME = "Dónde estamos";
+
 export type Page =
   | { readonly kind: "indicator"; readonly key: string; page: IndicatorPage }
   | { readonly kind: "front"; readonly key: string }
   | { readonly kind: "index"; readonly key: string }
+  | { readonly kind: "situation"; readonly key: string }
   | { readonly kind: "not-found"; readonly key: string };
 
 /** The page of an indicator; the groups of the unemployment rate have none. */
@@ -253,6 +257,9 @@ export function findPage(path: string): Page {
   }
   if (clean === INDEX_PATH) {
     return { kind: "index", key: "index" };
+  }
+  if (clean === SITUATION_PATH) {
+    return { kind: "situation", key: "situation" };
   }
   const page = INDICATOR_PAGES.find(
     ({ slug }) => clean === `${INDEX_PATH}/${slug}`,
@@ -274,4 +281,9 @@ export function findGroup(
 export function pagePath(page: IndicatorPage, group?: Group): string {
   const parameter = group?.parameter ?? null;
   return `${INDEX_PATH}/${page.slug}${parameter === null ? "" : `?grupo=${parameter}`}`;
+}
+
+/** "Dónde estamos" at one moment; null for today. */
+export function situationPath(parameter: string | null): string {
+  return `${SITUATION_PATH}${parameter === null ? "" : `?momento=${encodeURIComponent(parameter)}`}`;
 }
