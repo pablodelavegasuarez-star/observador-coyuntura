@@ -7,12 +7,19 @@ import quarterly from "../../../docs/api/examples/indicator-quarterly.fictitious
 import momentsAverages from "../../../docs/api/examples/moments-averages.fictitious.json";
 import momentsMonthly from "../../../docs/api/examples/moments-monthly.fictitious.json";
 import momentsQuarterly from "../../../docs/api/examples/moments-quarterly.fictitious.json";
-import type { FrontPage, Indicator, IndicatorList } from "../api/indicator";
+import situation from "../../../docs/api/examples/situation.fictitious.json";
+import type {
+  FrontPage,
+  Indicator,
+  IndicatorList,
+  Situation,
+} from "../api/indicator";
 import type { Moments } from "../api/moments";
 
 // The import types text fields as plain strings; indicator.test.ts proves that
 // the examples have these shapes.
 export const frontPageExample = frontPage as unknown as FrontPage;
+export const situationExample = situation as unknown as Situation;
 export const listExample = list as IndicatorList;
 export const monthlyExample = monthly as Extract<Indicator, { frequency: "M" }>;
 export const quarterlyExample = quarterly as Extract<

@@ -89,6 +89,41 @@ test("the black is only for the name of the site, and the texts are blue", () =>
   }
 });
 
+// Rule P7: blue and ochre judge only in "Dónde estamos" (and in Radiografía,
+// when it is built).
+test("the ochre can be read where it is used, and it is only in its page", () => {
+  const ochre = hex("--color-bad");
+  for (const name of ["--color-good-soft", "--color-bad-soft"]) {
+    const soft = hex(name);
+    for (const background of [soft, over("--color-map-middle", soft)]) {
+      for (const text of [
+        ochre,
+        hex("--color-accent"),
+        hex("--color-text-secondary"),
+      ]) {
+        expect(contrast(text, background)).toBeGreaterThanOrEqual(TEXT);
+      }
+    }
+  }
+  expect(contrast(ochre, page)).toBeGreaterThanOrEqual(TEXT);
+  expect(contrast(ochre, crisis)).toBeGreaterThanOrEqual(GRAPHIC);
+  expect(
+    Object.entries(styles)
+      .filter(([, css]) => css.includes("var(--color-bad)"))
+      .map(([file]) => file),
+  ).toEqual(["./situationPage.css"]);
+});
+
+// Measured in Chrome with the 11 in one group, the tallest list: phone, from
+// 640 px and from 896 px. Changing the content means measuring again.
+test("the map and the list keep their place at every width", () => {
+  expect(
+    [...tokens.matchAll(/--height-situation:\s*([^;]+);/g)].map(
+      ([, value]) => value,
+    ),
+  ).toEqual(["65.1875rem", "63.125rem", "55.0625rem"]);
+});
+
 const BACKGROUNDS: readonly (readonly [string, Rgb])[] = [
   ["the page", page],
   ["the blocks", tinted],
