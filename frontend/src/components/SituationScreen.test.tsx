@@ -142,6 +142,31 @@ test("choosing a moment changes the address and keeps focus and place", async ()
   expect(asked).toEqual(["situation"]);
 });
 
+test("the back button shows the moment before", async () => {
+  await visit();
+  fireEvent.click(screen.getByRole("button", { name: "Justo antes de 2008" }));
+  fireEvent.click(screen.getByRole("button", { name: "Justo antes de 2012" }));
+  window.history.back();
+  await vi.waitFor(() => {
+    expect(pressed()).toEqual(["Justo antes de 2008"]);
+  });
+  expect(window.location.search).toBe("?momento=2008");
+  expect(title()).toBe(crises[0]!.headline);
+});
+
+test("better than usual is up, and better than a year before, right", async () => {
+  answerWith((data) => {
+    const [gdp, production] = data.today.indicators;
+    Object.assign(gdp!, { position: 100, position_change: -100 });
+    Object.assign(production!, { position: 0, position_change: 100 });
+  });
+  await visit();
+  const [one, other] = document.querySelectorAll<HTMLElement>(".map-dot");
+  // In a map of 1088 × 640 px, with its margins.
+  expect([one!.style.left, one!.style.top]).toEqual(["20px", "52px"]);
+  expect([other!.style.left, other!.style.top]).toEqual(["1068px", "588px"]);
+});
+
 // Cases 3 and 4: what is seen is rounded; the API decided before rounding.
 const ROUNDED = [
   [true, "same", "bien, casi igual", "good"],
@@ -225,6 +250,21 @@ test("the text about 2007 is there only while the data say so", async () => {
   );
 });
 
+test.each([
+  [0, 9],
+  [1, 10],
+])(
+  "with %i better and %i worse, the text about 2007 is not there",
+  async (better, worse) => {
+    answerWith((data) => {
+      const quarter = data.quarters.find(({ period }) => period === "2007-Q4");
+      Object.assign(quarter!.counts, { better, worse });
+    });
+    await visit();
+    expect(text(".counts-text")).not.toContain("2007");
+  },
+);
+
 test("the text about 2007 is there when the data say so", async () => {
   onPhone();
   answerWith((data) => {
@@ -293,17 +333,41 @@ test.each([
 
 test("the chart starts in 2001, when there is a year before", async () => {
   await visit();
-  const points = document
-    .querySelector(".counts-plot path")
-    ?.getAttribute("d")
-    ?.match(/[ML]/g);
+  const line = document.querySelector(".counts-plot path")?.getAttribute("d");
+  const points = line?.match(/[ML]/g);
   // 107 quarters, without the four of 2000 and with today.
   expect(points).toHaveLength(104);
+  // The first one is at the left edge: 2000 leaves no gap.
+  expect(line).toMatch(/^M0\.00 /);
   expect(
     [...document.querySelectorAll(".counts-crisis")].map(
       (item) => item.textContent,
     ),
   ).toEqual(["2008", "2012", "2020"]);
+});
+
+test("the last point of the two lines is today, not the last quarter", async () => {
+  answerWith((data) => {
+    Object.assign(data.quarters.at(-1)!.counts, { worse: 4, better: 3 });
+    Object.assign(data.today.counts, { worse: 0, better: 11 });
+  });
+  await visit();
+  const [worse, better] = [
+    ...document.querySelectorAll(".counts-plot path"),
+  ].map((item) => item.getAttribute("d"));
+  // At the right edge, at the bottom and at the top of the drawing.
+  expect(worse).toMatch(/L100\.00 40\.00$/);
+  expect(better).toMatch(/L100\.00 0\.00$/);
+});
+
+test("the band of a crisis has its quarters whole", async () => {
+  await visit();
+  const band = [...document.querySelectorAll<HTMLElement>(".counts-crisis")].at(
+    -1,
+  )!;
+  // 2020-Q1 is the point 76 of 0 to 103, and the crisis has two quarters.
+  expect(parseFloat(band.style.left)).toBeCloseTo((75.5 / 103) * 100, 3);
+  expect(parseFloat(band.style.width)).toBeCloseTo((2 / 103) * 100, 3);
 });
 
 // Case 11.

@@ -71,12 +71,17 @@ export default function CountsChart({
         {data.episodes.map(({ label, first_quarter, last_quarter }) => {
           const from = across(first_quarter);
           const to = across(last_quarter);
+          // Each point is the middle of its quarter: the band has them whole.
+          const half = 0.5 / last;
           // A crisis outside of the quarters that are drawn has no band.
           return from < 0 || to < 0 ? null : (
             <span
               key={label}
               className="counts-crisis"
-              style={{ left: percent(from), width: percent(to - from) }}
+              style={{
+                left: percent(from - half),
+                width: percent(to - from + 2 * half),
+              }}
             >
               <span>{label}</span>
             </span>
