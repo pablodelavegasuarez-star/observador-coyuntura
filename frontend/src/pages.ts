@@ -239,11 +239,15 @@ export const FACE_NAME = "Elige dos indicadores y míralos juntos";
 export const SITUATION_PATH = "/donde-estamos";
 export const SITUATION_NAME = "Dónde estamos";
 
+export const RADIOGRAPHY_PATH = "/radiografia";
+export const RADIOGRAPHY_NAME = "Radiografía";
+
 export type Page =
   | { readonly kind: "indicator"; readonly key: string; page: IndicatorPage }
   | { readonly kind: "front"; readonly key: string }
   | { readonly kind: "index"; readonly key: string }
   | { readonly kind: "situation"; readonly key: string }
+  | { readonly kind: "radiography"; readonly key: string }
   | { readonly kind: "face-to-face"; readonly key: string }
   | { readonly kind: "not-found"; readonly key: string };
 
@@ -263,6 +267,9 @@ export function findPage(path: string): Page {
   }
   if (clean === SITUATION_PATH) {
     return { kind: "situation", key: "situation" };
+  }
+  if (clean === RADIOGRAPHY_PATH) {
+    return { kind: "radiography", key: "radiography" };
   }
   if (clean === FACE_PATH) {
     return { kind: "face-to-face", key: "face-to-face" };

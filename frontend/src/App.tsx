@@ -8,12 +8,14 @@ import IndicatorScreen from "./components/IndicatorScreen";
 import NotFoundScreen from "./components/NotFoundScreen";
 import PageHeading from "./components/PageHeading";
 import PageLayout from "./components/PageLayout";
+import RadiographyScreen from "./components/RadiographyScreen";
 import SituationScreen from "./components/SituationScreen";
 import Unavailable from "./components/Unavailable";
 import {
   FACE_NAME,
   FRONT_NAME,
   INDEX_NAME,
+  RADIOGRAPHY_NAME,
   SITUATION_NAME,
   findPage,
   type Page,
@@ -67,6 +69,9 @@ function headingOf(page: Page): string {
   if (page.kind === "situation") {
     return SITUATION_NAME;
   }
+  if (page.kind === "radiography") {
+    return RADIOGRAPHY_NAME;
+  }
   if (page.kind === "face-to-face") {
     return FACE_NAME;
   }
@@ -98,6 +103,7 @@ export default function App(): JSX.Element {
       {page.kind === "indicator" && <IndicatorScreen page={page.page} />}
       {page.kind === "index" && <IndexScreen />}
       {page.kind === "situation" && <SituationScreen />}
+      {page.kind === "radiography" && <RadiographyScreen />}
       {page.kind === "face-to-face" && <FaceToFaceScreen />}
       {page.kind === "not-found" && <NotFoundScreen />}
     </ErrorBoundary>

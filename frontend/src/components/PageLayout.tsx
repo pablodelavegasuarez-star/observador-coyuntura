@@ -4,6 +4,8 @@ import {
   FACE_PATH,
   FRONT_PATH,
   INDEX_PATH,
+  RADIOGRAPHY_NAME,
+  RADIOGRAPHY_PATH,
   SITUATION_NAME,
   SITUATION_PATH,
   findPage,
@@ -33,6 +35,7 @@ const CURRENT: Record<
   index: { path: INDEX_PATH, mark: "page" },
   indicator: { path: INDEX_PATH, mark: "true" },
   situation: { path: SITUATION_PATH, mark: "page" },
+  radiography: { path: RADIOGRAPHY_PATH, mark: "page" },
   "face-to-face": { path: FACE_PATH, mark: "page" },
   "not-found": undefined,
 };
@@ -42,6 +45,7 @@ const SECTIONS = [
   { path: FRONT_PATH, name: "Portada" },
   { path: INDEX_PATH, name: "Indicadores" },
   { path: SITUATION_PATH, name: SITUATION_NAME },
+  { path: RADIOGRAPHY_PATH, name: RADIOGRAPHY_NAME },
   { path: FACE_PATH, name: "Cara a cara" },
 ] as const;
 

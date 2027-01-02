@@ -4,6 +4,7 @@ import faceToFace from "../faceToFace.css?raw";
 import frontPage from "../frontPage.css?raw";
 import common from "../index.css?raw";
 import sheet from "../indicatorPage.css?raw";
+import radiography from "../radiographyPage.css?raw";
 import situation from "../situationPage.css?raw";
 import tokens from "../tokens.css?raw";
 
@@ -11,7 +12,7 @@ import tokens from "../tokens.css?raw";
 export function addSiteStyles(): () => void {
   const element = document.createElement("style");
   element.textContent =
-    tokens + common + frontPage + sheet + situation + faceToFace;
+    tokens + common + frontPage + sheet + situation + radiography + faceToFace;
   document.head.append(element);
   return () => {
     element.remove();
