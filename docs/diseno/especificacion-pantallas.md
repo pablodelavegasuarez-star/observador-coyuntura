@@ -1,7 +1,7 @@
 # Especificación de las pantallas · Portada y ficha
 
 - **Estado:** decidida, salvo lo que figura en «Pendiente».
-- **Versión:** 17.0 (pestañas «Dónde estamos», en §10, y «Cara a cara», en §11)
+- **Versión:** 18.0 (pestaña «Radiografía», en §12, y difuminado de la barra de pestañas, en §3)
 - **Fecha:** 2027-01-02 · **Decide:** Pablo
 - **Se apoya en:** [especificación del cuadro](../datos/especificacion-cuadro.md) (reglas R1 a R12, §6, §7 y §9) y [contrato de la API](../api/contrato-indicadores.md).
 - **Boceto de referencia:** portada y página Indicadores de la «Ronda 2» y ficha E (lienzo de diseño de Pablo). Si el boceto y este documento no coinciden, manda este documento.
@@ -29,7 +29,7 @@
 | P9 | Contraste mínimo de texto 4,5:1, también en la zona más oscura del degradado. Todo se puede usar con teclado |
 | P10 | Si falla un indicador, los demás se siguen viendo. Cada pieza tiene su estado de carga, de error y «sin dato» |
 | P11 | «Sin dato» no es cero: se escribe «sin dato» |
-| P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla. Excepciones: los avisos de la ficha (§5.3) y el texto de 2007 de Dónde estamos (§10.5) |
+| P12 | **Los textos los manda la API**, ya escritos: titular (4.4), frase de rareza (4.3) y «Qué mide» (4.5). La pantalla solo los muestra. Las frases viven en un único sitio del backend, separadas de la regla que elige el indicador: así se podrá cambiar cómo se redactan sin tocar la regla ni la pantalla. Excepciones: los avisos de la ficha (§5.3), el texto de 2007 de Dónde estamos (§10.5) y el titular y el texto de la cabecera de Radiografía (§12.1) |
 | P13 | En pantalla, los puntos porcentuales se escriben «puntos». Metodología explica que son puntos porcentuales. La API sigue enviando `p. p.`, y el contrato ya no pide mostrarlo tal cual. 2026-12-28. **Decide: Pablo.** |
 | P14 | Si la historia empieza después de 2000, se indica junto al gráfico, en la tarjeta y en la ficha: «Datos desde 2007» |
 | P15 | **Signos.** Toda diferencia lleva su signo, + o − (U+2212), sea una variación o una comparación con las crisis: «+0,1 puntos», «−0,8 puntos», «+2,7 %», «−1,0 puntos* frente a justo antes de la crisis de 2008». Junto a la cifra no se escribe «más» ni «menos». Si la diferencia redondeada es 0,0, se escribe «Igual» en lugar de la cifra, con las marcas de siempre: «Igual* que hace un año», «Igual* que justo antes de la crisis de 2008». La cifra principal de una tarjeta es siempre un número: si es una variación de 0,0 %, «0,0 %», sin signo. Los titulares y las frases que manda la API (4.3 y 4.4), y la frase de la ficha que solo oye el lector de pantalla (§5.2), dicen la dirección con palabras y sin signo. Un nivel solo lleva signo si es negativo: «−1,1». No hay triángulos ni otros símbolos de dirección. 2026-12-30. **Decide: Pablo.** |
@@ -62,6 +62,7 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 - La página actual va en negrita y subrayada en azul, y también se marca para el lector de pantalla (`aria-current`). En una ficha se marca «Indicadores», la sección en la que está. La ficha ya usa el ancho, los títulos y el recuadro del estilo común (§8).
 
 - **Si las pestañas no caben,** la barra se desplaza dentro de su franja, sin desbordar la página, y la pestaña actual queda a la vista. 2027-01-02. **Decide: Pablo.**
+- **Borde difuminado, en todas las páginas.** Cuando quedan pestañas fuera de la vista por un lado, ese lado se desvanece hacia el fondo. Al llegar al final, ese lado deja de desvanecerse. Si caben todas, no hay difuminado. La pestaña actual, al llegar a la página, y la que recibe el foco del teclado se leen enteras. Si alguien desplaza la barra a mano, la actual puede quedar fuera. 2027-01-02. **Decide: Pablo.**
 
 ### Direcciones
 
@@ -90,6 +91,7 @@ Seis pestañas, en este orden: **Portada**, **Indicadores**, **Dónde estamos**,
 - `/indicadores` reúne los 15 indicadores, por bloques (§4.6). 2026-12-30. **Decide: Pablo.**
 - Los grupos del paro van en `?grupo=`: `hombres`, `mujeres` o `menores-de-25`. Total no lleva parámetro, y un grupo desconocido muestra Total.
 - `/donde-estamos` es Dónde estamos (§10). El momento va en `?momento=`: `2008`, `2012` o `2020`. Hoy no lleva parámetro, y un momento desconocido muestra Hoy. Al cambiar de momento no se pierden ni el foco ni la posición. 2027-01-02. **Decide: Pablo.**
+- `/radiografia` es Radiografía (§12). No lleva parámetros. 2027-01-02. **Decide: Pablo.**
 - Una dirección que no existe muestra «Página no encontrada», con un enlace a los indicadores.
 - Cada página cambia el título de la pestaña del navegador. Al pasar a otra página, el foco va a su título, para que lo lea un lector de pantalla. Al cambiar de grupo, o de pareja en Cara a cara, no se pierden ni el foco ni la posición.
 
@@ -425,6 +427,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 | Fondo del contexto (notas, lectura y fuentes) | `#F4E4D8` |
 | Mal, o empeoran, en Dónde estamos | `#8A5A0A` |
 | Fondos de bien y de mal en Dónde estamos | `#EFF0F2` y `#FAEEDB` |
+| Grados de Radiografía, del 1, «Muy mal», al 6, «Muy bien» | `#8A5A0A`, `#C08A2B`, `#EBD3A0`, `#C3CEDD`, `#6F87AB` y `#1D3A66` |
 | Franja «Casi igual» del mapa, sobre esos dos fondos | `rgba(255, 255, 255, .55)` |
 | Recuadros sobre la cabecera | `rgba(255, 255, 255, .62)` |
 | Franjas de crisis | `#F9DDCD` sobre los fondos claros; `rgba(178, 58, 22, .17)` sobre la cabecera |
@@ -433,6 +436,7 @@ La base se cargó el 2026-12-23, así que es de esperar que casi todos los datos
 Colores: 2026-12-30. **Decide: Pablo.** Los del ocre y los fondos de Dónde estamos: 2027-01-02. **Decide: Pablo.** La franja «Casi igual»: 2027-01-02. **Propone: Claude. Decide: Pablo, al aprobar el PR.**
 
 - **Contraste.** Los textos, 4,5 como mínimo sobre cada fondo donde aparecen (P9). Las líneas de datos, los puntos y los bordes de los botones, 3. Las líneas finas y el extremo claro de la barra de distancia son decoración: no llegan a 3 y no se les pide. 2026-12-30. **Decide: Pablo.**
+- **Excepción: tres grados de Radiografía** no llegan a 3 sobre el fondo de la página: el 2 (2,89), el 3 (1,39) y el 4 (1,51). Se admite porque el color no es la única señal: cada muestra, cada fila y cada cuadro de «Hoy» llevan un contorno fino, del color del texto secundario, y el estado de hoy va escrito. 2027-01-02. **Decide: Pablo.**
 - **Tres letras, cada una con su trabajo.** Para que haya saltos en la vista, dos textos con funciones distintas no comparten letra, tamaño y peso. 2026-12-30. **Decide: Pablo.**
 
 | Letra | Para qué | Cómo |
@@ -473,7 +477,8 @@ Colores: 2026-12-30. **Decide: Pablo.** Los del ocre y los fondos de Dónde esta
 - **Preguntas de la portada (4.7):** construir la pantalla, en lugar de las cuatro cifras fijas, y subir el límite de alto en móvil a 3.900 px en ese mismo PR. 2027-01-01. **Decide: Pablo.**
 - **Asterisco de las medias en la ficha (P3).** En la compraventa de viviendas, las medias de las barras y la de la frase del récord de «Compara con otro momento» van hoy sin marca; solo la llevan sus diferencias. 2027-01-01. **Decide: Pablo.**
 - **Desplegables de Cara a cara con el teclado (§11),** para el repaso de accesibilidad. En Windows, recorrer un desplegable cerrado con las flechas cambia la pareja a cada paso, y al pasar por el indicador del otro lado los intercambia: cambia también ese lado sin que se haya pedido. Abriendo antes la lista no ocurre. Por ahora se queda así. 2027-01-02. **Decide: Pablo.**
-- Diseño de Radiografía y Metodología. Los datos de Radiografía ya están en `GET /situation`.
+- **Grados de Radiografía en gris (§12),** para el repaso de accesibilidad. «Algo mal» (`#EBD3A0`) y «Algo bien» (`#C3CEDD`) casi no se distinguen sin color: su contraste entre sí es de 1,09, y separan lo que está mal de lo que está bien. 2027-01-02. **Decide: Pablo.**
+- Diseño de Metodología.
 - Si alguna de esas pantallas llega a mostrar el valor (`value`) de un indicador, antes hay que añadir su bandera a `GET /situation`, para poder marcar los datos provisionales (P4). 2027-01-01. **Decide: Pablo.**
 - Comentarios de las personas que han visto el boceto.
 
@@ -583,3 +588,61 @@ Elegir dos indicadores y ver su historia, uno encima del otro y con las mismas f
 - Las notas de `*` y de `(p)`, solo si toca.
 
 **Alto en móvil:** no pasa de 1.900 px a 390 px de ancho.
+
+## 12. Radiografía
+
+Una fila por indicador y un color por trimestre desde 2000, para ver de un vistazo cuándo han ido bien o mal. Los datos salen de `GET /situation` ([contrato](../api/contrato-indicadores.md#respuesta-de-get-situation)), con los grados del [§13 de la especificación del cuadro](../datos/especificacion-cuadro.md#grados-y-textos). Los grados son los de la API: no se sacan de la posición (P1), y no se muestran ni la posición ni el valor. Salvo donde se indique otra cosa, todo este apartado: 2027-01-02. **Decide: Pablo.**
+
+### 12.1 Cabecera (salmón)
+
+Son textos fijos, una excepción a P12:
+
+- **Titular (h1):** «Las crisis se ven de un vistazo». La pestaña del navegador dice «Radiografía».
+- **Texto:** «Cada fila es un indicador y cada franja, un trimestre desde 2000.»
+- **A continuación, entero o nada:** «En 2009, 2011 y 2012 hubo trimestres sin un solo indicador en su mitad buena.» Solo sale si la API lo sigue diciendo: en cada uno de esos tres años hay algún trimestre con `counts.good` 0 y `with_position` 11, y en ningún otro año lo hay. Con el ejemplo ficticio no sale.
+- **Al final, hoy,** con `good` y `with_position` de `today.counts`:
+
+| Bien hoy | Tras la frase de los años | Sin ella |
+|---|---|---|
+| 2 o más | «Hoy son 5 de 11.» | «Hoy, 5 de 11 están en la mitad buena de su historia.» |
+| 1 | «Hoy es 1 de 11.» | «Hoy, 1 de 11 está en la mitad buena de su historia.» |
+| 0 | «Hoy no hay ninguno.» | «Hoy, ninguno de los 11 está en la mitad buena de su historia.» |
+| Ningún indicador tiene posición | «Sin dato.» | «Sin dato.» |
+
+### 12.2 Leyenda
+
+Los seis grados con su texto, de la API (`grades`), y los colores del §8. En móvil, en dos líneas: los tres de mal y los tres de bien.
+
+### 12.3 Filas
+
+- **En el orden de la API.** El nombre, completo, enlaza a su ficha.
+- **Una franja por trimestre,** desde 2000-Q1 hasta el último de `quarters`, todas del mismo ancho y sin huecos ni líneas entre ellas. Un grado null se ve como hueco, en el color del fondo.
+- **«Hoy»:** un cuadro con el color del grado de `today`, y su `grade_text`. Va separado de la fila, porque puede ser posterior al último trimestre. Sin grado, «Sin dato», sin cuadro.
+- **Desde 896 px de ancho:** nombre a la izquierda, fila en el centro y «Hoy» a la derecha. **Por debajo:** nombre a la izquierda y «Hoy» a la derecha, en la misma línea, y la fila debajo, a todo el ancho; encima, «Junto al nombre, cómo está hoy.»
+
+### 12.4 Crisis y años
+
+- **Encima de las filas,** el nombre de cada crisis y una línea que cubre sus trimestres enteros, en el color de texto secundario (P7). Por debajo de 384 px, los nombres van a dos alturas, para que no se pisen.
+- **Debajo de las filas,** los años 2000, 2005, 2010, 2015, 2020 y 2025, cada uno en su primer trimestre.
+- **Las crisis, los años y las filas** comparten la misma escala horizontal.
+
+### 12.5 «Cómo se lee» (fondo del contexto)
+
+- «Bien o mal» y «No salen cuatro», los mismos párrafos que en Dónde estamos (§10.6).
+- «Hoy es el último dato de cada indicador, que puede ser posterior al último trimestre de la fila.»
+- «Datos de Eurostat y del Banco de España. Los grados los calculamos nosotros.»
+- Plegado, «De qué fecha es cada dato», el mismo que en Dónde estamos, con los periodos de hoy (P2).
+- Sin enlace a Metodología hasta que exista esa página.
+
+### 12.6 Carga, fallo y lector de pantalla
+
+- **Carga y fallo:** mientras carga, el sitio está reservado y nada se mueve. Si falla, el mensaje de siempre, con «Reintentar».
+- **Comprobación propia.** Lo que solo usa esta pantalla (`grades`, `grade`, `grade_text` y `quarters[].indicators`) se comprueba aparte. Si está mal, solo Radiografía dice que los datos no están disponibles: Dónde estamos sigue.
+- **Sin trimestres:** «Sin dato» en cada fila; «Hoy» y el resto siguen.
+- **Falta un indicador entero en la respuesta:** salen los demás, y el texto dice «de 10».
+- **Lector de pantalla:** las franjas, las crisis y los años son un dibujo. De cada indicador se oye, una sola vez: «PIB: hoy, algo mal».
+
+### 12.7 Medidas
+
+- **Alto en móvil:** menos de 2.200 px a 390 px de ancho, con el desplegable cerrado.
+- **Sin desbordes** de 320 a 1.440 px.
