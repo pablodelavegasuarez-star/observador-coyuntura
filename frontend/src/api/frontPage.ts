@@ -6,6 +6,7 @@ import {
   isListOf,
   isObject,
   isText,
+  orNull,
   shortChange,
   type Check,
   type FrontPage,
@@ -60,7 +61,7 @@ export function isFrontPage(data: unknown): data is FrontPage {
   if (!isObject(data)) {
     return false;
   }
-  const { lead, unusual, latest_updates: updates } = data;
+  const { lead, unusual, latest_updates: updates, questions } = data;
   const isLead =
     lead === null ||
     (isObject(lead) &&
@@ -85,6 +86,17 @@ export function isFrontPage(data: unknown): data is FrontPage {
         isObject(item) &&
         isText(item.headline) &&
         isDay(item.first_captured_on),
+    ) &&
+    isShortListOf(
+      questions,
+      6,
+      (item) =>
+        isObject(item) &&
+        isText(item.question) &&
+        isText(item.answer) &&
+        isObject(item.year_before) &&
+        isText(item.year_before.period) &&
+        orNull(Number.isFinite)(item.year_before.value),
     ) &&
     // The one that opens is the first of the latest updates.
     Array.isArray(updates) &&

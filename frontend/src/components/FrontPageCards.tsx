@@ -2,41 +2,12 @@ import type { JSX } from "react";
 import { Link } from "wouter";
 import { changeOf } from "../api/frontPage";
 import type { FrontPage, Indicator } from "../api/indicator";
-import { PERIOD_WORDS, formatTerm, keepTogether } from "../format/format";
+import { PERIOD_WORDS, keepTogether } from "../format/format";
 import { pageOf, pagePath } from "../pages";
 import ChangeText from "./ChangeText";
-import ChangeValue from "./ChangeValue";
-import { PeriodAndSource, type PieceProps } from "./IndicatorCard";
-import MainFigure from "./MainFigure";
+import { PeriodAndSource } from "./IndicatorCard";
 import PieceStatus from "./PieceStatus";
 import SmallChart from "./SmallChart";
-import { secondChange } from "./secondChange";
-
-export function FixedFigure({ page, data, onRetry }: PieceProps): JSX.Element {
-  const second = data && secondChange(page, data);
-  return (
-    <li>
-      <h3>
-        <Link href={pagePath(page)}>{page.name}</Link>
-      </h3>
-      {data ? (
-        <>
-          <MainFigure page={page} data={data} />
-          {second && (
-            <p className="fixed-change">
-              <ChangeValue change={second.change} data={data} />{" "}
-              {formatTerm(second.change.value, second.span)}
-            </p>
-          )}
-          <PeriodAndSource data={data} />
-          <SmallChart data={data} />
-        </>
-      ) : (
-        <PieceStatus name={page.name} data={data} onRetry={onRetry} />
-      )}
-    </li>
-  );
-}
 
 interface UnusualProps {
   readonly item: FrontPage["unusual"][number];

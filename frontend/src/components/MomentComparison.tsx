@@ -19,6 +19,7 @@ import {
 import { useIsWide } from "../useIsWide";
 import { ComparisonRow, ComparisonSentence } from "./ComparisonRow";
 import DistanceBar from "./DistanceBar";
+import { CalculatedMark } from "./Marks";
 import PieceStatus from "./PieceStatus";
 import {
   choosePeriod,
@@ -124,9 +125,22 @@ function todayIsRecord(moments: Moments, record: RecordKind): string {
     : `La media de los ${currentLabel(moments).toLowerCase()} es la más ${word}a desde ${year ?? ""}`;
 }
 
-/** "3.er trimestre de 2026: 359.294 millones de euros" */
-function currentFigure(moments: Moments, period: string): string {
-  return `${capitalise(formatCompared(period, moments))}: ${formatLevelWithUnit(moments.current.value, moments)}`;
+/** "3.er trimestre de 2026: 359.294 millones de euros" or, with averages, "12
+    meses hasta octubre de 2026: 56.427 viviendas al mes de media*". */
+function CurrentFigure({
+  moments,
+  period,
+}: {
+  readonly moments: Moments;
+  readonly period: string;
+}): JSX.Element {
+  return (
+    <>
+      {capitalise(formatCompared(period, moments))}:{" "}
+      {formatLevelWithUnit(moments.current.value, moments)}
+      {moments.basis === "average" && <CalculatedMark />}
+    </>
+  );
 }
 
 function drawResult({
@@ -151,6 +165,7 @@ function drawResult({
     sentence: (
       <ComparisonSentence
         data={moments}
+        basis={moments.basis}
         title={capitalise(formatCompared(whole, moments))}
         currentLabel={today}
         result={result}
@@ -167,6 +182,7 @@ function drawResult({
       >
         <DistanceBar
           data={moments}
+          basis={moments.basis}
           // The same scale as the rows of the crises.
           scale={
             moments.basis === "point"
@@ -206,7 +222,12 @@ function Content({
   const { sentence, row } = drawResult({ data, moments, shown });
   const heard = record ? (
     <p className="visually-hidden">
-      {record}. {currentFigure(moments, formatPeriod(moments.current.period))}.
+      {record}.{" "}
+      <CurrentFigure
+        moments={moments}
+        period={formatPeriod(moments.current.period)}
+      />
+      .
     </p>
   ) : (
     sentence
@@ -226,7 +247,10 @@ function Content({
         <div aria-hidden="true">
           <p className="moment-record">{record}</p>
           <p className="moment-record-figure">
-            {currentFigure(moments, formatShortPeriod(moments.current.period))}
+            <CurrentFigure
+              moments={moments}
+              period={formatShortPeriod(moments.current.period)}
+            />
           </p>
         </div>
       ) : (

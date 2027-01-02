@@ -120,27 +120,76 @@
   inset: 0;
 }
 
-/* Four figures, without boxes: on a phone, two by two and without a chart; on
-   the narrowest ones, one under the other. */
-.fixed-figures {
+/* The questions. On a phone, the question and its answer share the line while
+   both fit, and the two lines of data go below. */
+.questions {
   display: grid;
-  gap: var(--space-l) var(--space-columns);
 }
 
-.fixed-figures li {
+/* With less than six, which is rare, what is below goes up when they arrive. */
+.questions-place,
+.questions:has(> :nth-child(6)) {
+  min-height: var(--height-questions);
+}
+
+.questions li {
   display: flex;
-  flex-direction: column;
-  min-height: var(--height-fixed);
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  justify-content: space-between;
+  column-gap: var(--space-m);
+  padding: var(--space-s) 0;
+  border-top: var(--width-line) solid var(--color-line);
 }
 
-.fixed-figures .unit-rest,
-.fixed-figures .unit-term {
-  display: block;
+.questions p {
+  margin: 0;
+  text-wrap: pretty;
 }
 
-.front .fixed-change {
-  margin: var(--space-xs) 0 0;
-  font-size: var(--size-small);
+.with-cards .questions li h3 {
+  font-size: var(--size-question);
+  line-height: 1.3;
+}
+
+.questions .answer {
+  color: var(--color-accent);
+  font-family: var(--font-title);
+  font-size: var(--size-answer);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.question-data {
+  flex-basis: 100%;
+  min-height: var(--height-question-data);
+}
+
+.questions .question-figure {
+  font-size: var(--size-question-figure);
+}
+
+.questions .question-source {
+  color: var(--color-text-secondary);
+  font-size: var(--size-question-source);
+}
+
+.question-source a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.question-source a:hover,
+.question-source a:focus-visible {
+  text-decoration: underline;
+}
+
+/* In one line, no taller than the lines that it replaces. */
+.questions .piece-status {
+  display: flex;
+  gap: var(--space-m);
+  align-items: center;
 }
 
 .with-cards .main-figure {
@@ -160,19 +209,6 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--size-small);
-}
-
-.fixed-figures .main-figure strong,
-.front .fixed-figures .unit-symbol {
-  color: inherit;
-  font-family: var(--font-title);
-  font-size: var(--size-fixed-figure);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.front .fixed-figures .unit-symbol {
-  font-size: var(--size-fixed-symbol);
 }
 
 .front .main-figure .no-data {
@@ -436,13 +472,6 @@
   display: inline;
 }
 
-/* Two by two as soon as the figures fit. */
-@media (min-width: 22.5rem) {
-  .fixed-figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* On a phone the front page is compact: the charts and what each indicator
    measures are in its page. */
 @media (max-width: 39.99rem) {
@@ -451,13 +480,23 @@
   }
 
   .measures,
-  .fixed-figures .small-chart,
   .unusual .small-chart {
     display: none;
   }
 }
 
 @media (min-width: 40rem) {
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) var(--space-columns);
+    align-content: start;
+  }
+
+  .questions li {
+    display: block;
+    border-top: 2px solid var(--color-accent);
+  }
+
   .cards,
   .context-notes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -487,14 +526,12 @@
   }
 
   /* The charts of a row, at the same height. */
-  .card .small-chart,
-  .fixed-figures .small-chart {
+  .card .small-chart {
     height: var(--height-card-chart);
     margin-top: auto;
   }
 
-  .card .period,
-  .fixed-figures .period {
+  .card .period {
     margin-bottom: var(--space-m);
   }
 }
@@ -516,9 +553,12 @@
 
 /* Room for four in a row and for two lists side by side. */
 @media (min-width: 70rem) {
-  .cards,
-  .fixed-figures {
+  .cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .questions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .pair {

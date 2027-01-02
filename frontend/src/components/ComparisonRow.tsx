@@ -1,12 +1,8 @@
 import type { JSX, ReactNode } from "react";
-import type { Difference } from "../api/indicator";
-import {
-  NO_DATA,
-  capitalise,
-  formatDifference,
-  formatLevel,
-} from "../format/format";
+import type { Difference, Indicator } from "../api/indicator";
+import { NO_DATA, capitalise, formatDifference } from "../format/format";
 import DifferenceText from "./DifferenceText";
+import LevelText from "./LevelText";
 import { CalculatedMark } from "./Marks";
 
 interface Units {
@@ -17,6 +13,7 @@ interface Units {
 
 interface SentenceProps {
   readonly data: Units;
+  readonly basis: Indicator["comparison_basis"];
   readonly title: string;
   readonly currentLabel: string;
   readonly result: Difference;
@@ -28,6 +25,7 @@ interface SentenceProps {
     and the difference, with words instead of a sign (rule P15). */
 export function ComparisonSentence({
   data,
+  basis,
   title,
   currentLabel,
   result,
@@ -35,8 +33,9 @@ export function ComparisonSentence({
 }: SentenceProps): JSX.Element {
   return (
     <p className="visually-hidden">
-      {title}. {currentLabel}, {formatLevel(result.current, data)}. Entonces,{" "}
-      {formatLevel(result.reference, data)}.{" "}
+      {title}. {currentLabel},{" "}
+      <LevelText value={result.current} data={data} basis={basis} />. Entonces,{" "}
+      <LevelText value={result.reference} data={data} basis={basis} />.{" "}
       {result.difference === null ? (
         `Diferencia: ${NO_DATA}.`
       ) : (

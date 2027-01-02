@@ -74,8 +74,12 @@
   --size-lead-change: 1rem;
   --size-lead-difference: 1.1875rem;
   --size-lead-comparison: 0.9375rem;
+  --size-question: 1rem;
+  --size-answer: 1.5rem;
+  --size-question-figure: 0.875rem;
+  --size-question-source: 0.875rem;
+  /* The two figures of "Cara a cara". */
   --size-fixed-figure: 2.5rem;
-  --size-fixed-symbol: 1.375rem;
   --size-card-figure: 1.75rem;
   /* A change in its box. */
   --size-change: 1.375rem;
@@ -108,12 +112,15 @@
   /* Enough for the longest headline of the 15 with its chart. */
   --height-lead: 46.25rem;
   /* An item of these two lists, with its text in two lines. As with the cards
-     and the four figures: what the longest one takes at each width, so that
+     and the questions: what the longest one takes at each width, so that
      nothing moves when the data arrive. */
   --height-unusual: 10.125rem;
   --height-update: 4.0625rem;
   --height-update-day: 2rem;
-  --height-fixed: 8.5rem;
+  /* The questions: the lines of data of each one, and the whole list with the
+     longest answers that each one can have. */
+  --height-question-data: 3.9375rem;
+  --height-questions: 43.5rem;
   --height-card: 7.9375rem;
   /* The line of the unit, in the cards that have one. */
   --height-card-unit: 1.0625rem;
@@ -148,18 +155,15 @@
   --radius: 4px;
 }
 
-/* The four figures go two by two. */
 @media (min-width: 22.5rem) {
   :root {
     --size-brand: 2.375rem;
-    --height-fixed: 12.625rem;
     --height-radiography: 58.6875rem;
   }
 }
 
 @media (min-width: 24rem) {
   :root {
-    --height-fixed: 11.25rem;
     --height-radiography: 56.0625rem;
   }
 }
@@ -168,9 +172,14 @@
 @media (min-width: 40rem) {
   :root {
     --space-page: 2rem;
+    --size-question: 1.0625rem;
+    --size-answer: 2.25rem;
+    --size-question-figure: 1.1875rem;
+    --size-question-source: 0.9375rem;
+    --height-question-data: 6.375rem;
+    --height-questions: 39.25rem;
     --height-update: 2.5625rem;
     --height-figures: 15.75rem;
-    --height-fixed: 15.5rem;
     --height-unusual: 8.75rem;
     --height-card: 17rem;
     --height-card-unit: 0rem;
@@ -189,8 +198,8 @@
     --size-headline: 2.75rem;
     --size-lead-change: 1.25rem;
     --size-lead-difference: 1.5rem;
+    --size-answer: 2.875rem;
     --size-fixed-figure: 4.25rem;
-    --size-fixed-symbol: 2.25rem;
     --size-section: 2.25rem;
     --size-section-context: 1.875rem;
     --size-section-minor: 1.5rem;
@@ -205,8 +214,9 @@
     --space-section: 4.5rem;
     --space-columns: 3.5rem;
     --height-lead: 38rem;
+    --height-question-data: 3.1875rem;
+    --height-questions: 33.625rem;
     --width-small-chart: 12rem;
-    --height-fixed: 17.5rem;
     --height-card-measures: 1.875rem;
     --height-moment: 12.0625rem;
     --height-situation: 55.0625rem;
@@ -222,7 +232,7 @@
     --height-figures: 19.8125rem;
     --height-change: 0rem;
     --height-unusual: 10.25rem;
-    --height-fixed: 18.75rem;
+    --height-questions: 23rem;
     --height-card: 19.75rem;
     --height-card-measures: 3.125rem;
   }
@@ -235,8 +245,14 @@
     --size-change-pair: 1.375rem;
     --height-chart: 26rem;
     --height-unusual: 8.75rem;
-    --height-fixed: 17.5rem;
     --height-card: 18.5rem;
+  }
+}
+
+/* One more of the questions does not fit next to its longest answer. */
+@media (max-width: 24rem) {
+  :root {
+    --height-questions: 44.75rem;
   }
 }
 
@@ -248,6 +264,7 @@
     --height-lead: 49rem;
     --width-small-chart: 5rem;
     --height-unusual: 11.5rem;
+    --height-questions: 46.25rem;
     --height-update: 5.5625rem;
     --height-moment: 24.3125rem;
   }

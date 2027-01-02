@@ -28,7 +28,7 @@ test("asks once for each indicator, and twice for the texts", async () => {
   expect(Object.keys(result.current.answers)).toHaveLength(15);
 });
 
-test("the four fixed ones go first, and then the highlighted ones", async () => {
+test("those that are seen first go before the rest", async () => {
   // They do not answer, so that the queue stops after the first ones.
   let release = (): void => undefined;
   const wait = new Promise<void>((resolve) => {
@@ -45,18 +45,17 @@ test("the four fixed ones go first, and then the highlighted ones", async () => 
     expect(result.current.frontPage).toBeTruthy();
   });
   expect(indicatorsAsked()).toHaveLength(INDICATORS_AT_ONCE);
-  expect(indicatorsAsked().slice(0, 4)).toEqual([
-    "indicators/gdp",
-    "indicators/unemployment-rate",
-    "indicators/inflation",
-    "indicators/household-debt",
-  ]);
   release();
   await waitFor(() => {
     expect(indicatorsAsked()).toHaveLength(15);
   });
-  expect(indicatorsAsked().slice(5, 7)).toEqual([
+  // The five at once of the start, and then the lead, the questions and the
+  // unusual ones, without those already asked.
+  expect(indicatorsAsked().slice(5, 10)).toEqual([
+    "indicators/inflation",
     "indicators/home-sales",
+    "indicators/household-debt",
+    "indicators/consumer-confidence",
     "indicators/ten-year-bond-yield",
   ]);
 });
@@ -86,6 +85,8 @@ test("in the second read, a failure keeps the figure that there was", async () =
     expect(result.current.frontPage?.lead?.headline).toBe("Otro titular");
   });
   expect(result.current.answers.gdp).toBeTruthy();
+  // But it is from before the new texts.
+  expect([...result.current.outdated]).toEqual(["gdp"]);
 });
 
 test("without the texts, the 15 indicators arrive", async () => {
@@ -102,7 +103,44 @@ test("without the texts, the 15 indicators arrive", async () => {
   await waitFor(() => {
     expect(result.current.frontPage).toEqual(frontPageExample);
   });
-  expect(indicatorsAsked()).toHaveLength(15);
+  // The figures were from before the texts: they are read again.
+  expect(indicatorsAsked()).toHaveLength(30);
+});
+
+test("on retrying the texts, the figures stay until all of it changes at once", async () => {
+  answers["front-page"] = () => jsonResponse({}, 503);
+  const { result } = renderHook(() => useFrontPage());
+  await waitFor(() => {
+    expect(Object.values(result.current.answers)).toHaveLength(15);
+    expect(result.current.frontPage).toBeNull();
+  });
+  delete answers["front-page"];
+  const newGdp = { ...exampleOf("gdp"), change_decimals: 2 };
+  let release = (): void => undefined;
+  answers.gdp = () =>
+    new Promise((resolve) => {
+      release = () => {
+        resolve(jsonResponse(newGdp));
+      };
+    });
+  act(() => {
+    result.current.retryFrontPage();
+  });
+  await waitFor(() => {
+    expect(indicatorsAsked()).toHaveLength(30);
+  });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  expect(result.current.frontPage).toBeUndefined();
+  expect(Object.values(result.current.answers).every(Boolean)).toBe(true);
+  expect(result.current.answers.gdp).toEqual(exampleOf("gdp"));
+  act(() => {
+    release();
+  });
+  await waitFor(() => {
+    expect(result.current.frontPage).toEqual(frontPageExample);
+  });
+  expect(result.current.answers.gdp).toEqual(newGdp);
+  expect(result.current.outdated.size).toBe(0);
 });
 
 test("retries only the indicator that failed", async () => {

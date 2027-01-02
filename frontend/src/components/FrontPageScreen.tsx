@@ -1,19 +1,16 @@
 import type { JSX } from "react";
 import type { FrontPage, Indicator, IndicatorId } from "../api/indicator";
 import { useFrontPage } from "../api/useFrontPage";
-import { FIXED_IDS, FRONT_NAME, pageOf, type IndicatorPage } from "../pages";
+import { FRONT_NAME } from "../pages";
 import BlockCards from "./BlockCards";
 import DataNotes from "./DataNotes";
 import FrontPageLead from "./FrontPageLead";
-import { FixedFigure, UnusualIndicator } from "./FrontPageCards";
+import { UnusualIndicator } from "./FrontPageCards";
+import FrontPageQuestions from "./FrontPageQuestions";
 import LatestUpdates from "./LatestUpdates";
 import PageHeading from "./PageHeading";
 import PageLayout from "./PageLayout";
 import PieceStatus from "./PieceStatus";
-
-const FIXED_PAGES = FIXED_IDS.map(pageOf).filter(
-  (page): page is IndicatorPage => page !== undefined,
-);
 
 /** Up to three, in the order of the API; while they load, three gaps. */
 function Unusual({
@@ -67,7 +64,8 @@ function Unusual({
 /** The front page: which indicators, in which order and with which texts, the
     API decides (rule P12). */
 export default function FrontPageScreen(): JSX.Element {
-  const { frontPage, answers, retry, retryFrontPage } = useFrontPage();
+  const { frontPage, answers, outdated, retry, retryFrontPage } =
+    useFrontPage();
   return (
     <div className="front with-cards bands">
       <PageLayout
@@ -85,20 +83,13 @@ export default function FrontPageScreen(): JSX.Element {
         tinted={<BlockCards answers={answers} onRetry={retry} />}
         context={<DataNotes />}
       >
-        <section aria-label="Cuatro cifras de la economía">
-          <ul className="fixed-figures">
-            {FIXED_PAGES.map((page) => (
-              <FixedFigure
-                key={page.id}
-                page={page}
-                data={answers[page.id]}
-                onRetry={() => {
-                  retry(page.id);
-                }}
-              />
-            ))}
-          </ul>
-        </section>
+        <FrontPageQuestions
+          frontPage={frontPage}
+          answers={answers}
+          outdated={outdated}
+          onRetry={retry}
+          onRetryFrontPage={retryFrontPage}
+        />
         <div className="pair">
           <Unusual
             frontPage={frontPage}

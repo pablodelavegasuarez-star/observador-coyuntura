@@ -213,11 +213,11 @@ describe("if today is the record", () => {
     await visit("/indicadores/compraventa-de-viviendas");
     press("El más alto");
     expect(heard()).toBe(
-      "La media de los últimos 12 meses es la más alta desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media.",
+      "La media de los últimos 12 meses es la más alta desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media* (calculado por nosotros).",
     );
     press("El más bajo");
     expect(heard()).toBe(
-      "La media de los últimos 12 meses es la más baja desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media.",
+      "La media de los últimos 12 meses es la más baja desde 2007. 12 meses hasta octubre de 2026: 9057 viviendas al mes de media* (calculado por nosotros).",
     );
   });
 

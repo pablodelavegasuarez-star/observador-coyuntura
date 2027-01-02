@@ -11,6 +11,7 @@ const example = frontPageExample;
 const lead = example.lead!;
 const [first, second] = example.unusual;
 const updates = example.latest_updates;
+const [question, ...others] = example.questions;
 
 test("accepts the example of the contract, and fields it does not know", () => {
   expect(isFrontPage(example)).toBe(true);
@@ -20,9 +21,9 @@ test("accepts the example of the contract, and fields it does not know", () => {
 });
 
 test("accepts a front page with nothing to highlight", () => {
-  expect(isFrontPage({ lead: null, unusual: [], latest_updates: [] })).toBe(
-    true,
-  );
+  expect(
+    isFrontPage({ lead: null, unusual: [], latest_updates: [], questions: [] }),
+  ).toBe(true);
 });
 
 describe("rejects", () => {
@@ -64,6 +65,54 @@ describe("rejects", () => {
       { ...example, latest_updates: updates.slice(1) },
     ],
     ["updates without lead", { ...example, lead: null }],
+    ["an answer without questions", { ...example, questions: undefined }],
+    [
+      "a question about an unknown indicator",
+      { ...example, questions: [{ ...question, id: "rents" }] },
+    ],
+    [
+      "a question about a group, which has no page",
+      { ...example, questions: [{ ...question, id: "unemployment-rate-men" }] },
+    ],
+    [
+      "the same question twice",
+      { ...example, questions: [question, question] },
+    ],
+    [
+      "seven questions",
+      {
+        ...example,
+        questions: [
+          question,
+          ...others,
+          { ...question, id: "capacity-utilisation" },
+        ],
+      },
+    ],
+    [
+      "a question without text",
+      { ...example, questions: [{ ...question, question: "" }, ...others] },
+    ],
+    [
+      "a question without answer",
+      {
+        ...example,
+        questions: [{ ...question, answer: undefined }, ...others],
+      },
+    ],
+    [
+      "a question without the year before",
+      { ...example, questions: [{ ...question, year_before: null }] },
+    ],
+    [
+      "a year before that is not a number",
+      {
+        ...example,
+        questions: [
+          { ...question, year_before: { period: "2025-10", value: "2" } },
+        ],
+      },
+    ],
   ])("%s", (_name, data) => {
     expect(isFrontPage(data)).toBe(false);
   });
