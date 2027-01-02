@@ -1,0 +1,233 @@
+/* Radiografía. Everything hangs from .radiography, which shares the header and
+   the guide with "Dónde estamos" (situationPage.css). The values are in
+   tokens.css. */
+.grade-1 {
+  --grade: var(--color-grade-1);
+}
+
+.grade-2 {
+  --grade: var(--color-grade-2);
+}
+
+.grade-3 {
+  --grade: var(--color-grade-3);
+}
+
+.grade-4 {
+  --grade: var(--color-grade-4);
+}
+
+.grade-5 {
+  --grade: var(--color-grade-5);
+}
+
+.grade-6 {
+  --grade: var(--color-grade-6);
+}
+
+/* An empty quarter is a gap. */
+.no-grade {
+  --grade: var(--color-page);
+}
+
+.radiography-body {
+  box-sizing: border-box;
+  min-height: var(--height-radiography);
+}
+
+/* The light grades hardly stand out from the page: a thin line goes around. It
+   is outside, so that it does not move the scale. */
+.radiography .grade-box,
+.radiography .grade-strip {
+  outline: var(--width-line) solid var(--color-text-secondary);
+}
+
+.radiography .grade-box {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--grade);
+}
+
+.radiography .grade-strip {
+  display: block;
+  width: 100%;
+  height: var(--height-strip);
+}
+
+.grade-strip rect {
+  fill: var(--grade);
+}
+
+.radiography .grade-legend {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--space-xs) var(--space-l);
+  font-size: var(--size-small);
+}
+
+.grade-legend li {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+}
+
+.radiography .rows-note {
+  margin-top: var(--space-s);
+}
+
+/* Each line has the same columns, so the crises, the rows and the years share
+   their scale. */
+.rows-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-m);
+  align-items: center;
+}
+
+.rows-scale {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.rows-indicator {
+  margin-bottom: 0.75rem;
+}
+
+.rows-state {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  font-size: var(--size-small);
+}
+
+/* As in the API, with its capital letter; heard inside a sentence. */
+.rows-state-text {
+  display: inline-block;
+}
+
+.rows-state-text::first-letter {
+  text-transform: uppercase;
+}
+
+.rows-crises,
+.rows-years {
+  color: var(--color-text-secondary);
+  font-size: var(--size-small);
+  line-height: 1.25rem;
+}
+
+.rows-crises {
+  margin-bottom: var(--space-s);
+}
+
+.rows-crises .rows-scale {
+  height: 2.75rem;
+}
+
+/* On a phone, the note above says it. */
+.rows-today {
+  display: none;
+}
+
+.rows-crisis {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: var(--color-text-secondary);
+}
+
+.rows-crisis > span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Two heights, so that neighbouring names do not collide on the narrowest
+   phones. */
+.rows-crisis:nth-of-type(even) > span {
+  bottom: calc(100% + 1.125rem);
+}
+
+.rows-years .rows-scale {
+  height: 1.5rem;
+}
+
+.rows-years .rows-scale > span {
+  position: absolute;
+  top: 0.25rem;
+  transform: translateX(-50%);
+}
+
+/* A mark at the start of its first quarter. */
+.rows-years .rows-scale > span::before {
+  position: absolute;
+  top: -0.25rem;
+  left: 50%;
+  height: 0.25rem;
+  border-left: var(--width-line) solid var(--color-text-secondary);
+  content: "";
+}
+
+.rows-years .rows-scale > span:first-child {
+  transform: none;
+}
+
+.rows-years .rows-scale > span:first-child::before {
+  left: 0;
+}
+
+/* On the narrowest phones, one year out of two. */
+@media (max-width: 23.99rem) {
+  .rows-years .rows-scale > span:nth-child(even) {
+    display: none;
+  }
+}
+
+@media (min-width: 24rem) {
+  .rows-crises .rows-scale {
+    height: 1.625rem;
+  }
+
+  .rows-crisis:nth-of-type(even) > span {
+    bottom: 100%;
+  }
+}
+
+/* The name, its row and today fit side by side. */
+@media (min-width: 56rem) {
+  .radiography .grade-legend {
+    display: flex;
+    margin-bottom: var(--space-l);
+  }
+
+  .radiography .rows-note {
+    display: none;
+  }
+
+  .rows-line {
+    grid-template-columns: var(--width-row-name) minmax(0, 1fr) var(
+        --width-row-today
+      );
+    column-gap: var(--space-l);
+  }
+
+  .rows-scale {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .rows-state,
+  .rows-today {
+    display: flex;
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .rows-crises {
+    align-items: end;
+  }
+}

@@ -10,6 +10,7 @@ const { fail } = vi.hoisted(() => ({
 vi.mock("./components/IndicatorScreen", () => ({ default: fail }));
 vi.mock("./components/FrontPageScreen", () => ({ default: fail }));
 vi.mock("./components/FaceToFaceScreen", () => ({ default: fail }));
+vi.mock("./components/RadiographyScreen", () => ({ default: fail }));
 
 afterEach(() => {
   cleanup();
@@ -20,6 +21,7 @@ afterEach(() => {
 test.each([
   ["/", "La economía española, hoy"],
   ["/indicadores/tasa-de-paro", "Tasa de paro"],
+  ["/radiografia", "Radiografía"],
   ["/cara-a-cara", "Elige dos indicadores y míralos juntos"],
 ])("never leaves %s blank if the screen fails to render", (path, name) => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);

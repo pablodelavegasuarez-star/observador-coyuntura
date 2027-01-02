@@ -181,6 +181,29 @@ button {
   scrollbar-width: none;
 }
 
+/* The sides with pages out of sight fade away. It is a mask, and not a colour on
+   top, because the background is a gradient: only how opaque it is counts. */
+.site-links[data-more-before],
+.site-links[data-more-after] {
+  --fade-before: 0rem;
+  --fade-after: 0rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-text) var(--fade-before),
+    var(--color-text) calc(100% - var(--fade-after)),
+    transparent
+  );
+}
+
+.site-links[data-more-before] {
+  --fade-before: var(--width-fade);
+}
+
+.site-links[data-more-after] {
+  --fade-after: var(--width-fade);
+}
+
 .site-links a {
   flex: none;
   padding: 0.625rem 0 0.5rem;

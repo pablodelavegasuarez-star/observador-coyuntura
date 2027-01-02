@@ -15,6 +15,13 @@
   --color-good-soft: #eff0f2;
   --color-bad-soft: #faeedb;
   --color-map-middle: rgba(255, 255, 255, 0.55);
+  /* The grades of Radiografía, from "Muy mal" to "Muy bien". */
+  --color-grade-1: #8a5a0a;
+  --color-grade-2: #c08a2b;
+  --color-grade-3: #ebd3a0;
+  --color-grade-4: #c3cedd;
+  --color-grade-5: #6f87ab;
+  --color-grade-6: #1d3a66;
   --color-page: #fff8f2;
   /* The circles of the charts and the text of the blue buttons. */
   --color-white: #ffffff;
@@ -124,12 +131,20 @@
   /* "Dónde estamos": the buttons with the list or the map, and the chart. */
   --height-situation: 65.1875rem;
   --height-counts: 17rem;
+  /* Radiografía: the legend, the crises, the 11 rows and the years. */
+  --height-radiography: 60.1875rem;
+  --height-strip: 1.5rem;
+  /* The longest name and the longest grade. */
+  --width-row-name: 17.5rem;
+  --width-row-today: 6rem;
   --height-control: 2.75rem;
   /* Cara a cara: each chart, and each line under its figure. */
   --height-face-chart: 15rem;
   --height-face-line: 1.3125rem;
   --width-line: 1px;
   --width-focus: 3px;
+  /* Side of the navigation with more pages out of sight. */
+  --width-fade: 2.5rem;
   --radius: 4px;
 }
 
@@ -138,12 +153,14 @@
   :root {
     --size-brand: 2.375rem;
     --height-fixed: 12.625rem;
+    --height-radiography: 58.6875rem;
   }
 }
 
 @media (min-width: 24rem) {
   :root {
     --height-fixed: 11.25rem;
+    --height-radiography: 56.0625rem;
   }
 }
 
@@ -160,6 +177,7 @@
     --height-card-measures: 3.125rem;
     --height-moment: 19.5rem;
     --height-situation: 63.125rem;
+    --height-radiography: 54.5625rem;
   }
 }
 
@@ -192,6 +210,7 @@
     --height-card-measures: 1.875rem;
     --height-moment: 12.0625rem;
     --height-situation: 55.0625rem;
+    --height-radiography: 40.1875rem;
   }
 }
 

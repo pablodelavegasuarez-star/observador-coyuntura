@@ -89,8 +89,8 @@ test("the black is only for the name of the site, and the texts are blue", () =>
   }
 });
 
-// Rule P7: blue and ochre judge only in "Dónde estamos" (and in Radiografía,
-// when it is built).
+// Rule P7: blue and ochre judge only in "Dónde estamos" and in Radiografía,
+// which has its own six colours.
 test("the ochre can be read where it is used, and it is only in its page", () => {
   const ochre = hex("--color-bad");
   for (const name of ["--color-good-soft", "--color-bad-soft"]) {
@@ -122,6 +122,57 @@ test("the map and the list keep their place at every width", () => {
       ([, value]) => value,
     ),
   ).toEqual(["65.1875rem", "63.125rem", "55.0625rem"]);
+});
+
+test("the six grades have their colours, and only in Radiografía", () => {
+  const sheet = styles["./radiographyPage.css"] ?? "";
+  const colours = ["#8a5a0a", "#c08a2b", "#ebd3a0", "#c3cedd", "#6f87ab"];
+  for (const [index, colour] of [...colours, "#1d3a66"].entries()) {
+    const grade = String(index + 1);
+    expect(token(`--color-grade-${grade}`)).toBe(colour);
+    expect(sheet).toMatch(
+      new RegExp(
+        `\\.grade-${grade} \\{\\s*--grade: var\\(--color-grade-${grade}\\);`,
+      ),
+    );
+  }
+  expect(sheet).toMatch(/\.no-grade \{\s*--grade: var\(--color-page\);/);
+  // The legend and today, and the row, take their colour from there.
+  expect(sheet).toMatch(/\.grade-box \{[^}]*background: var\(--grade\);/);
+  expect(sheet).toMatch(/\.grade-strip rect \{\s*fill: var\(--grade\);/);
+  expect(
+    Object.entries(styles)
+      .filter(([, css]) => css.includes("var(--color-grade-"))
+      .map(([file]) => file),
+  ).toEqual(["./radiographyPage.css"]);
+});
+
+// Section 8: three grades do not reach 3 over the page, so that a line that does
+// goes around each box and each row.
+test("the line around the grades stands out from the page", () => {
+  const sheet = styles["./radiographyPage.css"] ?? "";
+  expect(sheet).toMatch(
+    /\.grade-box,\s*\.radiography \.grade-strip \{\s*outline: var\(--width-line\) solid var\(--color-text-secondary\);/,
+  );
+  expect(contrast(hex("--color-text-secondary"), page)).toBeGreaterThanOrEqual(
+    GRAPHIC,
+  );
+});
+
+// Measured in Chrome with the longest grades: from 320, 360, 384, 640 and 896 px.
+// Changing the content means measuring again.
+test("the rows of Radiografía keep their place at every width", () => {
+  expect(
+    [...tokens.matchAll(/--height-radiography:\s*([^;]+);/g)].map(
+      ([, value]) => value,
+    ),
+  ).toEqual([
+    "60.1875rem",
+    "58.6875rem",
+    "56.0625rem",
+    "54.5625rem",
+    "40.1875rem",
+  ]);
 });
 
 const BACKGROUNDS: readonly (readonly [string, Rgb])[] = [

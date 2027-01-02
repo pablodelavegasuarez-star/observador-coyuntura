@@ -12,6 +12,7 @@ import "./index.css";
 import "./frontPage.css";
 import "./indicatorPage.css";
 import "./situationPage.css";
+import "./radiographyPage.css";
 import "./faceToFace.css";
 
 const rootElement = document.getElementById("root");

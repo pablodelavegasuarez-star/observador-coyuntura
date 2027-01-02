@@ -1,15 +1,18 @@
-import { useLayoutEffect, useRef, type JSX, type ReactNode } from "react";
+import { useRef, type JSX, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import {
   FACE_PATH,
   FRONT_PATH,
   INDEX_PATH,
+  RADIOGRAPHY_NAME,
+  RADIOGRAPHY_PATH,
   SITUATION_NAME,
   SITUATION_PATH,
   findPage,
   type Page,
 } from "../pages";
 import Brand from "./Brand";
+import { useTabStrip } from "./useTabStrip";
 
 interface Props {
   /** What goes on the coloured header, under the navigation. */
@@ -32,6 +35,7 @@ const CURRENT: Record<
   index: { path: INDEX_PATH, mark: "page" },
   indicator: { path: INDEX_PATH, mark: "true" },
   situation: { path: SITUATION_PATH, mark: "page" },
+  radiography: { path: RADIOGRAPHY_PATH, mark: "page" },
   "face-to-face": { path: FACE_PATH, mark: "page" },
   "not-found": undefined,
 };
@@ -41,6 +45,7 @@ const SECTIONS = [
   { path: FRONT_PATH, name: "Portada" },
   { path: INDEX_PATH, name: "Indicadores" },
   { path: SITUATION_PATH, name: SITUATION_NAME },
+  { path: RADIOGRAPHY_PATH, name: RADIOGRAPHY_NAME },
   { path: FACE_PATH, name: "Cara a cara" },
 ] as const;
 
@@ -53,27 +58,19 @@ export default function PageLayout({
   const [address] = useLocation();
   const current = CURRENT[findPage(address).kind];
   const links = useRef<HTMLElement>(null);
-
-  // Where they do not fit, they move inside their strip: the current one has to
-  // be in sight. Only the strip moves, never the page.
-  useLayoutEffect(() => {
-    const strip = links.current;
-    const mark = strip?.querySelector("[aria-current]");
-    if (strip && mark) {
-      const [outer, inner] = [strip, mark].map((item) =>
-        item.getBoundingClientRect(),
-      ) as [DOMRect, DOMRect];
-      strip.scrollLeft +=
-        inner.left + inner.width / 2 - (outer.left + outer.width / 2);
-    }
-  }, [current?.path]);
+  const { onFocus } = useTabStrip(links, current?.path);
 
   return (
     <main>
       <Brand />
       <div className="page-header">
         <div className="site-bar">
-          <nav ref={links} className="site-links" aria-label="Principal">
+          <nav
+            ref={links}
+            className="site-links"
+            aria-label="Principal"
+            onFocus={onFocus}
+          >
             {SECTIONS.map(({ path, name }) => (
               <Link
                 key={path}
