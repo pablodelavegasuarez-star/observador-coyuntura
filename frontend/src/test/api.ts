@@ -30,7 +30,7 @@ export function pretendApi(): {
   beforeEach(() => {
     vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
     vi.stubGlobal("scrollTo", vi.fn());
-    vi.stubGlobal("fetch", (url: string) => {
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
       const path = url.replace("http://api.test/", "");
       // "" is the list; "front-page" and "situation", those two pages.
       const id = path.replace(/^indicators\/?/, "");
@@ -47,10 +47,17 @@ export function pretendApi(): {
                 : id.endsWith("/moments")
                   ? momentsOf(id.replace("/moments", ""))
                   : exampleOf(id);
-      return Promise.resolve(
+      const answer = Promise.resolve(
         answers[id]?.() ??
           (body ? jsonResponse(body) : jsonResponse({ detail: "x" }, 404)),
       );
+      // As the real one: a cancelled request fails at once.
+      const cancelled = new Promise<never>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("Cancelled", "AbortError"));
+        });
+      });
+      return Promise.race([answer, cancelled]);
     });
   });
   afterEach(() => {

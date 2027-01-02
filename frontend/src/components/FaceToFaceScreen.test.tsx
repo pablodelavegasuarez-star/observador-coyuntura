@@ -310,12 +310,27 @@ test("after changing quickly, the last one chosen is seen, whatever arrives late
   expect(pair()).toEqual(["tasa-de-paro", "pib"]);
   expect(drawn()).toEqual([`unemployment-rate ${OCTOBER}`, `gdp ${OCTOBER}`]);
   expect(side("PIB")).toContain("−0,6 %");
-  // One that was left behind is asked again, and is seen.
+});
+
+test("one left before its answer arrives is asked again on coming back, and is seen", async () => {
+  await visit();
+  const timesAsked = (): number =>
+    asked.filter((path) => path === "indicators/inflation/main-series").length;
+  hold("inflation");
+  select("Abajo", "inflacion");
+  select("Abajo", "pib");
+  await vi.waitFor(() => {
+    expect(drawn()[1]).toMatch(/^gdp /);
+  });
+  expect(timesAsked()).toBe(1);
+
   delete answers["inflation/main-series"];
   select("Abajo", "inflacion");
   await vi.waitFor(() => {
-    expect(drawn()[1]).toMatch(/^inflation /);
+    expect(drawn()[1]).toBe(`inflation ${OCTOBER}`);
   });
+  expect(timesAsked()).toBe(2);
+  expect(screen.queryByRole("button", { name: /^Reintentar/ })).toBeNull();
 });
 
 test("a new pair is said aloud, with its figures and without moving the focus", async () => {
